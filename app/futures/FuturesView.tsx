@@ -119,7 +119,9 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                 <div className="fut-top">
                   <span className={`tag ${b.lane}`}>{b.lane === "train" ? "육성" : "서포트"}</span>
                   {b.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
+                  {b.selectPickup && <span className="tag">셀렉트 픽업</span>}
                   {b.star3Up && <span className="tag">★3 확률 업</span>}
+                  {b.freePulls > 0 && <span className="tag">무료 {b.freePulls}회</span>}
                   {b.estimated && <span className="tag">날짜 예상</span>}
                   <span className={`chip${r.urgent ? " urgent" : ""}`}>{r.text}</span>
                 </div>
@@ -159,7 +161,9 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
               <div className="fut-top">
                 <span className={`tag ${selected.lane}`}>{selected.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
                 {selected.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
+                {selected.selectPickup && <span className="tag">셀렉트 픽업</span>}
                 {selected.star3Up && <span className="tag">★3 확률 업</span>}
+                {selected.freePulls > 0 && <span className="tag">무료 {selected.freePulls}회</span>}
                 {selected.estimated && <span className="tag">날짜 예상</span>}
               </div>
               <p className="fd-period">
@@ -179,14 +183,16 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                       </span>
                       <span className="fd-rate">
                         {p.isNew && <span className="tag">신규</span>}
-                        <span className="tag">{formatRate(p.rate)}</span>
+                        {p.rate > 0 && <span className="tag">{formatRate(p.rate)}</span>}
                       </span>
                     </Link>
                   </li>
                 ))}
-                {selected.pickups.length === 0 && <li className="empty">픽업 대상 정보가 없습니다.</li>}
+                {selected.pickups.length === 0 && (
+                  <li className="empty">{selected.selectPickup ? "픽업할 카드를 직접 고르는 배너라 정해진 픽업이 없습니다." : "픽업 대상 정보가 없습니다."}</li>
+                )}
               </ul>
-              {!selected.paidOnly && (
+              {selected.simulatable && (
                 <Link href={`/simulator?lane=${selected.lane}&banner=${selected.id}`} className="btn primary fd-sim">
                   <Icon name="cards" />이 배너로 뽑기 시뮬레이션
                 </Link>

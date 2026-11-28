@@ -233,8 +233,8 @@ export function pullsFor(p: Plan, lane: "train" | "support", paidOnly: boolean) 
   return { fromJewels, fromTickets, total: fromJewels + fromTickets };
 }
 
-/** 여러 픽업 계획에서 픽업 하나. pulls는 그 픽업에서 돌릴 생각인 횟수(0이면 확인만) */
-export type PlanTarget = { start: number; lane: "train" | "support"; paidOnly: boolean; pulls: number };
+/** 여러 픽업 계획에서 픽업 하나. pulls는 그 픽업에서 돌릴 생각인 횟수(0이면 확인만), freePulls는 그 픽업 전용 무료 뽑기 횟수 */
+export type PlanTarget = { start: number; lane: "train" | "support"; paidOnly: boolean; pulls: number; freePulls?: number };
 
 export type PlanStep = {
   /** 이 픽업 시작일까지 받은 보상만 더한 계획 (앞 픽업에서 쓴 양은 빼지 않음) */
@@ -243,8 +243,11 @@ export type PlanStep = {
   before: { free: number; paid: number; trainTickets: number; supportTickets: number };
   /** 이 픽업에서 돌릴 수 있는 최대 횟수 */
   available: number;
-  /** 계획대로 돌린 횟수와 그중 티켓으로 돌린 횟수 */
+  /** 이 픽업의 무료 뽑기 횟수 (다른 픽업으로 넘길 수 없다) */
+  freePulls: number;
+  /** 계획대로 돌린 횟수와 그중 무료 뽑기·티켓으로 돌린 횟수 */
   pulled: number;
+  fromFree: number;
   fromTickets: number;
   /** 모자라서 못 돌린 횟수와 그만큼의 쥬얼 */
   shortPulls: number;
@@ -255,7 +258,8 @@ export type PlanStep = {
 
 /**
  * 고른 픽업을 날짜 순서대로 돌린다고 보고, 픽업마다 남는 쥬얼과 티켓을 이어서 계산한다.
- * 픽업 레인의 티켓을 먼저 쓰고, 쥬얼은 무료부터 쓴다. 유료 전용 가챠는 유료 쥬얼만 쓴다.
+ * 그 픽업의 무료 뽑기를 가장 먼저 쓰고, 다음으로 픽업 레인의 티켓, 마지막으로 쥬얼을 무료부터 쓴다. 유료 전용 가챠는 유료 쥬얼만 쓴다.
+ * 무료 뽑기는 그 픽업에서만 쓸 수 있어서 남아도 다음 픽업으로 넘어가지 않는다.
  * 모자라면 돌릴 수 있는 만큼만 돌리고 다음 픽업으로 넘어간다.
  * targets는 날짜 순으로 넘긴다. 같은 날이면 넘긴 순서대로 돌린다.
  */
@@ -270,13 +274,15 @@ export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarge
       supportTickets: p.supportTickets - spent.supportTickets,
     };
     const ticketKey = t.lane === "train" ? "trainTickets" : "supportTickets";
+    const freePulls = t.paidOnly ? 0 : Math.max(0, Math.floor(t.freePulls ?? 0));
     const tickets = t.paidOnly ? 0 : before[ticketKey];
     const jewels = t.paidOnly ? before.paid : before.free + before.paid;
-    const available = tickets + Math.floor(jewels / JEWELS_PER_PULL);
+    const available = freePulls + tickets + Math.floor(jewels / JEWELS_PER_PULL);
     const want = Math.max(0, Math.floor(t.pulls));
     const pulled = Math.min(want, available);
-    const fromTickets = Math.min(pulled, tickets);
-    const jewelCost = (pulled - fromTickets) * JEWELS_PER_PULL;
+    const fromFree = Math.min(pulled, freePulls);
+    const fromTickets = Math.min(pulled - fromFree, tickets);
+    const jewelCost = (pulled - fromFree - fromTickets) * JEWELS_PER_PULL;
     const freeCost = t.paidOnly ? 0 : Math.min(before.free, jewelCost);
     spent[ticketKey] += fromTickets;
     spent.free += freeCost;
@@ -289,7 +295,9 @@ export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarge
       plan: p,
       before,
       available,
+      freePulls,
       pulled,
+      fromFree,
       fromTickets,
       shortPulls,
       shortJewels: Math.max(0, shortJewels),

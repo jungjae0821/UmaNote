@@ -343,8 +343,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                   const p = b.pickups.find((x) => x.card.id === card.id);
                   return (
                     <li key={b.id}>
-                      {/* 일본서버에서 옮겨 온 배너는 미래시에 없어서 시뮬레이터로 보낸다 */}
-                      <Link href={b.jpProjected ? `/simulator?lane=${b.lane}&banner=${b.id}` : `/futures?banner=${b.id}`}>
+                      <Link href={`/futures?banner=${b.id}`}>
                         <img src={b.art ?? card.art} alt="" loading="lazy" className={b.art ? undefined : "cd-noart"} />
                         <span className="cd-b-main">
                           <b>

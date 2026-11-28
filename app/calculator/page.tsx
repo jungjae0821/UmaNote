@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { toViewBanner } from "@/lib/bannerView";
 import { SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
+import { getFreePulls } from "@/lib/freePulls.server";
 import { getBanners, getCards, getEvents } from "@/lib/gametora";
 import { competitionSchedule, getJewelIncomes } from "@/lib/jewelIncome";
 import { Calculator } from "./Calculator";
@@ -14,8 +15,10 @@ export default async function CalculatorPage() {
   // 목표로 고를 수 있는 범위: 지금 일본서버에서 진행 중인 픽업까지 (한국 예상일 = 일본 날짜 + 476일)
   const until = today + SERVER_GAP_DAYS;
   const cards = await getCards();
-  const [banners, events, incomes] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes()]);
-  const targets = banners.filter((b) => !b.paidOnly && b.start > today && b.start <= until && b.pickups.length > 0).map(toViewBanner);
+  const [banners, events, incomes, freePulls] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes(), getFreePulls()]);
+  const targets = banners
+    .filter((b) => !b.paidOnly && b.start > today && b.start <= until && (b.pickups.length > 0 || b.selectPickup))
+    .map((b) => toViewBanner(b, freePulls[b.id] ?? 0));
 
   return (
     <>

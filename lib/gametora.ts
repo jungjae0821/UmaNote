@@ -9,6 +9,8 @@ import { fixKo, stripBrackets } from "./koName";
 import { namuCardTitle, namuCharName, namuSupportArt, realKo } from "./namuKo";
 import { plannerEditions, type PlannerEdition, type PlannerEditionKind } from "./plannerEventSchedule";
 import { fetchPlannerModules } from "./plannerSource";
+import type { JpBanner } from "./jpGacha";
+import { getJpGacha } from "./jpGacha.server";
 import sheetRewards from "./data/sheetRewards.json";
 import eventBanners from "./data/eventBanners.json";
 
@@ -275,8 +277,10 @@ export type Banner = {
   lineup: Record<string, number[]>;
   /** gametora가 날짜를 추정한 미래 배너 */
   estimated: boolean;
-  /** 한국서버 일정에 없어 일본서버 배너를 +476일로 옮겨 온 배너 (미래시에는 없다) */
+  /** 한국서버 일정에 없어 일본서버 배너를 +476일로 옮겨 온 배너 */
   jpProjected: boolean;
+  /** 유저가 픽업 카드를 직접 고르는 셀렉트 픽업. 정해진 픽업·제공 비율이 없다 */
+  selectPickup: boolean;
   /** 유료 쥬얼로만 돌릴 수 있는 배너 */
   paidOnly: boolean;
   /** ★3 확률이 기본(3%)보다 높은 배너 */
@@ -349,6 +353,7 @@ export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean 
         lineup: b.lineup,
         estimated: estimated.has(b.id),
         jpProjected: false,
+        selectPickup: false,
         paidOnly,
         star3Up: !!b.rarityOdds && b.rarityOdds[0] > 30_000,
         art: bannerArt(b.id),
@@ -389,20 +394,37 @@ export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean 
   );
 }
 
-/** 한국 일정의 마지막 배너보다 뒤에 오는 일본서버 배너를 +476일로 옮긴다. 이미지는 한국서버 것이 없어서 일본서버 배너를 쓴다 */
+/**
+ * 한국 일정의 마지막 배너보다 뒤에 오는 일본서버 배너를 +476일로 옮긴다. 이미지는 한국서버 것이 없어서 일본서버 배너를 쓴다.
+ * 일본서버 일정은 gametora·umapyoi를 합친 목록(한국시간 0시·12시 갱신)을 쓰고, 그게 실패하면 gametora 자료만 쓴다.
+ */
 async function jpProjectedBanners(kr: Banner[], toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => Banner): Promise<Banner[]> {
   const gap = SERVER_GAP_DAYS * 86_400;
   const known = new Set(kr.map((b) => b.id));
-  const result: Banner[] = [];
-  for (const lane of ["train", "support"] as const) {
-    const lastKr = Math.max(0, ...kr.filter((b) => b.lane === lane && !b.paidOnly).map((b) => b.startTs));
-    const jp = await safe(`gametora 일본서버 ${lane} 배너`, () => load<RawBanner[]>(lane === "train" ? "gacha/char-standard" : "gacha/support-standard"), []);
-    for (const b of jp) {
-      if (known.has(b.id) || b.start + gap <= lastKr || b.start >= FAR_FUTURE) continue;
-      result.push({ ...toBanner({ ...b, start: b.start + gap, end: b.end + gap }, lane, false), estimated: true, jpProjected: true, art: jpBannerArt(b.id) });
-    }
-  }
-  return result;
+  const merged = await safe("일본서버 가챠 통합 일정", getJpGacha, null);
+  const jp: JpBanner[] =
+    merged ??
+    (
+      await Promise.all(
+        (["train", "support"] as const).map(async (lane) =>
+          (await safe(`gametora 일본서버 ${lane} 배너`, () => load<RawBanner[]>(lane === "train" ? "gacha/char-standard" : "gacha/support-standard"), [])).map(
+            (b): JpBanner => ({ ...b, lane, select: false, officialArt: null, sources: ["gametora"], dateConflict: false }),
+          ),
+        ),
+      )
+    ).flat();
+  const lastKr = (lane: Lane) => Math.max(0, ...kr.filter((b) => b.lane === lane && !b.paidOnly).map((b) => b.startTs));
+  const last = { train: lastKr("train"), support: lastKr("support") };
+  return jp
+    .filter((b) => !known.has(b.id) && b.start + gap > last[b.lane] && b.start < FAR_FUTURE)
+    .map((b) => ({
+      ...toBanner({ ...b, start: b.start + gap, end: b.end + gap }, b.lane, false),
+      estimated: true,
+      jpProjected: true,
+      selectPickup: b.select,
+      // gametora에 있는 배너는 gametora 이미지, 없으면 일본 공식 공지 이미지
+      art: b.sources.includes("gametora") ? jpBannerArt(b.id) : b.officialArt,
+    }));
 }
 
 // ── 이벤트 ────────────────────────────────────────────

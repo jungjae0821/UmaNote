@@ -63,3 +63,32 @@ test("0회 계획은 쓰지 않고 확인만 한다", () => {
   assert.equal(a.after.free, a.before.free);
   assert.equal(b.pulled, 3);
 });
+
+test("픽업 무료 뽑기를 가장 먼저 쓰고, 남은 무료 뽑기는 다음 픽업으로 넘기지 않는다", () => {
+  const [a, b] = planTargets({ ...base, free: 1500, supportTickets: 3 }, [
+    { start: 101, lane: "support", paidOnly: false, pulls: 105, freePulls: 100 },
+    { start: 101, lane: "support", paidOnly: false, pulls: 0, freePulls: 0 },
+  ]);
+  // 101일: 1,550 쥬얼 → 10회, 티켓 3장, 무료 100회
+  assert.equal(a.available, 113);
+  assert.equal(a.fromFree, 100);
+  assert.equal(a.fromTickets, 3);
+  assert.equal(a.after.free, 1550 - 2 * 150);
+  assert.equal(a.after.supportTickets, 0);
+  assert.equal(b.freePulls, 0);
+  assert.equal(b.available, Math.floor(b.before.free / 150));
+});
+
+test("계획이 무료 뽑기보다 적으면 티켓과 쥬얼은 쓰지 않는다", () => {
+  const [a] = planTargets({ ...base, free: 3000, trainTickets: 5 }, [{ start: 101, lane: "train", paidOnly: false, pulls: 8, freePulls: 11 }]);
+  assert.equal(a.fromFree, 8);
+  assert.equal(a.fromTickets, 0);
+  assert.equal(a.after.trainTickets, 5);
+  assert.equal(a.after.free, a.before.free);
+});
+
+test("유료 전용 픽업에는 무료 뽑기를 넣지 않는다", () => {
+  const [a] = planTargets({ ...base, paid: 1500 }, [{ start: 101, lane: "train", paidOnly: true, pulls: 20, freePulls: 50 }]);
+  assert.equal(a.available, 10);
+  assert.equal(a.fromFree, 0);
+});

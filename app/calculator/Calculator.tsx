@@ -169,7 +169,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
       },
-      chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls })),
+      chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls, freePulls: c.banner.freePulls })),
     );
   }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule]);
 
@@ -281,6 +281,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                     <small>
                       <span className={`tag ${c.banner.lane}`}>{LANE_NAME[c.banner.lane]}</span>
                       {c.banner.paidOnly && <span className="tag">유료 전용</span>}
+                      {c.banner.selectPickup && <span className="tag">셀렉트</span>}
+                      {c.banner.freePulls > 0 && <span className="tag">무료 {num(c.banner.freePulls)}회</span>}
                       {formatFull(c.banner.start)} · {formatDday(c.banner.start - today)}
                       {c.banner.estimated && " · 날짜 예상"}
                     </small>
@@ -309,7 +311,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               { value: "", label: chosen.length > 0 ? "픽업을 더 골라 주세요" : "픽업을 골라 주세요" },
               ...addable.map((g) => ({
                 value: String(g.id),
-                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.estimated ? " (예상)" : ""}`,
+                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.freePulls > 0 ? ` · 무료 ${num(g.freePulls)}회` : ""}${g.estimated ? " (예상)" : ""}`,
               })),
             ]}
             onChange={(v) => {
@@ -318,7 +320,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               setSelectedId(Number(v));
             }}
           />
-          <p className="calc-daily">고른 픽업을 날짜 순서대로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼서 다음 픽업을 계산합니다. 티켓을 먼저 쓰고 쥬얼은 무료부터 씁니다. 0회로 두면 쓰지 않고 모이는 양만 봅니다.</p>
+          <p className="calc-daily">고른 픽업을 날짜 순서대로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼서 다음 픽업을 계산합니다. 그 픽업의 무료 뽑기를 먼저, 다음 티켓, 쥬얼은 무료부터 씁니다. 무료 뽑기는 그 픽업에서만 쓸 수 있습니다. 0회로 두면 쓰지 않고 모이는 양만 봅니다.</p>
         </section>
       </form>
 
@@ -403,7 +405,7 @@ function Result({
   const spentBefore = p.free + p.paid - (b.free + b.paid);
   const spentTickets = { train: p.trainTickets - b.trainTickets, support: p.supportTickets - b.supportTickets };
   const ticketsAvail = target.paidOnly ? 0 : target.lane === "train" ? b.trainTickets : b.supportTickets;
-  const pulls = { total: step.available, fromTickets: ticketsAvail, fromJewels: step.available - ticketsAvail };
+  const pulls = { total: step.available, fromFree: step.freePulls, fromTickets: ticketsAvail, fromJewels: step.available - step.freePulls - ticketsAvail };
   const ceilingGap = CEILING - pulls.total;
   const legend = p.incomes.filter((i) => i.source === "legend");
   const legendFree = legend.reduce((a, i) => a + i.free, 0);
@@ -458,7 +460,7 @@ function Result({
       <p className="res-how">
         {target.paidOnly
           ? `유료 쥬얼 전용이라 유료 쥬얼 ${num(b.paid)}개로만 계산했습니다.`
-          : `쥬얼로 ${num(pulls.fromJewels)}회 + ${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장`}
+          : `${pulls.fromFree > 0 ? `무료 뽑기 ${num(pulls.fromFree)}회 + ` : ""}쥬얼로 ${num(pulls.fromJewels)}회 + ${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장`}
       </p>
       {planned > 0 && (
         <p className={`res-plan${step.shortPulls > 0 ? " short" : ""}`}>

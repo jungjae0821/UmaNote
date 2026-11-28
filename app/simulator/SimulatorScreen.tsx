@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { pickupLabel, toViewBanner } from "@/lib/bannerView";
+import { isSimulatable, pickupLabel, toViewBanner } from "@/lib/bannerView";
 import { formatFull, formatMd, todayKr } from "@/lib/dates";
 import { buildPool } from "@/lib/gachaPool";
 import { cardIndex, getBanners, getCards, type Lane } from "@/lib/gametora";
@@ -17,7 +17,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
   const today = todayKr();
   const cards = await getCards();
   const idx = cardIndex(cards);
-  const banners = (await getBanners(cards, { jpProjection: true })).filter((b) => b.lane === lane && !b.paidOnly);
+  const banners = (await getBanners(cards, { jpProjection: true })).filter((b) => b.lane === lane && isSimulatable(b));
   const newest = banners.slice().reverse();
   const selected =
     newest.find((b) => b.id === bannerId) ??

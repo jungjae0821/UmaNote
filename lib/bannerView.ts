@@ -15,9 +15,18 @@ export type ViewBanner = {
   star3Up: boolean;
   estimated: boolean;
   pickups: (ViewCard & { rate: number; isNew: boolean })[];
+  /** 이 픽업에서 무료로 뽑을 수 있는 총 횟수 (매일 무료 10연 등). 없으면 0 */
+  freePulls: number;
+  /** 유저가 픽업 카드를 직접 고르는 셀렉트 픽업 */
+  selectPickup: boolean;
+  /** 제공 비율을 알아서 뽑기 시뮬레이션을 돌릴 수 있는 배너 */
+  simulatable: boolean;
 };
 
-export function toViewBanner(b: Banner): ViewBanner {
+/** 시뮬레이터에 넣을 수 있는 배너: 유료 전용·셀렉트 픽업이 아니고 제공 비율이 있다 */
+export const isSimulatable = (b: Banner) => !b.paidOnly && !b.selectPickup && Object.keys(b.lineup).length > 0;
+
+export function toViewBanner(b: Banner, freePulls = 0): ViewBanner {
   return {
     id: b.id,
     lane: b.lane,
@@ -29,6 +38,9 @@ export function toViewBanner(b: Banner): ViewBanner {
     paidOnly: b.paidOnly,
     star3Up: b.star3Up,
     estimated: b.estimated,
+    freePulls,
+    selectPickup: b.selectPickup,
+    simulatable: isSimulatable(b),
     pickups: b.pickups.map((p) => ({
       id: p.card.id,
       lane: p.card.lane,
@@ -46,6 +58,6 @@ export function toViewBanner(b: Banner): ViewBanner {
 /** 픽업 이름을 한 번씩만 이어 붙인다. 많으면 "외 n명" */
 export function pickupLabel(b: ViewBanner, max = 3): string {
   const names = [...new Set(b.pickups.map((p) => p.name))];
-  if (names.length === 0) return b.paidOnly ? "유료 쥬얼 전용 가챠" : "픽업 정보 없음";
+  if (names.length === 0) return b.paidOnly ? "유료 쥬얼 전용 가챠" : b.selectPickup ? "셀렉트 픽업 (직접 고르는 픽업)" : "픽업 정보 없음";
   return names.length > max ? `${names.slice(0, max).join(", ")} 외 ${names.length - max}명` : names.join(", ");
 }

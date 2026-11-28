@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { toViewBanner } from "@/lib/bannerView";
 import { todayKr } from "@/lib/dates";
+import { getFreePulls } from "@/lib/freePulls.server";
 import { getBanners } from "@/lib/gametora";
 import { FuturesFromUrl } from "./FuturesFromUrl";
 import { FuturesView } from "./FuturesView";
@@ -11,7 +12,9 @@ export const revalidate = 3600;
 
 export default async function FuturesPage() {
   const today = todayKr();
-  const banners = (await getBanners()).map(toViewBanner);
+  // 한국 일정 뒤로는 일본서버 픽업(셀렉트 픽업 포함)을 +476일로 옮겨 "날짜 예상"으로 이어 붙인다
+  const [banners0, freePulls] = await Promise.all([getBanners(undefined, { jpProjection: true }), getFreePulls()]);
+  const banners = banners0.map((b) => toViewBanner(b, freePulls[b.id] ?? 0));
   return (
     <>
       <div className="page-head">
