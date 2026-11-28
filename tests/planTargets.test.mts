@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { planTargets, type PlanInput } from "../lib/jewelPlan.ts";
+
+const base: Omit<PlanInput, "target"> = {
+  today: 100,
+  paid: 0,
+  free: 0,
+  trainTickets: 0,
+  supportTickets: 0,
+  monthly: false,
+  pass: "none",
+  teamClass: 0,
+  incomes: [],
+};
+
+test("앞 픽업에서 쓴 쥬얼을 빼고 다음 픽업을 계산한다", () => {
+  // 101일: 데일리 1일 50 → 30,050. 200회 = 30,000 쥬얼
+  const [a, b] = planTargets({ ...base, free: 30_000 }, [
+    { start: 101, lane: "train", paidOnly: false, pulls: 200 },
+    { start: 111, lane: "support", paidOnly: false, pulls: 200 },
+  ]);
+  assert.equal(a.available, 200);
+  assert.equal(a.pulled, 200);
+  assert.equal(a.after.free, 50);
+  // 111일 총량 30,000 + 데일리 11일 550 + 로그인 1주 (plan 결과 사용) - 30,000
+  assert.equal(b.before.free, b.plan.free - 30_000);
+  assert.equal(b.shortPulls, 200 - b.available);
+  assert.equal(b.shortJewels, b.shortPulls * 150 - (b.before.free % 150));
+});
+
+test("레인 티켓을 먼저 쓰고 쥬얼은 무료부터 쓴다", () => {
+  const [a, b] = planTargets({ ...base, free: 300, paid: 3000, trainTickets: 5, supportTickets: 4 }, [
+    { start: 101, lane: "train", paidOnly: false, pulls: 10 },
+    { start: 101, lane: "support", paidOnly: false, pulls: 4 },
+  ]);
+  assert.equal(a.fromTickets, 5);
+  // 5회 × 150 = 750: 무료 350(300+데일리 50) 다 쓰고 유료 400
+  assert.equal(a.after.free, 0);
+  assert.equal(a.after.paid, 2600);
+  assert.equal(a.after.trainTickets, 0);
+  assert.equal(a.after.supportTickets, 4);
+  assert.equal(b.fromTickets, 4);
+  assert.equal(b.after.paid, 2600);
+});
+
+test("유료 전용 픽업은 유료 쥬얼만 쓰고 티켓은 남긴다", () => {
+  const [a] = planTargets({ ...base, free: 9000, paid: 1500, trainTickets: 10 }, [{ start: 101, lane: "train", paidOnly: true, pulls: 20 }]);
+  assert.equal(a.available, 10);
+  assert.equal(a.pulled, 10);
+  assert.equal(a.fromTickets, 0);
+  assert.equal(a.after.paid, 0);
+  assert.equal(a.after.trainTickets, 10);
+  assert.equal(a.shortJewels, 1500);
+});
+
+test("0회 계획은 쓰지 않고 확인만 한다", () => {
+  const [a, b] = planTargets({ ...base, free: 1500 }, [
+    { start: 101, lane: "train", paidOnly: false, pulls: 0 },
+    { start: 101, lane: "train", paidOnly: false, pulls: 3 },
+  ]);
+  assert.equal(a.pulled, 0);
+  assert.equal(a.after.free, a.before.free);
+  assert.equal(b.pulled, 3);
+});

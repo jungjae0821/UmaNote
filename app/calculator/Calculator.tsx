@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatFull, formatMd, formatMdTime, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, plan, pullsFor, SHOP_MONTHLY, TRAINING_PASS, type Income, type PassPlan } from "@/lib/jewelPlan";
+import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -20,7 +20,7 @@ import {
 } from "@/lib/jewelSources";
 import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
-import { currentJewels, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
+import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
 import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels } from "@/lib/dailyReset";
 
 const num = (n: number) => n.toLocaleString("ko-KR");
@@ -133,13 +133,29 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }));
   }
 
-  const target = targets.find((g) => g.id === form.targetId) ?? null;
+  // 고른 픽업을 날짜 순으로. 이미 시작해서 목록에서 빠진 픽업은 계산하지 않는다
+  const chosen = useMemo(() => {
+    const byId = new Map(targets.map((g) => [g.id, g]));
+    return form.plans
+      .flatMap((pp, order) => {
+        const g = byId.get(pp.id);
+        return g ? [{ banner: g, pulls: pp.pulls, order }] : [];
+      })
+      .sort((a, b) => a.banner.start - b.banner.start || a.order - b.order);
+  }, [targets, form.plans]);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
 
-  const result = useMemo(() => {
-    if (!target) return null;
-    const p = plan({
-      today,
-      target: target.start,
+  function setPlans(plans: CalcInput["plans"]) {
+    // 이미 지난 픽업은 저장값에서도 정리한다
+    const live = new Set(targets.map((g) => g.id));
+    update({ plans: plans.filter((pp) => live.has(pp.id)) });
+  }
+
+  const steps = useMemo(() => {
+    if (chosen.length === 0) return [];
+    return planTargets(
+      {
+        today,
       paid: owned.paid,
       free: owned.free,
       trainTickets: form.trainTickets,
@@ -152,14 +168,24 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       shop: form.shop,
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
-    });
-    return { p, pulls: pullsFor(p, target.lane, target.paidOnly) };
-  }, [target, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule]);
+      },
+      chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls })),
+    );
+  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule]);
+
+  const selectedIndex = Math.max(0, chosen.findIndex((c) => c.banner.id === selectedId));
+  const selected = chosen[selectedIndex];
+  const selectedStep = steps[selectedIndex];
 
   useEffect(() => {
     if (!loaded) return;
-    writeSummary(target && result ? { targetName: pickupLabel(target, 1), targetDay: target.start, jewels: result.p.free + result.p.paid, pulls: result.pulls.total } : null);
-  }, [loaded, target, result]);
+    // 홈에는 가장 가까운 계획 픽업을 보여준다
+    const first = chosen[0];
+    const step = steps[0];
+    writeSummary(first && step ? { targetName: pickupLabel(first.banner, 1), targetDay: first.banner.start, jewels: step.before.free + step.before.paid, pulls: step.available } : null);
+  }, [loaded, chosen, steps]);
+
+  const addable = targets.filter((g) => !form.plans.some((pp) => pp.id === g.id));
 
   return (
     <div className="calc">
@@ -240,38 +266,80 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
         </section>
 
         <section className="panel glass">
-          <h2 className="calc-h">목표 픽업</h2>
+          <h2 className="calc-h">뽑을 픽업</h2>
+          {chosen.length > 0 && (
+            <ol className="plan-list">
+              {chosen.map((c) => (
+                <li key={c.banner.id}>
+                  <span className="res-faces">
+                    {c.banner.pickups.slice(0, 2).map((pk) => (
+                      <img key={pk.id} src={pk.art} alt="" />
+                    ))}
+                  </span>
+                  <span className="plan-name">
+                    {pickupLabel(c.banner)}
+                    <small>
+                      <span className={`tag ${c.banner.lane}`}>{LANE_NAME[c.banner.lane]}</span>
+                      {c.banner.paidOnly && <span className="tag">유료 전용</span>}
+                      {formatFull(c.banner.start)} · {formatDday(c.banner.start - today)}
+                      {c.banner.estimated && " · 날짜 예상"}
+                    </small>
+                  </span>
+                  <span className="plan-pulls">
+                    <NumberField
+                      id={`c-pulls-${c.banner.id}`}
+                      label="돌릴 횟수"
+                      unit="회"
+                      value={c.pulls}
+                      onChange={(pulls) => setPlans(form.plans.map((pp) => (pp.id === c.banner.id ? { ...pp, pulls: Math.min(pulls, 9999) } : pp)))}
+                    />
+                  </span>
+                  <button type="button" className="plan-remove" aria-label={`${pickupLabel(c.banner, 1)} 빼기`} onClick={() => setPlans(form.plans.filter((pp) => pp.id !== c.banner.id))}>
+                    <Icon name="close" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
           <SelectField
             id="c-target"
-            label={`일본서버에서 진행 중인 픽업까지 ${targets.length}개`}
-            value={target ? String(target.id) : ""}
+            label={`픽업 추가 · 일본서버에서 진행 중인 픽업까지 ${addable.length}개`}
+            value=""
             options={[
-              { value: "", label: "픽업을 골라 주세요" },
-              ...targets.map((g) => ({
+              { value: "", label: chosen.length > 0 ? "픽업을 더 골라 주세요" : "픽업을 골라 주세요" },
+              ...addable.map((g) => ({
                 value: String(g.id),
                 label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.estimated ? " (예상)" : ""}`,
               })),
             ]}
-            onChange={(v) => update({ targetId: v ? Number(v) : null })}
+            onChange={(v) => {
+              if (!v) return;
+              setPlans([...form.plans, { id: Number(v), pulls: DEFAULT_PLAN_PULLS }]);
+              setSelectedId(Number(v));
+            }}
           />
+          <p className="calc-daily">고른 픽업을 날짜 순서대로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼서 다음 픽업을 계산합니다. 티켓을 먼저 쓰고 쥬얼은 무료부터 씁니다. 0회로 두면 쓰지 않고 모이는 양만 봅니다.</p>
         </section>
       </form>
 
       <section id="calc-result" className="calc-result panel glass" aria-busy={!loaded} aria-live="polite">
-        {!target || !result ? (
-          <p className="empty">목표 픽업을 고르면 그날까지 모이는 쥬얼과 뽑기 횟수를 계산합니다.</p>
+        {!selected || !selectedStep ? (
+          <p className="empty">뽑을 픽업을 고르면 그날까지 모이는 쥬얼과 뽑기 횟수를 계산합니다. 여러 개를 고르면 앞 픽업에서 쓴 만큼 빼고 이어서 계산합니다.</p>
         ) : (
-          <Result target={target} today={today} owned={owned.free + owned.paid} teamClass={form.teamClass} {...result} />
+          <>
+            {chosen.length > 1 && <Timeline chosen={chosen} steps={steps} selectedIndex={selectedIndex} onSelect={setSelectedId} />}
+            <Result target={selected.banner} planned={selected.pulls} today={today} owned={owned.free + owned.paid} teamClass={form.teamClass} step={selectedStep} />
+          </>
         )}
       </section>
 
-      {target && result && (
+      {selected && selectedStep && (
         <a href="#calc-result" className="calc-sticky glass">
           <span>
-            {pickupLabel(target, 1)} · {formatDday(target.start - today)}
+            {pickupLabel(selected.banner, 1)} · {formatDday(selected.banner.start - today)}
           </span>
           <b>
-            {num(result.pulls.total)}회 · {num(result.p.free + result.p.paid)} 쥬얼
+            {num(selectedStep.available)}회 · {num(selectedStep.before.free + selectedStep.before.paid)} 쥬얼
           </b>
         </a>
       )}
@@ -279,21 +347,63 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   );
 }
 
+/** 고른 픽업들을 날짜 순으로 놓고, 픽업마다 계획한 횟수를 다 돌릴 수 있는지 보여준다 */
+function Timeline({ chosen, steps, selectedIndex, onSelect }: { chosen: { banner: ViewBanner; pulls: number }[]; steps: PlanStep[]; selectedIndex: number; onSelect: (id: number) => void }) {
+  const last = steps[steps.length - 1];
+  return (
+    <div className="plan-flow">
+      <h2 className="res-h">픽업 계획</h2>
+      <ol>
+        {chosen.map((c, i) => {
+          const s = steps[i];
+          const status = c.pulls === 0 ? "확인만" : s.shortPulls > 0 ? `${num(s.shortPulls)}회 부족` : "충분";
+          return (
+            <li key={c.banner.id}>
+              <button type="button" className={`pf-step${i === selectedIndex ? " on" : ""}${s.shortPulls > 0 ? " short" : ""}`} aria-pressed={i === selectedIndex} onClick={() => onSelect(c.banner.id)}>
+                <span className="pf-date">{formatMd(c.banner.start)}</span>
+                <span className="pf-name">
+                  {pickupLabel(c.banner, 1)}
+                  <small>
+                    {LANE_NAME[c.banner.lane]} · {num(s.pulled)}/{num(c.pulls)}회 · 가능 {num(s.available)}회
+                  </small>
+                </span>
+                <span className="pf-status">{status}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="pf-left">
+        마지막 픽업 뒤 남는 양 <b>{num(last.after.free + last.after.paid)} 쥬얼</b>
+        <small>
+          육성 티켓 {num(last.after.trainTickets)} · 서포트 티켓 {num(last.after.supportTickets)}
+        </small>
+      </p>
+    </div>
+  );
+}
+
 function Result({
   target,
+  planned,
   today,
   owned,
   teamClass,
-  p,
-  pulls,
+  step,
 }: {
   target: ViewBanner;
+  planned: number;
   today: number;
   owned: number;
   teamClass: TeamClass;
-  p: ReturnType<typeof plan>;
-  pulls: ReturnType<typeof pullsFor>;
+  step: PlanStep;
 }) {
+  const p = step.plan;
+  const b = step.before;
+  const spentBefore = p.free + p.paid - (b.free + b.paid);
+  const spentTickets = { train: p.trainTickets - b.trainTickets, support: p.supportTickets - b.supportTickets };
+  const ticketsAvail = target.paidOnly ? 0 : target.lane === "train" ? b.trainTickets : b.supportTickets;
+  const pulls = { total: step.available, fromTickets: ticketsAvail, fromJewels: step.available - ticketsAvail };
   const ceilingGap = CEILING - pulls.total;
   const legend = p.incomes.filter((i) => i.source === "legend");
   const legendFree = legend.reduce((a, i) => a + i.free, 0);
@@ -316,6 +426,7 @@ function Result({
     ...(cmLoh.length > 0 ? [{ label: "챔피언스 미팅·리그 오브 히어로즈", note: `${cmLoh.length}회`, value: p.competitionFree - legendFree }] : []),
     ...(legend.length > 0 ? [{ label: "레전드 레이스", note: `${legend.length}번`, value: legendFree }] : []),
     ...(gifts.length > 0 ? [{ label: "운영 선물·특별 로그인", note: `${gifts.length}건, 예상`, value: p.giftFree }] : []),
+    ...(spentBefore > 0 ? [{ label: "앞 픽업에서 쓴 쥬얼", value: -spentBefore }] : []),
   ];
 
   return (
@@ -338,7 +449,7 @@ function Result({
 
       <div className="res-big">
         <p>
-          <b>{num(p.free + p.paid)}</b> 쥬얼
+          <b>{num(b.free + b.paid)}</b> 쥬얼
         </p>
         <p>
           <b>{num(pulls.total)}</b>회
@@ -346,9 +457,16 @@ function Result({
       </div>
       <p className="res-how">
         {target.paidOnly
-          ? `유료 쥬얼 전용이라 유료 쥬얼 ${num(p.paid)}개로만 계산했습니다.`
+          ? `유료 쥬얼 전용이라 유료 쥬얼 ${num(b.paid)}개로만 계산했습니다.`
           : `쥬얼로 ${num(pulls.fromJewels)}회 + ${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장`}
       </p>
+      {planned > 0 && (
+        <p className={`res-plan${step.shortPulls > 0 ? " short" : ""}`}>
+          {step.shortPulls > 0
+            ? `계획한 ${num(planned)}회 중 ${num(step.pulled)}회만 돌릴 수 있습니다. 쥬얼 ${num(step.shortJewels)}개 더 필요`
+            : `계획한 ${num(planned)}회를 돌리고 쥬얼 ${num(step.after.free + step.after.paid)}개 남음`}
+        </p>
+      )}
       <p className="res-ceil">
         {ceilingGap > 0
           ? `천장 ${CEILING}회까지 ${num(ceilingGap)}회, 쥬얼 ${num(ceilingGap * JEWELS_PER_PULL)}개 더 필요`
@@ -362,19 +480,26 @@ function Result({
               {r.label}
               {r.note && <small>{r.note}</small>}
             </dt>
-            <dd>{r === rows[0] ? num(r.value) : `+ ${num(r.value)}`}</dd>
+            <dd>{r === rows[0] ? num(r.value) : r.value < 0 ? `− ${num(-r.value)}` : `+ ${num(r.value)}`}</dd>
           </div>
         ))}
         <div className="res-total">
           <dt>
-            합계 <small>무료 {num(p.free)} · 유료 {num(p.paid)}</small>
+            합계 <small>무료 {num(b.free)} · 유료 {num(b.paid)}</small>
           </dt>
-          <dd>{num(p.free + p.paid)}</dd>
+          <dd>{num(b.free + b.paid)}</dd>
         </div>
         <div>
-          <dt>뽑기 티켓</dt>
+          <dt>
+            뽑기 티켓
+            {(spentTickets.train > 0 || spentTickets.support > 0) && (
+              <small>
+                앞 픽업에서 육성 {num(spentTickets.train)} · 서포트 {num(spentTickets.support)}장 씀
+              </small>
+            )}
+          </dt>
           <dd>
-            육성 {num(p.trainTickets)} · 서포트 {num(p.supportTickets)}
+            육성 {num(b.trainTickets)} · 서포트 {num(b.supportTickets)}
           </dd>
         </div>
         {shown.length > 0 && (

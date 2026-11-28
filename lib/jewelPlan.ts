@@ -232,3 +232,73 @@ export function pullsFor(p: Plan, lane: "train" | "support", paidOnly: boolean) 
   const fromTickets = lane === "train" ? p.trainTickets : p.supportTickets;
   return { fromJewels, fromTickets, total: fromJewels + fromTickets };
 }
+
+/** 여러 픽업 계획에서 픽업 하나. pulls는 그 픽업에서 돌릴 생각인 횟수(0이면 확인만) */
+export type PlanTarget = { start: number; lane: "train" | "support"; paidOnly: boolean; pulls: number };
+
+export type PlanStep = {
+  /** 이 픽업 시작일까지 받은 보상만 더한 계획 (앞 픽업에서 쓴 양은 빼지 않음) */
+  plan: Plan;
+  /** 앞 픽업들에서 쓰고 이 픽업 시작 때 남은 양 */
+  before: { free: number; paid: number; trainTickets: number; supportTickets: number };
+  /** 이 픽업에서 돌릴 수 있는 최대 횟수 */
+  available: number;
+  /** 계획대로 돌린 횟수와 그중 티켓으로 돌린 횟수 */
+  pulled: number;
+  fromTickets: number;
+  /** 모자라서 못 돌린 횟수와 그만큼의 쥬얼 */
+  shortPulls: number;
+  shortJewels: number;
+  /** 이 픽업에서 쓴 뒤 남은 양 */
+  after: { free: number; paid: number; trainTickets: number; supportTickets: number };
+};
+
+/**
+ * 고른 픽업을 날짜 순서대로 돌린다고 보고, 픽업마다 남는 쥬얼과 티켓을 이어서 계산한다.
+ * 픽업 레인의 티켓을 먼저 쓰고, 쥬얼은 무료부터 쓴다. 유료 전용 가챠는 유료 쥬얼만 쓴다.
+ * 모자라면 돌릴 수 있는 만큼만 돌리고 다음 픽업으로 넘어간다.
+ * targets는 날짜 순으로 넘긴다. 같은 날이면 넘긴 순서대로 돌린다.
+ */
+export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarget[]): PlanStep[] {
+  const spent = { free: 0, paid: 0, trainTickets: 0, supportTickets: 0 };
+  return targets.map((t) => {
+    const p = plan({ ...input, target: t.start });
+    const before = {
+      free: p.free - spent.free,
+      paid: p.paid - spent.paid,
+      trainTickets: p.trainTickets - spent.trainTickets,
+      supportTickets: p.supportTickets - spent.supportTickets,
+    };
+    const ticketKey = t.lane === "train" ? "trainTickets" : "supportTickets";
+    const tickets = t.paidOnly ? 0 : before[ticketKey];
+    const jewels = t.paidOnly ? before.paid : before.free + before.paid;
+    const available = tickets + Math.floor(jewels / JEWELS_PER_PULL);
+    const want = Math.max(0, Math.floor(t.pulls));
+    const pulled = Math.min(want, available);
+    const fromTickets = Math.min(pulled, tickets);
+    const jewelCost = (pulled - fromTickets) * JEWELS_PER_PULL;
+    const freeCost = t.paidOnly ? 0 : Math.min(before.free, jewelCost);
+    spent[ticketKey] += fromTickets;
+    spent.free += freeCost;
+    spent.paid += jewelCost - freeCost;
+    const shortPulls = want - pulled;
+    // 남은 쥬얼로 못 채운 만큼만 더 필요하다 (유료 전용이면 유료 쥬얼 기준)
+    const leftJewels = jewels - jewelCost;
+    const shortJewels = shortPulls > 0 ? shortPulls * JEWELS_PER_PULL - leftJewels : 0;
+    return {
+      plan: p,
+      before,
+      available,
+      pulled,
+      fromTickets,
+      shortPulls,
+      shortJewels: Math.max(0, shortJewels),
+      after: {
+        free: p.free - spent.free,
+        paid: p.paid - spent.paid,
+        trainTickets: p.trainTickets - spent.trainTickets,
+        supportTickets: p.supportTickets - spent.supportTickets,
+      },
+    };
+  });
+}

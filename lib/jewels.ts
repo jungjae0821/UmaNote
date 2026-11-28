@@ -53,7 +53,7 @@ export function currentJewels(j: SavedJewels, monthly: boolean, now = Date.now()
   return { paid: j.paid, free: j.free + accrual.jewels, accrual };
 }
 
-// 쥬얼 외 사료계산기 입력값. 홈 노선도의 '목표' 표시도 이 targetId를 읽는다
+// 쥬얼 외 사료계산기 입력값
 export const CALC_KEY = "umanote:calc:v1";
 
 export type CalcInput = CompetitionInput & {
@@ -66,9 +66,14 @@ export type CalcInput = CompetitionInput & {
   pass: PassPlan;
   /** 매달 교환하는 상점 교환처 */
   shop: ShopSource[];
-  /** 목표로 고른 가챠 ID. 고르지 않았으면 null */
-  targetId: number | null;
+  /** 뽑을 계획인 픽업들. 가챠 ID와 그 픽업에서 돌릴 횟수 */
+  plans: PullPlan[];
 };
+
+export type PullPlan = { id: number; pulls: number };
+
+/** 계획에 새로 넣는 픽업의 기본 횟수: 천장 */
+export const DEFAULT_PLAN_PULLS = 200;
 
 export const EMPTY_CALC: CalcInput = {
   ...EMPTY_COMPETITION,
@@ -79,7 +84,7 @@ export const EMPTY_CALC: CalcInput = {
   monthly: false,
   pass: "none",
   shop: [],
-  targetId: null,
+  plans: [],
 };
 
 const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
@@ -102,11 +107,25 @@ export function readCalc(): CalcInput {
       cmResult: CM_RESULTS.includes(v.cmResult as CmResult) ? (v.cmResult as CmResult) : "none",
       lohRank: typeof v.lohRank === "number" && v.lohRank >= -1 && v.lohRank < LOH_RANKS.length ? Math.floor(v.lohRank) : -1,
       legendRace: v.legendRace === true,
-      targetId: typeof v.targetId === "number" ? v.targetId : null,
+      plans: readPlans(v),
     };
   } catch {
     return EMPTY_CALC;
   }
+}
+
+function readPlans(v: Partial<CalcInput> & { targetId?: unknown }): PullPlan[] {
+  if (Array.isArray(v.plans)) {
+    const seen = new Set<number>();
+    return v.plans.flatMap((x) => {
+      const id = (x as Partial<PullPlan>)?.id;
+      if (typeof id !== "number" || seen.has(id)) return [];
+      seen.add(id);
+      return [{ id, pulls: Math.min(count((x as Partial<PullPlan>).pulls), 9999) }];
+    });
+  }
+  // 목표를 하나만 고르던 예전 저장값은 그 픽업을 천장까지 돌리는 계획으로 옮긴다
+  return typeof v.targetId === "number" ? [{ id: v.targetId, pulls: DEFAULT_PLAN_PULLS }] : [];
 }
 
 export function writeCalc(c: CalcInput) {

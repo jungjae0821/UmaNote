@@ -295,3 +295,154 @@
 .res-more[open] > summary svg {
   transform: rotate(180deg);
 }
+
+/* 뽑을 픽업 목록: 픽업마다 돌릴 횟수를 고친다 */
+.plan-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.plan-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 96px auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--glass-strong);
+}
+.plan-name {
+  font-family: var(--title);
+  font-size: 14px;
+  color: var(--ink);
+  min-width: 0;
+}
+.plan-name small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-family: var(--body);
+  font-size: 12px;
+  color: var(--sub);
+}
+/* 라벨은 화면 읽기 프로그램에만 남기고, 칸 안의 '회'로 뜻을 보인다 */
+.plan-pulls .field > span:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.plan-remove {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sub);
+  cursor: pointer;
+}
+.plan-remove:hover {
+  background: var(--glass);
+  color: var(--ink);
+}
+.plan-remove svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* 결과 위의 픽업 계획 흐름 */
+.plan-flow {
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--glass-line);
+}
+.plan-flow .res-h {
+  margin-top: 0;
+}
+.plan-flow ol {
+  display: grid;
+  gap: 4px;
+}
+.pf-step {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.pf-step:hover {
+  background: var(--glass);
+}
+.pf-step.on {
+  background: var(--glass-strong);
+}
+.pf-date {
+  font-family: var(--title);
+  font-size: 13px;
+  color: var(--text);
+}
+.pf-name {
+  font-family: var(--title);
+  font-size: 13px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pf-name small {
+  display: block;
+  font-family: var(--body);
+  font-size: 11px;
+  color: var(--sub);
+}
+.pf-status {
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.pf-step.short .pf-status,
+.res-plan.short {
+  color: var(--live);
+}
+.pf-left {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+.pf-left b {
+  font-family: var(--title);
+  font-weight: 400;
+  color: var(--ink);
+}
+.pf-left small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+}
+.res-plan {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+@media (max-width: 479px) {
+  .plan-list li {
+    grid-template-columns: minmax(0, 1fr) 88px auto;
+    gap: 8px;
+  }
+  .plan-list .res-faces {
+    display: none;
+  }
+}
