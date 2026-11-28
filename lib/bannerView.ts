@@ -24,7 +24,7 @@ export type ViewBanner = {
 };
 
 /** 시뮬레이터에 넣을 수 있는 배너: 유료 전용·셀렉트 픽업이 아니고 제공 비율이 있다 */
-export const isSimulatable = (b: Banner) => !b.paidOnly && !b.selectPickup && Object.keys(b.lineup).length > 0;
+export const isSimulatable = (b: Banner) => !b.paidOnly && !b.selectPickup && b.hasLineup;
 
 export function toViewBanner(b: Banner, freePulls = 0): ViewBanner {
   return {

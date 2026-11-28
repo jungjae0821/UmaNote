@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
+import { DAILY_REFRESH_TAG } from "@/lib/cacheTags";
 import { logFailure } from "@/lib/fetchJson";
 import { JP_GACHA_TAG } from "@/lib/jpGacha.server";
 
@@ -18,6 +19,7 @@ export function GET(request: Request) {
     return Response.json({ revalidated: false }, { status: 401 });
   }
   revalidateTag(JP_GACHA_TAG);
+  revalidateTag(DAILY_REFRESH_TAG);
   revalidatePath("/", "layout");
   // 응답을 보낸 뒤 일본 가챠 일정을 쓰는 페이지를 한 번씩 불러, 새 일정을 받아 예상 배너를 미리 만들어 둔다
   after(async () => {
@@ -26,5 +28,5 @@ export function GET(request: Request) {
       if (r.status === "rejected" || !r.value.ok) logFailure(`${WARM[i]} 미리 그리기`, r.status === "rejected" ? r.reason : r.value.status);
     });
   });
-  return Response.json({ revalidated: true, tags: [JP_GACHA_TAG], at: new Date().toISOString() });
+  return Response.json({ revalidated: true, tags: [JP_GACHA_TAG, DAILY_REFRESH_TAG], at: new Date().toISOString() });
 }

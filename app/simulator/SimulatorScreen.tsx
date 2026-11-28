@@ -2,7 +2,7 @@ import Link from "next/link";
 import { isSimulatable, pickupLabel, toViewBanner } from "@/lib/bannerView";
 import { formatFull, formatMd, todayKr } from "@/lib/dates";
 import { buildPool } from "@/lib/gachaPool";
-import { cardIndex, getBanners, getCards, type Lane } from "@/lib/gametora";
+import { cardIndex, getBannerLineup, getBanners, getCards, type Lane } from "@/lib/gametora";
 import { BannerSelect } from "./BannerSelect";
 import { Simulator } from "./Simulator";
 import "./simulator.css";
@@ -24,6 +24,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
     newest.find((b) => b.start <= today && today <= b.end) ??
     newest.find((b) => b.start <= today) ??
     newest[0];
+  const lineup = selected ? await getBannerLineup(selected) : {};
 
   return (
     <>
@@ -49,7 +50,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
               return { id: b.id, label: `${formatFull(b.start)} ~ ${formatMd(b.end)} · ${pickupLabel(v)}${b.estimated ? " (예상)" : ""}` };
             })}
           />
-          <Simulator key={`${lane}-${selected.id}`} lane={lane} banner={toViewBanner(selected)} pool={buildPool(selected, idx.get)} today={today} />
+          <Simulator key={`${lane}-${selected.id}`} lane={lane} banner={toViewBanner(selected)} pool={buildPool(selected, lineup, idx.get)} today={today} />
         </>
       )}
     </>

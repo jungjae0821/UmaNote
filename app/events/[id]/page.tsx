@@ -20,7 +20,8 @@ import { MastersRaces, mastersEdition } from "./MastersRaces";
 import "../events.css";
 import "./detail.css";
 
-export const revalidate = 3600;
+// 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
+export const revalidate = 43200;
 
 export function generateStaticParams() {
   return [];

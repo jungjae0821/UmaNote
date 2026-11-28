@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { NavProgress } from "@/components/NavProgress";
 import { Sidebar } from "@/components/Sidebar";
 import { todayKr } from "@/lib/dates";
-import { getBanners } from "@/lib/gametora";
+import { getLiveTrainArt } from "@/lib/gametora";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,9 +14,8 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const today = todayKr();
-  const banners = await getBanners();
-  const live = banners.find((b) => b.lane === "train" && !b.paidOnly && b.start <= today && today <= b.end);
-  const washStyle = live?.art ? ({ "--wash-img": `url(${live.art})` } as React.CSSProperties) : undefined;
+  const liveArt = await getLiveTrainArt(today);
+  const washStyle = liveArt ? ({ "--wash-img": `url(${liveArt})` } as React.CSSProperties) : undefined;
 
   return (
     <html lang="ko">

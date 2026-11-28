@@ -13,10 +13,10 @@ export type PoolCard = {
   supportType?: SupportType;
 };
 
-/** 배너의 lineup을 카드별 확률 목록으로. ★ 높은 순, 픽업 먼저 */
-export function buildPool(banner: Banner, get: (lane: Lane, id: number) => Card | undefined): PoolCard[] {
+/** 배너의 lineup(getBannerLineup)을 카드별 확률 목록으로. ★ 높은 순, 픽업 먼저 */
+export function buildPool(banner: Banner, lineup: Record<string, number[]>, get: (lane: Lane, id: number) => Card | undefined): PoolCard[] {
   const pickupIds = new Set(banner.pickups.map((p) => p.card.id));
-  const pool = Object.entries(banner.lineup).flatMap(([weight, ids]) =>
+  const pool = Object.entries(lineup).flatMap(([weight, ids]) =>
     ids.flatMap((id): PoolCard[] => {
       const c = get(banner.lane, id);
       return c ? [{ id, name: c.name, title: c.title, rarity: c.rarity, weight: Number(weight), pickup: pickupIds.has(id), art: c.art, supportType: c.supportType }] : [];

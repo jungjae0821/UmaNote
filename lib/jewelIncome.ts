@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { dayFromTimestamp, SERVER_GAP_DAYS } from "./dates";
+import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
 import { logFailure } from "./fetchJson";
 import { load, type GameEvent } from "./gametora";
 import type { Income } from "./jewelPlan";
@@ -18,7 +19,8 @@ import { operatorNewsRewards, type OperatorNews } from "./operatorNews";
 import operatorSnapshot from "./data/operatorRewards.json";
 import { futureScenarioRewards } from "./futureCampaignRewards";
 
-const REVALIDATE = 3600;
+// 0시·12시 스케줄이 DAILY_REFRESH_TAG로 비운다
+const REVALIDATE = DAILY_REFRESH_SECONDS;
 type Mission = { id: number; itemId: number; itemNumber: number; originalText?: string; startDate?: number; endDate?: number; subMissions?: Mission[] };
 type Group = { eventId?: number; eventOriginal?: string; startDate?: number; endDate?: number; missions: Mission[] };
 const EXCLUDED = /シンデレラグレイ|Cinderella Gray|신데렐라 그레이/i;
@@ -28,7 +30,7 @@ const plannerSchedules = unstable_cache(async (): Promise<Income[]> => {
     const { app, source } = await fetchPlannerModules();
     return plannerRewardIncomes(app, source);
   } catch (err) { logFailure("일본 이벤트 개최 일정 (기존 일정 사용)", err); return []; }
-}, ["sheet-planner-rewards-v2"], { revalidate: REVALIDATE });
+}, ["sheet-planner-rewards-v2"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 
 const operatorIncomes = unstable_cache(async (): Promise<Income[]> => {
   try {
@@ -48,7 +50,7 @@ const operatorIncomes = unstable_cache(async (): Promise<Income[]> => {
     }
     return catalogIncomes(operatorNewsRewards(news, giftIncomes()));
   } catch (err) { logFailure("운영팀 지급 최신 공지 (기존 보상 사용)", err); return []; }
-}, ["operator-live-rewards-v1"], { revalidate: REVALIDATE });
+}, ["operator-live-rewards-v1"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 
 const applyRewards = (incomes: Income[]) => futureScenarioRewards(applySheetRewards(incomes));
 

@@ -14,9 +14,10 @@ import { cardIndex, getBanners, getCards, getCharacters, getPredictedReleases, t
 import { getGrade } from "@/lib/umapyoi";
 import "./detail.css";
 
-export const revalidate = 3600;
+// 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
+export const revalidate = 43200;
 
-// 카드마다 처음 요청될 때 만들어 두고 한 시간 동안 그대로 쓴다
+// 카드마다 처음 요청될 때 만들어 두고 다음 0시·12시 갱신까지 그대로 쓴다
 export function generateStaticParams() {
   return [];
 }

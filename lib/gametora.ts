@@ -2,7 +2,9 @@
 // 파일 이름에 해시가 붙어 있어서 manifest로 현재 파일을 찾는다. 날짜는 모두 한국(카카오) 서버 기준이다.
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt } from "./art";
+import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
 import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { fetchJson, logFailure } from "./fetchJson";
 import { fixKo, stripBrackets } from "./koName";
@@ -10,13 +12,13 @@ import { namuCardTitle, namuCharName, namuSupportArt, realKo } from "./namuKo";
 import { plannerEditions, type PlannerEdition, type PlannerEditionKind } from "./plannerEventSchedule";
 import { fetchPlannerModules } from "./plannerSource";
 import type { JpBanner } from "./jpGacha";
-import { getJpGacha } from "./jpGacha.server";
+import { getJpGacha, JP_GACHA_TAG } from "./jpGacha.server";
 import sheetRewards from "./data/sheetRewards.json";
 import eventBanners from "./data/eventBanners.json";
 
 const BASE = "https://gametora.com/data";
 const REVALIDATE = 43_200; // GameTora 12시간
-const PLANNER_REVALIDATE = 3600;
+const PLANNER_REVALIDATE = DAILY_REFRESH_SECONDS;
 
 type Manifest = Record<string, string>;
 
@@ -34,6 +36,19 @@ export async function dataUrl(key: string): Promise<string> {
 
 export async function load<T>(key: string): Promise<T> {
   return fetchJson<T>(await dataUrl(key), REVALIDATE);
+}
+
+// 원본 파일(수백 KB)을 데이터 캐시에 두면 페이지를 그릴 때마다 통째로 읽어 Vercel Runtime Cache 읽기 한도를 넘긴다.
+// 카드·배너는 원본을 캐시 없이 받아 화면에 필요한 만큼 줄인 결과만 unstable_cache에 둔다
+async function loadFresh<T>(key: string): Promise<T> {
+  const m = await fetch(`${BASE}/manifests/umamusume.json`, { cache: "no-store" }).then((r) => {
+    if (!r.ok) throw new Error(`gametora manifest ${r.status}`);
+    return r.json() as Promise<Manifest>;
+  });
+  if (!m[key]) throw new Error(`manifest에 ${key} 없음`);
+  const res = await fetch(`${BASE}/umamusume/${key}.${m[key]}.json`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`gametora ${key} ${res.status}`);
+  return res.json() as Promise<T>;
 }
 
 /** 실패하면 fallback을 돌려주고 서버 로그에 남긴다 */
@@ -106,13 +121,14 @@ const SUPPORT_RARITY = ["", "R", "SR", "SSR"];
 
 const dayFromIso = (iso?: string) => (iso ? Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000) : null);
 
-export async function getCards(): Promise<Card[]> {
-  return safe(
-    "gametora 카드",
+/** 카드 목록. 원본 두 파일(약 830KB) 대신 줄인 목록(약 260KB)만 캐시하고, 한 요청 안에서는 한 번만 읽는다 */
+export const getCards = cache((): Promise<Card[]> => safe("gametora 카드", cardsCore, []));
+
+const cardsCore = unstable_cache(
     async () => {
       const [chars, supports] = await Promise.all([
-        load<RawCharacterCard[]>("character-cards"),
-        load<RawSupportCard[]>("support-cards"),
+        loadFresh<RawCharacterCard[]>("character-cards"),
+        loadFresh<RawSupportCard[]>("support-cards"),
       ]);
       // 한국어가 없는 미출시 카드는 나무위키 표기로 채운다
       const train = chars.map((c): Card => {
@@ -159,9 +175,9 @@ export async function getCards(): Promise<Card[]> {
       }
       return [...train, ...support];
     },
-    [],
-  );
-}
+  ["cards-v2"],
+  { revalidate: REVALIDATE },
+);
 
 export function cardIndex(cards: Card[]) {
   const train = new Map<number, Card>();
@@ -274,7 +290,8 @@ export type Banner = {
   start: number;
   end: number;
   pickups: Pickup[];
-  lineup: Record<string, number[]>;
+  /** 제공 비율 목록(lineup)이 있는 배너. 목록 자체는 크기 때문에 getBannerLineup으로 따로 읽는다 */
+  hasLineup: boolean;
   /** gametora가 날짜를 추정한 미래 배너 */
   estimated: boolean;
   /** 한국서버 일정에 없어 일본서버 배너를 +476일로 옮겨 온 배너 */
@@ -316,41 +333,75 @@ async function existingImages(urls: string[]): Promise<Set<string>> {
 /** 날짜가 정해지지 않은 자리표시 배너(2099년 등)를 거른다 */
 const FAR_FUTURE = Date.UTC(2035, 0, 1) / 1000;
 
+/** 캐시에 두는 배너: 카드 대신 [카드 ID, 확률, 신규] 묶음만 두고, 제공 비율 목록은 뺀다 */
+type CachedBanner = Omit<Banner, "pickups"> & { pickups: [number, number, boolean][] };
+
 /**
  * jpProjection: 한국서버 일정이 아직 없는 일본서버 배너(현재 일본에서 진행 중인 것까지)를
  * 일본 날짜 + 476일로 옮겨 덧붙인다. 같은 배너는 한일 ID가 같다.
  */
 export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean } = {}): Promise<Banner[]> {
-  const list = cards ?? (await getCards());
+  const [core, list] = await Promise.all([bannerList(!!opts.jpProjection), cards ?? getCards()]);
   const idx = cardIndex(list);
-  return safe(
-    "gametora 가챠 배너",
-    async () => {
-      const [charStd, supStd, special, timeline] = await Promise.all([
-        load<RawBanner[]>("ko/gacha/char-standard"),
-        load<RawBanner[]>("ko/gacha/support-standard"),
-        safe("gametora 특수 가챠", () => load<RawBanner[]>("ko/gacha/special"), []),
-        safe("gametora 미래 일정", () => load<RawTimeline>("ko/foresight/timeline"), {
+  return core.map((b) => ({
+    ...b,
+    pickups: b.pickups.flatMap(([id, rate, isNew]) => {
+      const card = idx.get(b.lane, id);
+      return card ? [{ card, rate, isNew }] : [];
+    }),
+  }));
+}
+
+/** 한 요청 안에서 레이아웃과 페이지가 같은 목록을 두 번 읽지 않게 한다 */
+const bannerList = cache((jpProjection: boolean) => safe("gametora 가챠 배너", () => bannerCore(jpProjection), [] as CachedBanner[]));
+
+/** 오늘 진행 중인 육성 픽업 배너 이미지 (레이아웃 배경). 카드 목록은 읽지 않는다 */
+export async function getLiveTrainArt(today: number): Promise<string | null> {
+  const live = (await bannerList(false)).find((b) => b.lane === "train" && !b.paidOnly && b.start <= today && today <= b.end);
+  return live?.art ?? null;
+}
+
+/** 시뮬레이터용 제공 비율 목록. 이 배너가 든 원본 파일만 읽는다 */
+export async function getBannerLineup(b: Pick<Banner, "id" | "lane" | "paidOnly" | "jpProjected">): Promise<Record<string, number[]>> {
+  const keys = b.jpProjected
+    ? [b.lane === "train" ? "gacha/char-standard" : "gacha/support-standard"]
+    : b.paidOnly
+      ? ["ko/gacha/special"]
+      : [b.lane === "train" ? "ko/gacha/char-standard" : "ko/gacha/support-standard"];
+  for (const key of keys) {
+    const raw = await safe(`gametora ${key}`, () => load<RawBanner[]>(key), []);
+    const found = raw.find((r) => r.id === b.id);
+    if (found) return found.lineup;
+  }
+  return {};
+}
+
+const bannerCore = unstable_cache(
+  async (jpProjection: boolean): Promise<CachedBanner[]> => {
+      const [charStd, supStd, special, timeline, cards] = await Promise.all([
+        loadFresh<RawBanner[]>("ko/gacha/char-standard"),
+        loadFresh<RawBanner[]>("ko/gacha/support-standard"),
+        safe("gametora 특수 가챠", () => loadFresh<RawBanner[]>("ko/gacha/special"), []),
+        safe("gametora 미래 일정", () => loadFresh<RawTimeline>("ko/foresight/timeline"), {
           future_char_banners: [],
           future_support_banners: [],
         }),
+        getCards(),
       ]);
+      const idx = cardIndex(cards);
       const estimated = new Set(
         [...timeline.future_char_banners, ...timeline.future_support_banners].filter((b) => b.is_estimated).map((b) => b.id),
       );
       // 픽업은 미래시 기준으로 시작하는 날 12:00에 바뀐다. 일본서버 배너 중에는 13:00·21:00 시작도 있어서 정오로 맞춘다
-      const toBanner = (b: RawBanner, lane: Lane, paidOnly: boolean): Banner => ({
+      const toBanner = (b: RawBanner, lane: Lane, paidOnly: boolean): CachedBanner => ({
         id: b.id,
         lane,
         startTs: noonTimestamp(dayFromTimestamp(b.start)),
         endTs: b.end,
         start: dayFromTimestamp(b.start),
         end: dayFromTimestamp(b.end),
-        pickups: (b.pickups ?? []).flatMap(([id, rate, isNew]) => {
-          const card = idx.get(lane, id);
-          return card ? [{ card, rate, isNew }] : [];
-        }),
-        lineup: b.lineup,
+        pickups: (b.pickups ?? []).map(([id, rate, isNew]): [number, number, boolean] => [id, rate, isNew]),
+        hasLineup: Object.keys(b.lineup ?? {}).length > 0,
         estimated: estimated.has(b.id),
         jpProjected: false,
         selectPickup: false,
@@ -371,10 +422,7 @@ export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean 
             banner.pickups = Object.entries(b.lineup)
               .filter(([rate]) => Number(rate) >= 1000)
               .flatMap(([rate, ids]) =>
-                ids.flatMap((id) => {
-                  const card = idx.get(lane, id);
-                  return card && card.rarity === 3 ? [{ card, rate: Number(rate), isNew: false }] : [];
-                }),
+                ids.flatMap((id): [number, number, boolean][] => (idx.get(lane, id)?.rarity === 3 ? [[id, Number(rate), false]] : [])),
               );
           }
           return banner;
@@ -382,23 +430,24 @@ export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean 
       const kr = [...charStd.map((b) => toBanner(b, "train", false)), ...supStd.map((b) => toBanner(b, "support", false)), ...paid].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
-      const projected = opts.jpProjection ? await jpProjectedBanners(kr, toBanner) : [];
+      const projected = jpProjection ? await jpProjectedBanners(kr, toBanner) : [];
       const all = [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
       const now = Date.now() / 1000;
       const upcoming = all.filter((b) => b.startTs > now && b.art);
       const found = await existingImages(upcoming.map((b) => b.art as string));
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
-    },
-    [],
-  );
-}
+  },
+  ["banners-v2"],
+  // 일본서버 일정과 함께 한국시간 0시·12시에 새로 만든다
+  { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
+);
 
 /**
  * 한국 일정의 마지막 배너보다 뒤에 오는 일본서버 배너를 +476일로 옮긴다. 이미지는 한국서버 것이 없어서 일본서버 배너를 쓴다.
  * 일본서버 일정은 gametora·umapyoi를 합친 목록(한국시간 0시·12시 갱신)을 쓰고, 그게 실패하면 gametora 자료만 쓴다.
  */
-async function jpProjectedBanners(kr: Banner[], toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => Banner): Promise<Banner[]> {
+async function jpProjectedBanners(kr: CachedBanner[], toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => CachedBanner): Promise<CachedBanner[]> {
   const gap = SERVER_GAP_DAYS * 86_400;
   const known = new Set(kr.map((b) => b.id));
   const merged = await safe("일본서버 가챠 통합 일정", getJpGacha, null);
@@ -407,7 +456,7 @@ async function jpProjectedBanners(kr: Banner[], toBanner: (b: RawBanner, lane: L
     (
       await Promise.all(
         (["train", "support"] as const).map(async (lane) =>
-          (await safe(`gametora 일본서버 ${lane} 배너`, () => load<RawBanner[]>(lane === "train" ? "gacha/char-standard" : "gacha/support-standard"), [])).map(
+          (await safe(`gametora 일본서버 ${lane} 배너`, () => loadFresh<RawBanner[]>(lane === "train" ? "gacha/char-standard" : "gacha/support-standard"), [])).map(
             (b): JpBanner => ({ ...b, lane, select: false, officialArt: null, sources: ["gametora"], dateConflict: false }),
           ),
         ),
@@ -491,7 +540,7 @@ const getPlannerEditions = unstable_cache(
     return plannerEditions(app, source);
   }, [] as PlannerEdition[]),
   ["planner-editions-v1"],
-  { revalidate: PLANNER_REVALIDATE },
+  { revalidate: PLANNER_REVALIDATE, tags: [DAILY_REFRESH_TAG] },
 );
 
 const TRACK_NAME: Record<number, string> = {

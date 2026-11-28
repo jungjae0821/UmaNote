@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { SimulatorScreen } from "../../SimulatorScreen";
 
 // /simulator?lane=…&banner=… 주소를 next.config.ts에서 이 경로로 바꿔 보낸다.
-// 주소별로 처음 요청될 때 만들어 두고 한 시간 동안 그대로 쓴다
+// 주소별로 처음 요청될 때 만들어 두고 다음 0시·12시 갱신까지 그대로 쓴다
 export const metadata: Metadata = { title: "뽑기 시뮬레이터" };
-export const revalidate = 3600;
+// 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
+export const revalidate = 43200;
 
 export function generateStaticParams() {
   return [];

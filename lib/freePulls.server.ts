@@ -20,7 +20,7 @@ const livePlannerFreePulls = unstable_cache(
   },
   ["planner-free-pulls-v1"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·12시에 갱신한다
-  { revalidate: 3600, tags: [JP_GACHA_TAG] },
+  { revalidate: 43_200, tags: [JP_GACHA_TAG] },
 );
 
 /** gametora 배너 ID → 무료 뽑기 횟수. 최신 값을 못 읽으면 저장해 둔 값을 쓴다 */
