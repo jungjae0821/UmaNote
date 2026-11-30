@@ -5,9 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
-import { formatMdTime, monthOf, monthStart, relative } from "@/lib/dates";
+import { formatFull, formatMdTime, monthOf, monthStart, relative, showEstimate } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
+import { bonusLabel, STEP_UP_PICKS } from "@/lib/stepUp";
 import "./futures.css";
 import { useToday } from "@/lib/useToday";
 
@@ -34,6 +35,42 @@ function ArtFallback({ b, className }: { b: ViewBanner; className?: string }) {
         <img key={p.id} src={p.art} alt="" loading="lazy" />
       ))}
     </span>
+  );
+}
+
+/** 셀렉트 스텝업 단계표 (일본 공지 기준) */
+function StepUpDetail({ b }: { b: ViewBanner }) {
+  const s = b.stepUp!;
+  const total = s.steps.reduce((n, x) => n + x.cost, 0);
+  const top = b.lane === "train" ? "★3" : "SSR";
+  return (
+    <div className="fd-stepup">
+      <p>
+        {top} {STEP_UP_PICKS}종을 직접 골라 그 {STEP_UP_PICKS}종만 {top}로 나오게 하는 유료 쥬얼 전용 가챠입니다. 1인 {s.laps}바퀴까지, 1바퀴는 10연 5번(유료 쥬얼{" "}
+        {total.toLocaleString("ko-KR")}개)입니다. 고를 수 있는 범위는 일본 {formatFull(s.topCutoffJp)}까지 가챠로 출시된 {top}입니다.
+      </p>
+      <table className="fd-steps">
+        <thead>
+          <tr>
+            <th scope="col">단계</th>
+            <th scope="col">유료 쥬얼</th>
+            <th scope="col">10번째 칸</th>
+          </tr>
+        </thead>
+        <tbody>
+          {s.steps.map((x, i) => (
+            <tr key={i}>
+              <th scope="row">STEP {i + 1}</th>
+              <td>{x.cost.toLocaleString("ko-KR")}</td>
+              <td>{bonusLabel(x.bonus, b.lane)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="fd-stepup-note">
+        한국서버 개최는 아직 확인되지 않아 일본 날짜에 476일을 더한 예상일입니다. 천장 포인트는 쌓이지 않습니다.
+      </p>
+    </div>
   );
 }
 
@@ -118,11 +155,12 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
               <div className="fut-body">
                 <div className="fut-top">
                   <span className={`tag ${b.lane}`}>{b.lane === "train" ? "육성" : "서포트"}</span>
+                  {b.stepUp && <span className="tag fut-stepup">스텝업</span>}
                   {b.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
                   {b.selectPickup && <span className="tag">셀렉트 픽업</span>}
                   {b.star3Up && <span className="tag">★3 확률 업</span>}
                   {b.freePulls > 0 && <span className="tag">무료 {b.freePulls}회</span>}
-                  {b.estimated && <span className="tag">날짜 예상</span>}
+                  {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
                   <span className={`chip${r.urgent ? " urgent" : ""}`}>{r.text}</span>
                 </div>
                 <b className="fut-name">{pickupLabel(b)}</b>
@@ -160,15 +198,19 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
             <div className="fd-body">
               <div className="fut-top">
                 <span className={`tag ${selected.lane}`}>{selected.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
+                {selected.stepUp && <span className="tag fut-stepup">스텝업</span>}
                 {selected.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
                 {selected.selectPickup && <span className="tag">셀렉트 픽업</span>}
                 {selected.star3Up && <span className="tag">★3 확률 업</span>}
                 {selected.freePulls > 0 && <span className="tag">무료 {selected.freePulls}회</span>}
-                {selected.estimated && <span className="tag">날짜 예상</span>}
+                {showEstimate(selected.estimated, selected.start) && <span className="tag">날짜 예상</span>}
               </div>
               <p className="fd-period">
                 {formatMdTime(selected.startTs)} ~ {formatMdTime(selected.endTs)} · {relative(selected.start, selected.end, today).text}
               </p>
+              {selected.stepUp ? (
+                <StepUpDetail b={selected} />
+              ) : (
               <ul className="fd-picks">
                 {selected.pickups.map((p) => (
                   <li key={p.id}>
@@ -213,6 +255,12 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                   <li className="empty">{selected.selectPickup ? "픽업할 카드를 직접 고르는 배너라 정해진 픽업이 없습니다." : "픽업 대상 정보가 없습니다."}</li>
                 )}
               </ul>
+              )}
+              {selected.stepUp && (
+                <Link href={`/simulator?lane=stepup&banner=${selected.id}`} className="btn primary fd-sim">
+                  <Icon name="cards" />이 스텝업으로 뽑기 시뮬레이션
+                </Link>
+              )}
               {selected.simulatable && (
                 <Link href={`/simulator?lane=${selected.lane}&banner=${selected.id}`} className="btn primary fd-sim">
                   <Icon name="cards" />이 배너로 뽑기 시뮬레이션

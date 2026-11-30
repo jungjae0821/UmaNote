@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
-import { formatDday, formatFull, formatMd, formatMdTime, weekday } from "@/lib/dates";
+import { formatDday, formatFull, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useToday } from "@/lib/useToday";
 import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
@@ -289,7 +289,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                       {c.banner.selectPickup && <span className="tag">셀렉트</span>}
                       {c.banner.freePulls > 0 && <span className="tag">무료 {num(c.banner.freePulls)}회</span>}
                       {formatFull(c.banner.start)} · {formatDday(c.banner.start - today)}
-                      {c.banner.estimated && " · 날짜 예상"}
+                      {showEstimate(c.banner.estimated, c.banner.start) && " · 날짜 예상"}
                     </small>
                   </span>
                   <span className="plan-pulls">
@@ -316,7 +316,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               { value: "", label: chosen.length > 0 ? "다른 픽업도 골라 주세요" : "픽업을 골라 주세요" },
               ...addable.map((g) => ({
                 value: String(g.id),
-                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.freePulls > 0 ? ` · 무료 ${num(g.freePulls)}회` : ""}${g.estimated ? " (날짜 예상)" : ""}`,
+                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.freePulls > 0 ? ` · 무료 ${num(g.freePulls)}회` : ""}${showEstimate(g.estimated, g.start) ? " (날짜 예상)" : ""}`,
               })),
             ]}
             onChange={(v) => {

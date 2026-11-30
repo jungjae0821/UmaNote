@@ -220,3 +220,45 @@
     flex: 1;
   }
 }
+
+/* 셀렉트 스텝업 */
+.tag.fut-stepup {
+  color: var(--new);
+}
+.fd-stepup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+.fd-steps {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.fd-steps th,
+.fd-steps td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--glass-line);
+}
+.fd-steps thead th {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--sub);
+}
+.fd-steps tbody th {
+  font-family: var(--title);
+  font-weight: 400;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fd-stepup-note {
+  font-size: 12px;
+  color: var(--sub);
+}
+.fd-stepup-note a {
+  text-decoration: underline;
+}

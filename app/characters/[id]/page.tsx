@@ -7,7 +7,7 @@ import { SkillCard } from "@/components/SkillCard";
 import { SUPPORT_TYPE_LABEL, SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { statArt } from "@/lib/art";
 import { getCardDetail, type Effect, type Skill, type SupportDetail, type TrainDetail } from "@/lib/cardDetail";
-import { formatFull, formatMd, SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
+import { formatFull, formatMd, SERVER_GAP_DAYS, todayKr, showEstimate } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import { krRelease, releaseState } from "@/lib/release";
 import { cardIndex, getBanners, getCards, getCharacters, getPendingCards, getPredictedReleases, resolvePendingSlug, type Card, type PendingCard } from "@/lib/gametora";
@@ -299,7 +299,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                   formatFull(kr.day as number)
                 ) : krDay !== null ? (
                   <>
-                    {formatFull(krDay)} {krEstimated ? "예상" : "예정"}
+                    {formatFull(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
                     <Live start={krDay} end={krDay} today={today} />
                   </>
                 ) : (
@@ -364,7 +364,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                             {formatFull(b.start)} ~ {formatMd(b.end)}
                           </b>
                           <span className="tags-row">
-                            {b.estimated && <span className="tag">날짜 예상</span>}
+                            {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
                             {p?.isNew && <span className="tag">신규</span>}
                             {b.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
                             {p && <span className="tag">{formatRate(p.rate)}</span>}
@@ -459,7 +459,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
                     {formatFull(p.start)} ~ {formatMd(p.end)}
                   </b>
                   <span className="tags-row">
-                    <span className="tag">날짜 예상</span>
+                    {showEstimate(true, p.start) && <span className="tag">날짜 예상</span>}
                     {p.isNew && <span className="tag">신규</span>}
                   </span>
                 </span>

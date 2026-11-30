@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"tests/*.test.mts\"",
     "sync:rewards": "node scripts/sync-rewards.mjs",
-    "sync:operator-rewards": "node scripts/sync-operator-rewards.mjs"
+    "sync:operator-rewards": "node scripts/sync-operator-rewards.mjs",
+    "sync:shop": "node scripts/sync-shop.mjs"
   },
   "dependencies": {
     "next": "^15.5.28",

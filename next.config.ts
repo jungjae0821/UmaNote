@@ -10,14 +10,14 @@ const nextConfig: NextConfig = {
         {
           source: "/simulator",
           has: [
-            { type: "query", key: "lane", value: "(?<lane>train|support)" },
+            { type: "query", key: "lane", value: "(?<lane>train|support|stepup)" },
             { type: "query", key: "banner", value: "(?<banner>[0-9]+)" },
           ],
           destination: "/simulator/:lane/:banner",
         },
         {
           source: "/simulator",
-          has: [{ type: "query", key: "lane", value: "(?<lane>train|support)" }],
+          has: [{ type: "query", key: "lane", value: "(?<lane>train|support|stepup)" }],
           destination: "/simulator/:lane/latest",
         },
         {

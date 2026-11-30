@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { formatMd, formatMdTime, monthOf, relative } from "@/lib/dates";
+import { formatMd, formatMdTime, monthOf, relative, showEstimate } from "@/lib/dates";
 import { Live } from "@/components/Live";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { EventKind, Lane, SupportType } from "@/lib/gametora";
@@ -118,7 +118,7 @@ export function EventsView({ events, today: serverToday }: { events: ViewEvent[]
           </span>
         </div>
         <div className="ev-extra">
-          {e.estimated && <span className="tag">날짜 예상</span>}
+          {showEstimate(!!e.estimated, e.start) && <span className="tag">날짜 예상</span>}
           <RaceTag e={e} />
           {e.rivals.length > 0 && <span className="tag">상대 {e.rivals.map((c) => c.name).join(", ")}</span>}
           {e.rewards.length > 0 && (
@@ -158,7 +158,7 @@ export function EventsView({ events, today: serverToday }: { events: ViewEvent[]
                   {formatMdTime(e.startTs)} ~ {formatMdTime(e.endTs)}
                 </p>
                 <div className="tags-row">
-                  {e.estimated && <span className="tag">날짜 예상</span>}
+                  {showEstimate(!!e.estimated, e.start) && <span className="tag">날짜 예상</span>}
                   <RaceTag e={e} />
                 </div>
                 <Faces label="보너스" cards={e.bonus} />

@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { Lane } from "@/lib/gametora";
 
-export function BannerSelect({ lane, selected, options }: { lane: Lane; selected: number; options: { id: number; label: string }[] }) {
+export function BannerSelect({ lane, selected, options }: { lane: string; selected: number; options: { id: number; label: string }[] }) {
   const router = useRouter();
   return (
     <label className="field sim-select">

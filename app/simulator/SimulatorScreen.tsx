@@ -1,16 +1,35 @@
 import Link from "next/link";
 import { isSimulatable, pickupLabel, toViewBanner } from "@/lib/bannerView";
-import { formatFull, formatMd, todayKr } from "@/lib/dates";
+import { formatFull, formatMd, todayKr, showEstimate } from "@/lib/dates";
 import { buildPool } from "@/lib/gachaPool";
 import { cardIndex, getBannerLineup, getBanners, getCards, type Lane } from "@/lib/gametora";
 import { BannerSelect } from "./BannerSelect";
 import { Simulator } from "./Simulator";
 import "./simulator.css";
 
-const LANES: { value: Lane; label: string }[] = [
+const TABS: { value: Lane | "stepup"; label: string }[] = [
   { value: "train", label: "육성 우마무스메" },
   { value: "support", label: "서포트 카드" },
+  { value: "stepup", label: "셀렉트 스텝업" },
 ];
+
+/** 페이지 제목과 가챠 종류 탭. 스텝업 화면도 같이 쓴다 */
+export function SimulatorHead({ current }: { current: Lane | "stepup" }) {
+  return (
+    <>
+      <div className="page-head">
+        <h1>뽑기 시뮬레이터</h1>
+      </div>
+      <nav className="seg sim-tabs" aria-label="가챠 종류">
+        {TABS.map((t) => (
+          <Link key={t.value} href={`/simulator?lane=${t.value}`} aria-current={t.value === current ? "page" : undefined}>
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+}
 
 /** bannerId가 없거나 맞는 배너가 없으면 진행 중인 배너를 고른다 */
 export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId: number | null }) {
@@ -28,16 +47,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
 
   return (
     <>
-      <div className="page-head">
-        <h1>뽑기 시뮬레이터</h1>
-      </div>
-      <nav className="seg sim-tabs" aria-label="가챠 종류">
-        {LANES.map((l) => (
-          <Link key={l.value} href={`/simulator?lane=${l.value}`} aria-current={l.value === lane ? "page" : undefined}>
-            {l.label}
-          </Link>
-        ))}
-      </nav>
+      <SimulatorHead current={lane} />
       {!selected ? (
         <p className="panel glass empty">gametora.com에서 배너 정보를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>
       ) : (
@@ -47,7 +57,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
             selected={selected.id}
             options={newest.map((b) => {
               const v = toViewBanner(b);
-              return { id: b.id, label: `${formatFull(b.start)} ~ ${formatMd(b.end)} · ${pickupLabel(v)}${b.estimated ? " (예상)" : ""}` };
+              return { id: b.id, label: `${formatFull(b.start)} ~ ${formatMd(b.end)} · ${pickupLabel(v)}${showEstimate(b.estimated, b.start) ? " (예상)" : ""}` };
             })}
           />
           <Simulator key={`${lane}-${selected.id}`} lane={lane} banner={toViewBanner(selected)} pool={buildPool(selected, lineup, idx.get)} today={today} />

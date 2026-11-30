@@ -110,3 +110,14 @@ export function untilText(n: number): string {
 export function formatDday(diff: number): string {
   return diff === 0 ? "D-Day" : diff > 0 ? `D-${diff}` : `D+${-diff}`;
 }
+
+/**
+ * "날짜 예상" 딱지를 붙이기 시작하는 한국 날짜 (2027-07-01).
+ * 그 전 일정은 일본서버 +476일로 옮긴 예상이라도 딱지 없이 보여 준다
+ */
+export const ESTIMATE_LABEL_FROM = Math.floor(Date.UTC(2027, 6, 1) / (DAY * 1000));
+
+/** 예상 일정이고 한국 날짜가 2027년 7월 이후일 때만 "날짜 예상"을 표시한다 */
+export function showEstimate(estimated: boolean, day: number | null): boolean {
+  return estimated && (day === null || day >= ESTIMATE_LABEL_FROM);
+}

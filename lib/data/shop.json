@@ -1,0 +1,4772 @@
+{
+ "checkedAt": "2026-11-30",
+ "sources": {
+  "sheet": "https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112",
+  "umapyoi": "https://umapyoi.net/api/v1/gacha",
+  "gametora": "https://gametora.com/ko/umamusume"
+ },
+ "items": [
+  {
+   "id": "confirmed-support-50002",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스타트 대시 가챠",
+   "nameJp": "「★3確定スタートダッシュガチャ」と「SSR確定スタートダッシュガチャ」",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 18628,
+   "endJp": 19446,
+   "startKr": 19163,
+   "endKr": 19922,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 20장",
+   "rules": [
+    {
+     "label": null,
+     "ids": [
+      30001,
+      30002,
+      30003,
+      30004,
+      30005,
+      30006,
+      30007,
+      30008,
+      30009,
+      30010,
+      30011,
+      30012,
+      30013,
+      30014,
+      30015,
+      30016,
+      30017,
+      30018,
+      30020,
+      30021
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=122",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50001",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 스타트 대시 가챠",
+   "nameJp": "「★3確定スタートダッシュガチャ」と「SSR確定スタートダッシュガチャ」",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 18628,
+   "endJp": 19446,
+   "startKr": 19163,
+   "endKr": 19922,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 9명",
+   "rules": [
+    {
+     "label": null,
+     "ids": [
+      100101,
+      100201,
+      100301,
+      100401,
+      100601,
+      101001,
+      101301,
+      101701,
+      103001
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=122",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1000701-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "하프 애니버서리 SSR 선택권",
+   "paid": false,
+   "how": "하프 애니버서리 기념 미션 제3탄",
+   "startJp": 18869,
+   "endJp": 18900,
+   "startKr": 19345,
+   "endKr": 19376,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://uma.guide/pull-planner/",
+   "sourceLabel": "uma.guide"
+  },
+  {
+   "id": "free-mission-1001071-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "1주년 SSR 선택권",
+   "paid": false,
+   "how": "1주년 기념 미션 제3탄",
+   "startJp": 19058,
+   "endJp": 19081,
+   "startKr": 19534,
+   "endKr": 19557,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2021/12/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 18992,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=641",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50010",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 1.5th Anniversary 가챠",
+   "nameJp": "「★3確定」「SSR確定」1.5th Anniversaryガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19282,
+   "endJp": 19289,
+   "startKr": 19704,
+   "endKr": 19740,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/8/19까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19223,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=897",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50009",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 1.5th Anniversary 가챠",
+   "nameJp": "「★3確定」「SSR確定」1.5th Anniversaryガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19282,
+   "endJp": 19289,
+   "startKr": 19704,
+   "endKr": 19740,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/8/19까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19223,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=897",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-939-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제2R 티켓",
+   "paid": false,
+   "how": "1600만 다운로드 돌파 기념 선물",
+   "startJp": 19250,
+   "endJp": 19250,
+   "startKr": 19726,
+   "endKr": 19726,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=939",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-raid-illumination-community-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제2R 티켓",
+   "paid": false,
+   "how": "KIRARI MAGIC SHOW 전체 달성 보상",
+   "startJp": 19350,
+   "endJp": 19355,
+   "startKr": 19826,
+   "endKr": 19831,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "confirmed-support-50012",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 연도별 2023년 신춘 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」2023年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19358,
+   "endJp": 19416,
+   "startKr": 19834,
+   "endKr": 19892,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2021/2/24~2021/12/31 출시 / 2022/1/1~2022/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18682,
+     "to": 18992,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 18993,
+     "to": 19357,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1119",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50011",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 연도별 2023년 신춘 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」2023年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19358,
+   "endJp": 19416,
+   "startKr": 19834,
+   "endKr": 19892,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2021/2/24~2021/12/31 출시 / 2022/1/1~2022/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18682,
+     "to": 18992,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 18993,
+     "to": 19357,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1119",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50016",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스타트 대시 가챠 제2R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第２R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19412,
+   "endJp": 19811,
+   "startKr": 19888,
+   "endKr": 20287,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/30까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19387,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1193",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50015",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 스타트 대시 가챠 제2R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第２R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19412,
+   "endJp": 19811,
+   "startKr": 19888,
+   "endKr": 20287,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/30까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19387,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1193",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50018",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 1·2년 차 출시 가챠",
+   "nameJp": "1年目/2年目リリース「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19426,
+   "endJp": 19445,
+   "startKr": 19902,
+   "endKr": 19921,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/3/7까지 출시 / 2023/3/10까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19058,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19426,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1212",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50017",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 1·2년 차 출시 가챠",
+   "nameJp": "1年目/2年目リリース「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19426,
+   "endJp": 19445,
+   "startKr": 19902,
+   "endKr": 19921,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/3/7까지 출시 / 2023/3/10까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19058,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19426,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1212",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1001532-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "2주년 SSR 선택권",
+   "paid": false,
+   "how": "2주년 기념 미션 제3탄",
+   "startJp": 19426,
+   "endJp": 19446,
+   "startKr": 19902,
+   "endKr": 19922,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2022/12/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19357,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1194",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-1249-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제3R 티켓",
+   "paid": false,
+   "how": "1800만 다운로드 돌파 기념 선물",
+   "startJp": 19440,
+   "endJp": 19440,
+   "startKr": 19916,
+   "endKr": 19916,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1249",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-raid-victory-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제3R 티켓",
+   "paid": false,
+   "how": "꽃피는 빅토리 클럽",
+   "startJp": 19448,
+   "endJp": 19454,
+   "startKr": 19924,
+   "endKr": 19930,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "confirmed-support-50022",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 연도별 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19527,
+   "endJp": 19548,
+   "startKr": 20003,
+   "endKr": 20024,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/10까지 출시 / 2023/6/19까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19367,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19527,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1382",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50021",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 연도별 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19527,
+   "endJp": 19548,
+   "startKr": 20003,
+   "endKr": 20024,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/10까지 출시 / 2023/6/19까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19367,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19527,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1382",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50025",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -WISH- 라이브 기념 가챠 DAY1",
+   "nameJp": "★3確定GO BEYOND -WISH- ライブ記念ガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19553,
+   "endJp": 19559,
+   "startKr": 20029,
+   "endKr": 20035,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 20명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19552,
+     "chars": [
+      1003,
+      1006,
+      1008,
+      1009,
+      1016,
+      1019,
+      1022,
+      1023,
+      1036,
+      1045,
+      1057,
+      1064,
+      1065,
+      1068,
+      1078,
+      1083,
+      1085,
+      1099,
+      1100,
+      1104
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1411",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50027",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -WISH- 라이브 기념 가챠 DAY2",
+   "nameJp": "★3確定GO BEYOND -WISH- ライブ記念ガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19554,
+   "endJp": 19559,
+   "startKr": 20030,
+   "endKr": 20035,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 17명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19553,
+     "chars": [
+      1003,
+      1009,
+      1015,
+      1030,
+      1033,
+      1057,
+      1058,
+      1062,
+      1068,
+      1076,
+      1083,
+      1084,
+      1098,
+      1099,
+      1100,
+      1104,
+      1106
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1412",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1001732-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "2.5주년 SSR 선택권",
+   "paid": false,
+   "how": "2.5주년 기념 미션 제3탄",
+   "startJp": 19604,
+   "endJp": 19630,
+   "startKr": 20080,
+   "endKr": 20106,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2023/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19569,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1474",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50051",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -GAZE- 라이브 기념 가챠 DAY1",
+   "nameJp": "★3確定GO BEYOND -GAZE- ライブ記念ガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19616,
+   "endJp": 19622,
+   "startKr": 20092,
+   "endKr": 20098,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 19명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19615,
+     "chars": [
+      1001,
+      1003,
+      1006,
+      1008,
+      1009,
+      1011,
+      1014,
+      1016,
+      1024,
+      1026,
+      1030,
+      1034,
+      1060,
+      1061,
+      1062,
+      1067,
+      1068,
+      1072,
+      1076
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1523",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50053",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -GAZE- 라이브 기념 가챠 DAY2",
+   "nameJp": "★3確定GO BEYOND -GAZE- ライブ記念ガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19617,
+   "endJp": 19622,
+   "startKr": 20093,
+   "endKr": 20098,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 19명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19616,
+     "chars": [
+      1003,
+      1006,
+      1007,
+      1011,
+      1014,
+      1038,
+      1040,
+      1046,
+      1048,
+      1049,
+      1052,
+      1060,
+      1062,
+      1064,
+      1065,
+      1067,
+      1068,
+      1105,
+      1070
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1524",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50058",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 TV 애니메이션 3기 방송 기념 가챠 제1R",
+   "nameJp": "「★3確定」「SSR確定」TVアニメ第3期放送記念ガチャ 第1R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19635,
+   "endJp": 19670,
+   "startKr": 20111,
+   "endKr": 20146,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "TV 애니메이션 등장 캐릭터 일부 (목록은 게임 안에서만 공개)",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1553",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50057",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 TV 애니메이션 3기 방송 기념 가챠 제1R",
+   "nameJp": "「★3確定」「SSR確定」TVアニメ第3期放送記念ガチャ 第1R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19635,
+   "endJp": 19670,
+   "startKr": 20111,
+   "endKr": 20146,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "TV 애니메이션 등장 캐릭터 일부 (목록은 게임 안에서만 공개)",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1553",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50060",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 TV 애니메이션 3기 방송 기념 가챠 제2R",
+   "nameJp": "「★3確定」「SSR確定」TVアニメ第3期放送記念ガチャ 第2R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19670,
+   "endJp": 19702,
+   "startKr": 20146,
+   "endKr": 20178,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "TV 애니메이션 등장 캐릭터 일부 (목록은 게임 안에서만 공개)",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1615",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50059",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 TV 애니메이션 3기 방송 기념 가챠 제2R",
+   "nameJp": "「★3確定」「SSR確定」TVアニメ第3期放送記念ガチャ 第2R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19670,
+   "endJp": 19702,
+   "startKr": 20146,
+   "endKr": 20178,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "TV 애니메이션 등장 캐릭터 일부 (목록은 게임 안에서만 공개)",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1615",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50065",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 연도별 2024년 신춘 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」2024年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19723,
+   "endJp": 19782,
+   "startKr": 20199,
+   "endKr": 20258,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2022/12/31 출시 / 2023/1/1~2023/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 19357,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 19358,
+     "to": 19722,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1689",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50064",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 연도별 2024년 신춘 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」2024年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19723,
+   "endJp": 19782,
+   "startKr": 20199,
+   "endKr": 20258,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2022/12/31 출시 / 2023/1/1~2023/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 19357,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 19358,
+     "to": 19722,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1689",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50071",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -YELL- 라이브 기념 가챠 DAY1",
+   "nameJp": "★3確定GO BEYOND -YELL- ライブ記念ガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19756,
+   "endJp": 19762,
+   "startKr": 20232,
+   "endKr": 20238,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 20명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19755,
+     "chars": [
+      1001,
+      1003,
+      1006,
+      1017,
+      1026,
+      1030,
+      1034,
+      1045,
+      1057,
+      1060,
+      1062,
+      1067,
+      1068,
+      1083,
+      1084,
+      1088,
+      1089,
+      1091,
+      1099,
+      1104
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1750",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50072",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -YELL- 라이브 기념 가챠 DAY2",
+   "nameJp": "★3確定GO BEYOND -YELL- ライブ記念ガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19757,
+   "endJp": 19762,
+   "startKr": 20233,
+   "endKr": 20238,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 20명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19756,
+     "chars": [
+      1001,
+      1003,
+      1007,
+      1014,
+      1015,
+      1026,
+      1030,
+      1033,
+      1060,
+      1061,
+      1065,
+      1067,
+      1068,
+      1076,
+      1077,
+      1078,
+      1087,
+      1088,
+      1089,
+      1002
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1751",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50084",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스타트 대시 가챠 제3R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第３R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19794,
+   "endJp": 19904,
+   "startKr": 20270,
+   "endKr": 20380,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/31까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19753,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1817",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50083",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 스타트 대시 가챠 제3R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第３R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19794,
+   "endJp": 19904,
+   "startKr": 20270,
+   "endKr": 20380,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/31까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19753,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1817",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1001937-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "3주년 SSR 선택권",
+   "paid": false,
+   "how": "3주년 기념 미션 제3탄",
+   "startJp": 19794,
+   "endJp": 19812,
+   "startKr": 20270,
+   "endKr": 20288,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19753,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1795",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50085",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -NEW GATE- 라이브 기념 가챠 DAY1",
+   "nameJp": "★3確定GO BEYOND -NEW GATE- ライブ記念ガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19804,
+   "endJp": 19810,
+   "startKr": 20280,
+   "endKr": 20286,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 20명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19803,
+     "chars": [
+      1003,
+      1008,
+      1009,
+      1014,
+      1025,
+      1035,
+      1048,
+      1056,
+      1057,
+      1062,
+      1067,
+      1068,
+      1077,
+      1083,
+      1084,
+      1099,
+      1100,
+      1107,
+      1108,
+      1109
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1842",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50086",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 GO BEYOND -NEW GATE- 라이브 기념 가챠 DAY2",
+   "nameJp": "★3確定GO BEYOND -NEW GATE- ライブ記念ガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19805,
+   "endJp": 19810,
+   "startKr": 20281,
+   "endKr": 20286,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 캐릭터 17명 (다른 의상 포함)",
+   "rules": [
+    {
+     "label": null,
+     "to": 19804,
+     "chars": [
+      1003,
+      1015,
+      1016,
+      1025,
+      1032,
+      1033,
+      1035,
+      1060,
+      1068,
+      1076,
+      1084,
+      1089,
+      1091,
+      1106,
+      1108,
+      1109,
+      1007
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1843",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50088",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 극장판 우마무스메 개봉 기념 가챠",
+   "nameJp": "「★3確定」「SSR確定」劇場版『ウマ娘』公開記念ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19867,
+   "endJp": 19887,
+   "startKr": 20343,
+   "endKr": 20363,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "극장판 등장 캐릭터 일부 (목록은 게임 안에서만 공개)",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1958",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50090",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스타트 대시 가챠 제4R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第４R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20188,
+   "endJp": 20195,
+   "startKr": 20343,
+   "endKr": 20654,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/4/30까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19843,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1959",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50087",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 극장판 우마무스메 개봉 기념 가챠",
+   "nameJp": "「★3確定」「SSR確定」劇場版『ウマ娘』公開記念ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19867,
+   "endJp": 19887,
+   "startKr": 20343,
+   "endKr": 20363,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "극장판 등장 캐릭터 일부 (목록은 게임 안에서만 공개)",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1958",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50089",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 스타트 대시 가챠 제4R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第４R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20188,
+   "endJp": 20195,
+   "startKr": 20343,
+   "endKr": 20654,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/4/30까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19843,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1959",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50091",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19877,
+   "endJp": 19905,
+   "startKr": 20353,
+   "endKr": 20381,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/6/3까지 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19877,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1968",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-1982-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제4R 티켓",
+   "paid": false,
+   "how": "2100만 다운로드 돌파 기념 선물",
+   "startJp": 19887,
+   "endJp": 19887,
+   "startKr": 20363,
+   "endKr": 20363,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=1982",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50093",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 연도별 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19900,
+   "endJp": 19933,
+   "startKr": 20376,
+   "endKr": 20409,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/9까지 출시 / 2024/6/13까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19731,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19887,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2000",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50092",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 연도별 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 19900,
+   "endJp": 19933,
+   "startKr": 20376,
+   "endKr": 20409,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/9까지 출시 / 2024/6/13까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19731,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19887,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2000",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50096",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19905,
+   "endJp": 19936,
+   "startKr": 20381,
+   "endKr": 20412,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/7/1까지 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19905,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=1996",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50097",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 여름방학 가챠",
+   "nameJp": "★3確定夏休みガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19933,
+   "endJp": 19949,
+   "startKr": 20409,
+   "endKr": 20425,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/7/29까지 출시 · 여름 의상",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2043",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50098",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19936,
+   "endJp": 19968,
+   "startKr": 20412,
+   "endKr": 20444,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/7/31까지 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19935,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2045",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-event-shop-8401-train-random",
+   "lane": "train",
+   "kind": "random",
+   "name": "★3 확정 메이크 데뷔 가챠 제4R 티켓",
+   "paid": false,
+   "how": "이벤트 교환소",
+   "startJp": 19959,
+   "endJp": 19997,
+   "startKr": 20435,
+   "endKr": 20473,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "paid-select-support-19959-10만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "3.5주년 기념 SSR 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 19959,
+   "endJp": 19996,
+   "startKr": 20435,
+   "endKr": 20472,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/8/14까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19949,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2099",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-19959-3만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "3.5주년 기념 SSR 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 19959,
+   "endJp": 19996,
+   "startKr": 20435,
+   "endKr": 20472,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/8/14까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19949,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2099",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-19959-10만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "3.5주년 기념 ★3 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 19959,
+   "endJp": 19996,
+   "startKr": 20435,
+   "endKr": 20472,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/7/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19935,
+     "exclude": [
+      109401,
+      111601
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2098",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-19959-3만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "3.5주년 기념 ★3 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 19959,
+   "endJp": 19996,
+   "startKr": 20435,
+   "endKr": 20472,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/7/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19935,
+     "exclude": [
+      109401,
+      111601
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2098",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-raid-summer-community-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제4R 티켓",
+   "paid": false,
+   "how": "UMA Summer 전체 달성 보상",
+   "startJp": 19962,
+   "endJp": 19965,
+   "startKr": 20438,
+   "endKr": 20441,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "confirmed-train-50104",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 Twinkle Circle! 가챠 in HAKODATE",
+   "nameJp": "★3確定Twinkle Circle!ガチャ in HAKODATE",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19967,
+   "endJp": 19973,
+   "startKr": 20443,
+   "endKr": 20449,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/8/31까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19966,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2107",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50105",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 근성 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定根性ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19968,
+   "endJp": 19997,
+   "startKr": 20444,
+   "endKr": 20473,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/7/31까지 출시 · 근성 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19935,
+     "types": [
+      "guts"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2097",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1002068-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "3.5주년 SSR 선택권",
+   "paid": false,
+   "how": "3.5주년 기념 미션 제3탄",
+   "startJp": 19976,
+   "endJp": 19997,
+   "startKr": 20452,
+   "endKr": 20473,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/8/14까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19949,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2099",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50106",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 Twinkle Circle! 가챠 in AICHI",
+   "nameJp": "★3確定Twinkle Circle!ガチャ in AICHI",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19995,
+   "endJp": 20001,
+   "startKr": 20471,
+   "endKr": 20477,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/8/31까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19966,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2128",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50107",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 19997,
+   "endJp": 20028,
+   "startKr": 20473,
+   "endKr": 20504,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/8/31까지 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19966,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2146",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50108",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 Twinkle Circle! 가챠 in MAKUHARI",
+   "nameJp": "★3確定Twinkle Circle!ガチャ in MAKUHARI",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20016,
+   "endJp": 20022,
+   "startKr": 20492,
+   "endKr": 20498,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/9/30까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 19996,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2171",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50110",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 연도별 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20025,
+   "endJp": 20055,
+   "startKr": 20501,
+   "endKr": 20531,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/10/11까지 출시 / 2024/1/9까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20007,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19731,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2188",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50109",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 연도별 가챠",
+   "nameJp": "リリース年別「★3確定」「SSR確定」ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 3종",
+   "startJp": 20025,
+   "endJp": 20055,
+   "startKr": 20501,
+   "endKr": 20531,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/10/11까지 출시 / 2024/1/9까지 출시 / 2023/1/10까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20007,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19731,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": null,
+     "to": 19367,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2188",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50113",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20028,
+   "endJp": 20059,
+   "startKr": 20504,
+   "endKr": 20535,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/9/30 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 19996,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2195",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50120",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 Twinkle Circle! 가챠 in OSAKA",
+   "nameJp": "「★3確定」「SSR確定」Twinkle Circle!ガチャ in OSAKA",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20044,
+   "endJp": 20050,
+   "startKr": 20520,
+   "endKr": 20526,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/9/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 19996,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2222",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50114",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 Twinkle Circle! 가챠 in OSAKA",
+   "nameJp": "「★3確定」「SSR確定」Twinkle Circle!ガチャ in OSAKA",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20044,
+   "endJp": 20050,
+   "startKr": 20520,
+   "endKr": 20526,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/10/31까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20027,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2222",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50116",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 크리스마스 가챠",
+   "nameJp": "★3確定クリスマスガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20055,
+   "endJp": 20067,
+   "startKr": 20531,
+   "endKr": 20543,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/10/31까지 출시 · 크리스마스 의상",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2235",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50117",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스태미나 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スタミナガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20059,
+   "endJp": 20094,
+   "startKr": 20535,
+   "endKr": 20570,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/10/31 출시 · 스태미나 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 20027,
+     "types": [
+      "stamina"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2244",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50119",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 Twinkle Circle! 가챠 in FUKUOKA",
+   "nameJp": "「★3確定」「SSR確定」Twinkle Circle!ガチャ in FUKUOKA",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20072,
+   "endJp": 20078,
+   "startKr": 20548,
+   "endKr": 20554,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/10/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 20027,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2276",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50118",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 Twinkle Circle! 가챠 in FUKUOKA",
+   "nameJp": "「★3確定」「SSR確定」Twinkle Circle!ガチャ in FUKUOKA",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20072,
+   "endJp": 20078,
+   "startKr": 20548,
+   "endKr": 20554,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/11/30까지 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20057,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2276",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50122",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 시기별 2025년 신춘 가챠",
+   "nameJp": "リリース時期別「★3確定」「SSR確定」2025年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20089,
+   "endJp": 20147,
+   "startKr": 20565,
+   "endKr": 20623,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2024/6/30 출시 / 2024/7/1~2024/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 19904,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 19905,
+     "to": 20088,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2296",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50129",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 뱀의 해 가챠",
+   "nameJp": "「★3確定」「SSR確定」巳年ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20089,
+   "endJp": 20119,
+   "startKr": 20565,
+   "endKr": 20595,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 20088,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2302",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50121",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 시기별 2025년 신춘 가챠",
+   "nameJp": "リリース時期別「★3確定」「SSR確定」2025年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20089,
+   "endJp": 20147,
+   "startKr": 20565,
+   "endKr": 20623,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2024/6/30 출시 / 2024/7/1~2024/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 19904,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 19905,
+     "to": 20088,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2296",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50128",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 뱀의 해 가챠",
+   "nameJp": "「★3確定」「SSR確定」巳年ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20089,
+   "endJp": 20119,
+   "startKr": 20565,
+   "endKr": 20595,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 20088,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2302",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50125",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20094,
+   "endJp": 20122,
+   "startKr": 20570,
+   "endKr": 20598,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2022/1/1~2024/11/30 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 18993,
+     "to": 20057,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2304",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-2331-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제4R 티켓",
+   "paid": false,
+   "how": "2200만 다운로드 돌파 기념 선물",
+   "startJp": 20098,
+   "endJp": 20098,
+   "startKr": 20574,
+   "endKr": 20574,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2331",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50131",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20122,
+   "endJp": 20150,
+   "startKr": 20598,
+   "endKr": 20626,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2024/12/31 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20088,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2354",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20143-10만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "4주년 기념 SSR 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20143,
+   "endJp": 20178,
+   "startKr": 20619,
+   "endKr": 20654,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20119,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2399",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20143-3만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "4주년 기념 SSR 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20143,
+   "endJp": 20178,
+   "startKr": 20619,
+   "endKr": 20654,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20119,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2399",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20143-10만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "4주년 기념 ★3 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20143,
+   "endJp": 20178,
+   "startKr": 20619,
+   "endKr": 20654,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20119,
+     "exclude": [
+      109401,
+      111601
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2399",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20143-3만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "4주년 기념 ★3 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20143,
+   "endJp": 20178,
+   "startKr": 20619,
+   "endKr": 20654,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20119,
+     "exclude": [
+      109401,
+      111601
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2399",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50155",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20150,
+   "endJp": 20179,
+   "startKr": 20626,
+   "endKr": 20655,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/1/31 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20119,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2402",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50157",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스타트 대시 가챠 제5R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第5R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20158,
+   "endJp": 20542,
+   "startKr": 20634,
+   "endKr": null,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/1/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20119,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2436",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50156",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 스타트 대시 가챠 제5R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第5R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20158,
+   "endJp": 20542,
+   "startKr": 20634,
+   "endKr": null,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/1/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20119,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2436",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1002223-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "4주년 SSR 선택권",
+   "paid": false,
+   "how": "4주년 기념 미션 제3탄",
+   "startJp": 20158,
+   "endJp": 20179,
+   "startKr": 20634,
+   "endKr": 20655,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20119,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2399",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50159",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 근성 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定根性ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20179,
+   "endJp": 20209,
+   "startKr": 20655,
+   "endKr": 20685,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/2/28 출시 · 근성 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20147,
+     "types": [
+      "guts"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2469",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50161",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20209,
+   "endJp": 20241,
+   "startKr": 20685,
+   "endKr": 20717,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/3/31 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20178,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2522",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50163",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 The New Frontier 라이브 가챠 DAY1",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20232,
+   "endJp": 20238,
+   "startKr": 20708,
+   "endKr": 20714,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/3/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20178,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2555",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50162",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 The New Frontier 라이브 가챠 DAY1",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20232,
+   "endJp": 20238,
+   "startKr": 20708,
+   "endKr": 20714,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/4/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20208,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2555",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50165",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 The New Frontier 라이브 가챠 DAY2",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20233,
+   "endJp": 20238,
+   "startKr": 20709,
+   "endKr": 20714,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/3/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20178,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2556",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50164",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 The New Frontier 라이브 가챠 DAY2",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20233,
+   "endJp": 20238,
+   "startKr": 20709,
+   "endKr": 20714,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/4/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20208,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2556",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50166",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20241,
+   "endJp": 20270,
+   "startKr": 20717,
+   "endKr": 20746,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/4/30 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20208,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2581",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50168",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회 · 2종",
+   "startJp": 20266,
+   "endJp": 20300,
+   "startKr": 20742,
+   "endKr": 20776,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "제1R 지정 8장 / 제2R 지정 8장",
+   "rules": [
+    {
+     "label": "제1R",
+     "ids": [
+      30209,
+      30224,
+      30228,
+      30230,
+      30244,
+      30248,
+      30250,
+      30252
+     ]
+    },
+    {
+     "label": "제2R",
+     "ids": [
+      30201,
+      30215,
+      30226,
+      30227,
+      30233,
+      30234,
+      30242,
+      30246
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2609",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50167",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회",
+   "startJp": 20266,
+   "endJp": 20300,
+   "startKr": 20742,
+   "endKr": 20776,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 10명",
+   "rules": [
+    {
+     "label": null,
+     "ids": [
+      109401,
+      111601,
+      107702,
+      103302,
+      111701,
+      110402,
+      105702,
+      110702,
+      112701,
+      113201
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2609",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50171",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 근성 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定根性ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20270,
+   "endJp": 20301,
+   "startKr": 20746,
+   "endKr": 20777,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/5/31 출시 · 근성 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20239,
+     "types": [
+      "guts"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2612",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50172",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 여름방학 가챠",
+   "nameJp": "★3確定夏休みガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회",
+   "startJp": 20300,
+   "endJp": 20314,
+   "startKr": 20776,
+   "endKr": 20790,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2025/6/30까지 출시 · 여름 의상",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2671",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50173",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20301,
+   "endJp": 20332,
+   "startKr": 20777,
+   "endKr": 20808,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/6/30 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20269,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2678",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20324-10만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "4.5주년 기념 SSR 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20324,
+   "endJp": 20360,
+   "startKr": 20800,
+   "endKr": 20836,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20300,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2709",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20324-3만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "4.5주년 기념 SSR 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20324,
+   "endJp": 20360,
+   "startKr": 20800,
+   "endKr": 20836,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20300,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2709",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20324-10만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "4.5주년 기념 ★3 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20324,
+   "endJp": 20360,
+   "startKr": 20800,
+   "endKr": 20836,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/7/31까지 가챠로 출시된 ★3 (3종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20300,
+     "exclude": [
+      109401,
+      111601,
+      111501
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2709",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20324-3만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "4.5주년 기념 ★3 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20324,
+   "endJp": 20360,
+   "startKr": 20800,
+   "endKr": 20836,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/7/31까지 가챠로 출시된 ★3 (3종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20300,
+     "exclude": [
+      109401,
+      111601,
+      111501
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2709",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-raid-umatube-community-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제5R 티켓",
+   "paid": false,
+   "how": "우마튜브 채널 구독자 1억 명 도전 전체 달성 보상",
+   "startJp": 20327,
+   "endJp": 20330,
+   "startKr": 20803,
+   "endKr": 20806,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "confirmed-support-50179",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스태미나 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スタミナガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20332,
+   "endJp": 20362,
+   "startKr": 20808,
+   "endKr": 20838,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2023/1/1~2025/7/31 출시 · 스태미나 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19358,
+     "to": 20300,
+     "types": [
+      "stamina"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2733",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1002354-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "4.5주년 SSR 선택권",
+   "paid": false,
+   "how": "4.5주년 기념 미션 제3탄",
+   "startJp": 20340,
+   "endJp": 20361,
+   "startKr": 20816,
+   "endKr": 20837,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20300,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2709",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50180",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20362,
+   "endJp": 20396,
+   "startKr": 20838,
+   "endKr": 20872,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/8/31 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20331,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2787",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-event-shop-1002000-train-random",
+   "lane": "train",
+   "kind": "random",
+   "name": "★3 확정 메이크 데뷔 가챠 제5R 티켓",
+   "paid": false,
+   "how": "이벤트 교환소",
+   "startJp": 20368,
+   "endJp": 20484,
+   "startKr": 20844,
+   "endKr": 20960,
+   "krConfirmed": false,
+   "count": 2,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "free-event-shop-1002001-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제5R 티켓",
+   "paid": false,
+   "how": "이벤트 교환소",
+   "startJp": 20368,
+   "endJp": 20484,
+   "startKr": 20844,
+   "endKr": 20960,
+   "krConfirmed": false,
+   "count": 2,
+   "scope": null,
+   "rules": null,
+   "url": "https://github.com/SimpleSandman/UmaMusumeMetaMasterMDB/blob/master/master/master.mdb",
+   "sourceLabel": "GameTora"
+  },
+  {
+   "id": "confirmed-support-50182",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 The New Frontier 라이브 가챠 DAY1",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20379,
+   "endJp": 20385,
+   "startKr": 20855,
+   "endKr": 20861,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/8/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20331,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2830",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50181",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 The New Frontier 라이브 가챠 DAY1",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20379,
+   "endJp": 20385,
+   "startKr": 20855,
+   "endKr": 20861,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/9/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20361,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2830",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50184",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 The New Frontier 라이브 가챠 DAY2",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20380,
+   "endJp": 20385,
+   "startKr": 20856,
+   "endKr": 20861,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/8/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20331,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2831",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50183",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 The New Frontier 라이브 가챠 DAY2",
+   "nameJp": "「★3確定」「SSR確定」The New Frontierライブガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20380,
+   "endJp": 20385,
+   "startKr": 20856,
+   "endKr": 20861,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/9/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20361,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2831",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50186",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회 · 2종",
+   "startJp": 20390,
+   "endJp": 20420,
+   "startKr": 20866,
+   "endKr": 20896,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "제1R 지정 8장 / 제2R 지정 8장",
+   "rules": [
+    {
+     "label": "제1R",
+     "ids": [
+      30211,
+      30249,
+      30253,
+      30254,
+      30261,
+      30262,
+      30268,
+      30271
+     ]
+    },
+    {
+     "label": "제2R",
+     "ids": [
+      30226,
+      30233,
+      30242,
+      30246,
+      30248,
+      30256,
+      30264,
+      30272
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2863",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50185",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회",
+   "startJp": 20390,
+   "endJp": 20420,
+   "startKr": 20866,
+   "endKr": 20896,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "지정 10명",
+   "rules": [
+    {
+     "label": null,
+     "ids": [
+      108201,
+      111501,
+      113101,
+      109802,
+      104603,
+      109001,
+      108602,
+      113301,
+      108902,
+      105502
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2863",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-2873-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제5R 티켓",
+   "paid": false,
+   "how": "2400만 다운로드 돌파 기념 선물",
+   "startJp": 20390,
+   "endJp": 20390,
+   "startKr": 20866,
+   "endKr": 20866,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2873",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50188",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 근성 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定根性ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20396,
+   "endJp": 20423,
+   "startKr": 20872,
+   "endKr": 20899,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/9/30 출시 · 근성 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20361,
+     "types": [
+      "guts"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2865",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50190",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 크리스마스 가챠",
+   "nameJp": "★3確定クリスマスガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20420,
+   "endJp": 20433,
+   "startKr": 20896,
+   "endKr": 20909,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2025/10/31까지 출시 · 크리스마스 의상",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2916",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50191",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20423,
+   "endJp": 20458,
+   "startKr": 20899,
+   "endKr": 20934,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/10/31 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20392,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2918",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-2958-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제5R 티켓",
+   "paid": false,
+   "how": "The Game Awards 2025 수상 기념 선물",
+   "startJp": 20434,
+   "endJp": 20434,
+   "startKr": 20910,
+   "endKr": 20910,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=2958",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50193",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 말의 해 가챠",
+   "nameJp": "「★3確定」「SSR確定」午年ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20454,
+   "endJp": 20483,
+   "startKr": 20930,
+   "endKr": 20959,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20453,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2975",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50195",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 시기별 2026년 신춘 가챠",
+   "nameJp": "リリース時期別「★3確定」「SSR確定」2026年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20454,
+   "endJp": 20512,
+   "startKr": 20930,
+   "endKr": 20988,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2025/1/1~2025/6/30 출시 / 2025/7/1~2025/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20089,
+     "to": 20269,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 20270,
+     "to": 20453,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2970",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50192",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 말의 해 가챠",
+   "nameJp": "「★3確定」「SSR確定」午年ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20454,
+   "endJp": 20483,
+   "startKr": 20930,
+   "endKr": 20959,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20453,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2975",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50194",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 시기별 2026년 신춘 가챠",
+   "nameJp": "リリース時期別「★3確定」「SSR確定」2026年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20454,
+   "endJp": 20512,
+   "startKr": 20930,
+   "endKr": 20988,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2025/1/1~2025/6/30 출시 / 2025/7/1~2025/12/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20089,
+     "to": 20269,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 20270,
+     "to": 20453,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2970",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50198",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스태미나 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スタミナガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20458,
+   "endJp": 20486,
+   "startKr": 20934,
+   "endKr": 20962,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/11/30 출시 · 스태미나 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20422,
+     "types": [
+      "stamina"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2977",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50199",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20486,
+   "endJp": 20514,
+   "startKr": 20962,
+   "endKr": 20990,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2025/12/31 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20453,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3029",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20508-10만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "5주년 기념 SSR 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20508,
+   "endJp": 20542,
+   "startKr": 20984,
+   "endKr": 21018,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20484,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3088",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20508-3만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "5주년 기념 SSR 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20508,
+   "endJp": 20542,
+   "startKr": 20984,
+   "endKr": 21018,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20484,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3088",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20508-10만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "5주년 기념 ★3 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20508,
+   "endJp": 20542,
+   "startKr": 20984,
+   "endKr": 21018,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/1/31까지 가챠로 출시된 ★3 (6종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20484,
+     "exclude": [
+      109401,
+      111601,
+      111501,
+      109701,
+      100603,
+      113501
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3088",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20508-3만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "5주년 기념 ★3 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20508,
+   "endJp": 20542,
+   "startKr": 20984,
+   "endKr": 21018,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/1/31까지 가챠로 출시된 ★3 (6종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20484,
+     "exclude": [
+      109401,
+      111601,
+      111501,
+      109701,
+      100603,
+      113501
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3088",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50223",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20514,
+   "endJp": 20544,
+   "startKr": 20990,
+   "endKr": 21020,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2026/1/31 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20484,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3063",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50225",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스타트 대시 가챠 제6R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第6R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20523,
+   "endJp": null,
+   "startKr": 20999,
+   "endKr": null,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2026/1/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20484,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3110",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50224",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 스타트 대시 가챠 제6R",
+   "nameJp": "「★3確定」「SSR確定」スタートダッシュガチャ第6R",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20523,
+   "endJp": null,
+   "startKr": 20999,
+   "endKr": null,
+   "krConfirmed": true,
+   "count": 1,
+   "scope": "2024/1/1~2026/1/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20484,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3110",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1002499-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "5주년 SSR 선택권",
+   "paid": false,
+   "how": "5주년 기념 미션 제3탄",
+   "startJp": 20523,
+   "endJp": 20543,
+   "startKr": 20999,
+   "endKr": 21019,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/1/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20484,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3088",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-3133-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제6R 티켓",
+   "paid": false,
+   "how": "2500만 다운로드 돌파 기념 선물",
+   "startJp": 20531,
+   "endJp": 20531,
+   "startKr": 21007,
+   "endKr": 21007,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=3133",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50226",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20544,
+   "endJp": 20574,
+   "startKr": 21020,
+   "endKr": 21050,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/2/28 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20512,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3162",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50228",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 근성 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定根性ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20574,
+   "endJp": 20605,
+   "startKr": 21050,
+   "endKr": 21081,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/3/31 출시 · 근성 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20543,
+     "types": [
+      "guts"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3215",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50229",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20605,
+   "endJp": 20635,
+   "startKr": 21081,
+   "endKr": 21111,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/4/30 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20573,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3250",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50231",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 THE STAGE in TOKYO 라이브 가챠 DAY1",
+   "nameJp": "「★3確定」「SSR確定」THE STAGE in TOKYO ライブガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20624,
+   "endJp": 20630,
+   "startKr": 21100,
+   "endKr": 21106,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/1~2026/4/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20089,
+     "to": 20573,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3275",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50230",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 THE STAGE in TOKYO 라이브 가챠 DAY1",
+   "nameJp": "「★3確定」「SSR確定」THE STAGE in TOKYO ライブガチャ DAY1",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20624,
+   "endJp": 20630,
+   "startKr": 21100,
+   "endKr": 21106,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/1~2026/5/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20089,
+     "to": 20604,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3275",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50233",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 THE STAGE in TOKYO 라이브 가챠 DAY2",
+   "nameJp": "「★3確定」「SSR確定」THE STAGE in TOKYO ライブガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20625,
+   "endJp": 20630,
+   "startKr": 21101,
+   "endKr": 21106,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/1~2026/4/30 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20089,
+     "to": 20573,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3276",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50232",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 THE STAGE in TOKYO 라이브 가챠 DAY2",
+   "nameJp": "「★3確定」「SSR確定」THE STAGE in TOKYO ライブガチャ DAY2",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20625,
+   "endJp": 20630,
+   "startKr": 21101,
+   "endKr": 21106,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/1/1~2026/5/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20089,
+     "to": 20604,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3276",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50237",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회 · 2종",
+   "startJp": 20633,
+   "endJp": 20664,
+   "startKr": 21109,
+   "endKr": 21140,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "제1R 지정 8장 / 제2R 지정 8장",
+   "rules": [
+    {
+     "label": "제1R",
+     "ids": [
+      30302,
+      30298,
+      30253,
+      30281,
+      30301,
+      30277,
+      30293,
+      30294
+     ]
+    },
+    {
+     "label": "제2R",
+     "ids": [
+      30282,
+      30275,
+      30279,
+      30297,
+      30287,
+      30283,
+      30264,
+      30289
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3299",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50236",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회",
+   "startJp": 20633,
+   "endJp": 20664,
+   "startKr": 21109,
+   "endKr": 21140,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "지정 10명",
+   "rules": [
+    {
+     "label": null,
+     "ids": [
+      109701,
+      113501,
+      113701,
+      101003,
+      112901,
+      114301,
+      113001,
+      111801,
+      109402,
+      111201
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3299",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50234",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20635,
+   "endJp": 20668,
+   "startKr": 21111,
+   "endKr": 21144,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/5/31 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20604,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3301",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50235",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 여름방학 가챠",
+   "nameJp": "★3確定夏休みガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회",
+   "startJp": 20664,
+   "endJp": 20679,
+   "startKr": 21140,
+   "endKr": 21155,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/6/30까지 출시 · 여름 의상",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=3360",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50239",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스태미나 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スタミナガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20668,
+   "endJp": 20697,
+   "startKr": 21144,
+   "endKr": 21173,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/6/30 출시 · 스태미나 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20634,
+     "types": [
+      "stamina"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3356",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20689-10만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "5.5주년 기념 SSR 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20689,
+   "endJp": 20725,
+   "startKr": 21165,
+   "endKr": 21201,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20665,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3407",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-support-20689-3만원",
+   "lane": "support",
+   "kind": "select",
+   "paid": true,
+   "name": "5.5주년 기념 SSR 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20689,
+   "endJp": 20725,
+   "startKr": 21165,
+   "endKr": 21201,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20665,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3407",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20689-10만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "5.5주년 기념 ★3 선택권",
+   "how": "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)",
+   "startJp": 20689,
+   "endJp": 20725,
+   "startKr": 21165,
+   "endKr": 21201,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/7/31까지 가챠로 출시된 ★3 (7종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20665,
+     "exclude": [
+      109401,
+      111601,
+      111501,
+      109701,
+      100603,
+      113501,
+      112901
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3407",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "paid-select-train-20689-3만원",
+   "lane": "train",
+   "kind": "select",
+   "paid": true,
+   "name": "5.5주년 기념 ★3 선택권",
+   "how": "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+   "startJp": 20689,
+   "endJp": 20725,
+   "startKr": 21165,
+   "endKr": 21201,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/7/31까지 가챠로 출시된 ★3 (7종 제외)",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20665,
+     "exclude": [
+      109401,
+      111601,
+      111501,
+      109701,
+      100603,
+      113501,
+      112901
+     ],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3407",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50245",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20697,
+   "endJp": 20727,
+   "startKr": 21173,
+   "endKr": 21203,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/7/31 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20665,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3421",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50247",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 개선문상 가챠",
+   "nameJp": "「★3確定」「SSR確定」凱旋門賞ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20707,
+   "endJp": 20739,
+   "startKr": 21183,
+   "endKr": 21215,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/8/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20696,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3440",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50246",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 개선문상 가챠",
+   "nameJp": "「★3確定」「SSR確定」凱旋門賞ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20707,
+   "endJp": 20739,
+   "startKr": 21183,
+   "endKr": 21215,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/8/31 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20696,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3440",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-mission-1002626-support-select",
+   "lane": "support",
+   "kind": "select",
+   "name": "5.5주년 SSR 선택권",
+   "paid": false,
+   "how": "5.5주년 기념 미션 제3탄",
+   "startJp": 20707,
+   "endJp": 20727,
+   "startKr": 21183,
+   "endKr": 21203,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/7/31까지 가챠로 출시된 SSR",
+   "rules": [
+    {
+     "label": null,
+     "from": null,
+     "to": 20665,
+     "exclude": [],
+     "note": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3407",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50248",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 스피드 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20727,
+   "endJp": 20759,
+   "startKr": 21203,
+   "endKr": 21235,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/8/31 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20696,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3470",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50250",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회 · 2종",
+   "startJp": 20752,
+   "endJp": 20787,
+   "startKr": 21228,
+   "endKr": 21263,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "제1R 지정 8장 / 제2R 지정 8장",
+   "rules": [
+    {
+     "label": "제1R",
+     "ids": [
+      30312,
+      30302,
+      30298,
+      30307,
+      30308,
+      30293,
+      30320,
+      30306
+     ]
+    },
+    {
+     "label": "제2R",
+     "ids": [
+      30317,
+      30311,
+      30282,
+      30275,
+      30304,
+      30297,
+      30319,
+      30289
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3508",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50249",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 신규 육성 시나리오 응원 가챠",
+   "nameJp": "「★3確定」「SSR確定」新育成シナリオ応援ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 2회",
+   "startJp": 20752,
+   "endJp": 20787,
+   "startKr": 21228,
+   "endKr": 21263,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "지정 10명",
+   "rules": [
+    {
+     "label": null,
+     "ids": [
+      113501,
+      102503,
+      113401,
+      114501,
+      102003,
+      114101,
+      114901,
+      114401,
+      101703,
+      101803
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3508",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "free-operator-news-3504-support-random",
+   "lane": "support",
+   "kind": "random",
+   "name": "SSR 확정 메이크 데뷔 가챠 제6R 티켓",
+   "paid": false,
+   "how": "2600만 다운로드 돌파 기념 선물",
+   "startJp": 20752,
+   "endJp": 20752,
+   "startKr": 21228,
+   "endKr": 21228,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": null,
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=3504",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50252",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 지능 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定賢さガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20759,
+   "endJp": 20788,
+   "startKr": 21235,
+   "endKr": 21264,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2024/1/1~2026/9/30 출시 · 지능 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20726,
+     "types": [
+      "intelligence"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3507",
+   "sourceLabel": "일본 공식 공지"
+  }
+ ],
+ "stepUps": [
+  {
+   "id": 50078,
+   "lane": "support",
+   "name": "SSR 셀렉트 스텝업 가챠",
+   "nameJp": "★3/SSRセレクトステップアップガチャ",
+   "startJp": 19777,
+   "endJp": 19811,
+   "startKr": 20253,
+   "endKr": 20287,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/1782/Header/gacha_banner_50078.png?c=20240221155356",
+   "laps": 1,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 19777,
+   "lowCutoffJp": 19777,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=1782"
+  },
+  {
+   "id": 50073,
+   "lane": "train",
+   "name": "★3 셀렉트 스텝업 가챠",
+   "nameJp": "★3/SSRセレクトステップアップガチャ",
+   "startJp": 19777,
+   "endJp": 19811,
+   "startKr": 20253,
+   "endKr": 20287,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/1782/Header/gacha_banner_50073.png?c=20240221155356",
+   "laps": 1,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 19777,
+   "lowCutoffJp": 19777,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=1782"
+  },
+  {
+   "id": 50099,
+   "lane": "support",
+   "name": "SSR 셀렉트 스텝업 가챠",
+   "nameJp": "2周限定！SSRセレクトステップアップガチャ",
+   "startJp": 19959,
+   "endJp": 19996,
+   "startKr": 20435,
+   "endKr": 20472,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/2076/Header/gacha_banner_50099.png?c=20240819143928",
+   "laps": 2,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 19935,
+   "lowCutoffJp": 19959,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=2076"
+  },
+  {
+   "id": 50150,
+   "lane": "support",
+   "name": "SSR 셀렉트 스텝업 가챠",
+   "nameJp": "★3/SSRセレクトステップアップガチャ",
+   "startJp": 20143,
+   "endJp": 20178,
+   "startKr": 20619,
+   "endKr": 20654,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/2394/Header/gacha_banner_50150_2.png?c=20250410121205",
+   "laps": 3,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 20119,
+   "lowCutoffJp": 20143,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=2394"
+  },
+  {
+   "id": 50145,
+   "lane": "train",
+   "name": "★3 셀렉트 스텝업 가챠",
+   "nameJp": "★3/SSRセレクトステップアップガチャ",
+   "startJp": 20143,
+   "endJp": 20178,
+   "startKr": 20619,
+   "endKr": 20654,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/2394/Header/gacha_banner_50145_2.png?c=20250410121205",
+   "laps": 2,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 20119,
+   "lowCutoffJp": 20143,
+   "excluded": [
+    {
+     "id": 109401,
+     "name": "[王者の喊声]ジャングルポケット"
+    },
+    {
+     "id": 111601,
+     "name": "[Regina dei fiori]ジェンティルドンナ"
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=2394"
+  },
+  {
+   "id": 50174,
+   "lane": "support",
+   "name": "SSR 셀렉트 스텝업 가챠",
+   "nameJp": "2周限定！SSRセレクトステップアップガチャ",
+   "startJp": 20324,
+   "endJp": 20371,
+   "startKr": 20800,
+   "endKr": 20847,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/2708/Header/gacha_banner_50174.png?c=20250818151902",
+   "laps": 2,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 20300,
+   "lowCutoffJp": 20324,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=2708"
+  },
+  {
+   "id": 50218,
+   "lane": "support",
+   "name": "SSR 셀렉트 스텝업 가챠",
+   "nameJp": "★3/SSRセレクトステップアップガチャ",
+   "startJp": 20508,
+   "endJp": 20542,
+   "startKr": 20984,
+   "endKr": 21018,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/3067/Header/gacha_banner_50218_2.png?c=20260311113230",
+   "laps": 3,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 20484,
+   "lowCutoffJp": 20508,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=3067"
+  },
+  {
+   "id": 50213,
+   "lane": "train",
+   "name": "★3 셀렉트 스텝업 가챠",
+   "nameJp": "★3/SSRセレクトステップアップガチャ",
+   "startJp": 20508,
+   "endJp": 20542,
+   "startKr": 20984,
+   "endKr": 21018,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/3067/Header/gacha_banner_50213_2.png?c=20260311113230",
+   "laps": 2,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 20484,
+   "lowCutoffJp": 20508,
+   "excluded": [
+    {
+     "id": 109401,
+     "name": "[王者の喊声]ジャングルポケット"
+    },
+    {
+     "id": 111601,
+     "name": "[Regina dei fiori]ジェンティルドンナ"
+    },
+    {
+     "id": 111501,
+     "name": "[総攬]オルフェーヴル"
+    },
+    {
+     "id": 109701,
+     "name": "[緋想の誓衣]スティルインラブ"
+    },
+    {
+     "id": 100603,
+     "name": "[シンデレラグレイ]オグリキャップ"
+    },
+    {
+     "id": 113501,
+     "name": "[Sunlit Outsider]ステイゴールド"
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3067"
+  },
+  {
+   "id": 50240,
+   "lane": "support",
+   "name": "SSR 셀렉트 스텝업 가챠",
+   "nameJp": "2周限定！SSRセレクトステップアップガチャ",
+   "startJp": 20689,
+   "endJp": 20726,
+   "startKr": 21165,
+   "endKr": 21202,
+   "art": "https://prd-info-umamusume.akamaized.net/announce/3397/Header/gacha_banner_50240.png?c=20260821144437",
+   "laps": 2,
+   "steps": [
+    {
+     "cost": 500,
+     "bonus": "mid"
+    },
+    {
+     "cost": 700,
+     "bonus": "mid"
+    },
+    {
+     "cost": 1000,
+     "bonus": "top"
+    },
+    {
+     "cost": 1300,
+     "bonus": "top"
+    },
+    {
+     "cost": 1500,
+     "bonus": "pick"
+    }
+   ],
+   "topCutoffJp": 20665,
+   "lowCutoffJp": 20689,
+   "excluded": [],
+   "url": "https://umamusume.jp/news/detail?id=3397"
+  }
+ ]
+}

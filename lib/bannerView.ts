@@ -1,5 +1,8 @@
 // 서버에서 클라이언트 화면으로 넘기는 가벼운 배너 모양
+import { noonTimestamp } from "./dates";
 import type { Banner, Lane, PickupName, SupportType } from "./gametora";
+import type { StepUp } from "./shop";
+import type { StepBonus } from "./stepUp";
 
 export type ViewCard = { id: number; lane: Lane; name: string; title: string; art: string; rarity: number; supportType?: SupportType };
 
@@ -23,7 +26,40 @@ export type ViewBanner = {
   selectPickup: boolean;
   /** 제공 비율을 알아서 뽑기 시뮬레이션을 돌릴 수 있는 배너 */
   simulatable: boolean;
+  /** 셀렉트 스텝업 가챠 (일본 공지의 단계표). 일반 배너는 없음 */
+  stepUp?: StepUpInfo;
 };
+
+export type StepUpInfo = {
+  name: string;
+  laps: number;
+  steps: { cost: number; bonus: StepBonus }[];
+  /** 고를 수 있는 ★3·SSR의 일본 출시 기준일 */
+  topCutoffJp: number;
+  url: string;
+};
+
+/** 셀렉트 스텝업을 미래시 배너 모양으로. 한국 일정에 없어서 일본 날짜 + 476일 예상이다 */
+export function stepUpBanner(s: StepUp): ViewBanner {
+  return {
+    id: s.id,
+    lane: s.lane,
+    start: s.startKr,
+    end: s.endKr,
+    startTs: noonTimestamp(s.startKr),
+    endTs: noonTimestamp(s.endKr) - 60,
+    art: s.art,
+    paidOnly: true,
+    star3Up: false,
+    estimated: true,
+    pickups: [],
+    pickupNames: [],
+    freePulls: 0,
+    selectPickup: false,
+    simulatable: false,
+    stepUp: { name: s.name, laps: s.laps, steps: s.steps, topCutoffJp: s.topCutoffJp, url: s.url },
+  };
+}
 
 /** 시뮬레이터에 넣을 수 있는 배너: 유료 전용·셀렉트 픽업이 아니고 제공 비율이 있다 */
 export const isSimulatable = (b: Banner) => !b.paidOnly && !b.selectPickup && b.hasLineup;
@@ -61,6 +97,7 @@ export function toViewBanner(b: Banner, freePulls = 0): ViewBanner {
 /** 픽업 이름을 한 번씩만 이어 붙인다. 많으면 "외 n명" */
 export function pickupLabel(b: ViewBanner, max = 3): string {
   const names = [...new Set([...b.pickups.map((p) => p.name), ...b.pickupNames.map((p) => p.name)])];
+  if (b.stepUp) return b.stepUp.name;
   if (names.length === 0) return b.paidOnly ? "유료 쥬얼 전용 가챠" : b.selectPickup ? "셀렉트 픽업 (직접 고르는 픽업)" : "픽업 정보 없음";
   return names.length > max ? `${names.slice(0, max).join(", ")} 외 ${names.length - max}명` : names.join(", ");
 }

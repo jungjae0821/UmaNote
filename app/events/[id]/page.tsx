@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Live } from "@/components/Live";
-import { formatMdTime, formatFull, todayKr } from "@/lib/dates";
+import { formatMdTime, formatFull, todayKr, showEstimate } from "@/lib/dates";
 import {
   cardIndex,
   EVENT_KIND_NAME,
@@ -108,7 +108,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
             </div>
             <p className="evd-period">
               {formatFull(e.start)} {timeOf(e.startTs)} ~ {formatFull(e.end)} {timeOf(e.endTs)}
-              {e.estimated && <span className="tag">날짜 예상</span>}
+              {showEstimate(!!e.estimated, e.start) && <span className="tag">날짜 예상</span>}
             </p>
           </div>
         </section>
