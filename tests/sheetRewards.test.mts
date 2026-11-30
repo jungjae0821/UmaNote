@@ -53,15 +53,20 @@ test("챔미는 현재 시트 선택값으로 고정하지 않고 인상 전후 
   for (const table of ["before", "after"] as const) for (let rank = 12; rank <= 15; rank++) assert.deepEqual(sheetLohReward(rank, table), SHEET_REWARDS.loh[table][15 - rank]);
 });
 
-test("시트의 대회 일정과 선택 보상을 연결하고 레전드는 회당 500주얼·무지개 1개만 계산한다", () => {
+test("시트의 대회 일정과 선택 보상을 연결하고 레전드는 회당 500주얼·무지개 1개·금 2개를 상대·미션별로 나눈다", () => {
   const first = SHEET_REWARDS.rows.find(r => r.category === "legend")!;
   const schedule = applySheetSchedule([{ id: "feed-legend", kind: "legend", name: "old", startKr: first.startKr - 1, endKr: first.startKr + 5, raceStartsKr: [first.startKr - 1, first.startKr + 2] }]);
   assert.equal(schedule.length, 57);
   assert.equal(schedule.filter(s => s.id === "feed-legend").length, 1);
   const incomes = competitionIncomes(schedule, { ...EMPTY_COMPETITION, legendRace: true, cmResult: "A1", lohRank: 15 });
   const legends = incomes.filter(r => r.source === "legend");
-  assert.equal(legends.length, 26);
-  for (const r of legends) { assert.equal(r.free, 500); assert.equal(r.rainbowShards, 1); }
+  assert.equal(legends.length, 26 * 5);
+  for (const edition of new Set(legends.map(r => r.id.split("#")[0]))) {
+    const rows = legends.filter(r => r.id.split("#")[0] === edition);
+    assert.deepEqual(rows.map(r => r.free), [250, 250, 0, 0, 0]);
+    assert.equal(rows.reduce((a, r) => a + (r.rainbowShards ?? 0), 0), 1);
+    assert.equal(rows.reduce((a, r) => a + (r.goldShards ?? 0), 0), 2);
+  }
   assert.equal(competitionIncomes(schedule, EMPTY_COMPETITION).length, 0);
   assert.equal(incomes.find(r => r.id === "sheet-cm-2")!.free, 2500);
   assert.equal(incomes.find(r => r.id === "sheet-loh-2")!.free, 3750);
@@ -93,4 +98,17 @@ test("시트 챔미 행은 보상일(종료일)이 같은 회차에 붙고, 시�
   const classic = { id: "cm-49", kind: "cm" as const, name: "CLASSIC", startKr: row.startKr + 5, endKr: row.startKr + 11 };
   const schedule = applySheetSchedule([mile, classic]).filter(s => s.startKr >= mile.startKr && s.startKr <= classic.endKr);
   assert.deepEqual(schedule.map(s => [s.id, s.sheetRewardId ?? null]), [["cm-48", "sheet-cm-21"], ["cm-49", null]]);
+});
+
+test("레전드 레이스는 상대가 열리는 날 쥬얼을, 출주 미션 조각은 하루 3회씩 달려 횟수를 채운 날 받는다", () => {
+  const row = SHEET_REWARDS.rows.find(r => r.category === "legend")!;
+  const start = row.startKr - 5;
+  const [s] = applySheetSchedule([{ id: "feed-legend", kind: "legend", name: "old", startKr: start, endKr: start + 6, raceStartsKr: [start, start + 3] }]).filter(s => s.id === "feed-legend");
+  const rows = competitionIncomes([s], { ...EMPTY_COMPETITION, legendRace: true });
+  assert.deepEqual(rows.map(r => [r.id.split("#")[1], r.startKr - start, r.free, r.goldShards ?? 0, r.rainbowShards ?? 0]), [
+    ["1", 0, 250, 0, 0], ["2", 3, 250, 0, 0], ["run6", 1, 0, 1, 0], ["run9", 2, 0, 1, 0], ["run12", 3, 0, 0, 1],
+  ]);
+  // 피드 일정이 없는 시트 개최도 마지막 날에서 거꾸로 상대 2명을 3일 간격으로 연다
+  const sheetOnly = applySheetSchedule([]).find(x => x.sheetRewardId === row.id)!;
+  assert.deepEqual(sheetOnly.raceStartsKr, [row.startKr - 5, row.startKr - 2]);
 });

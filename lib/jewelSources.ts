@@ -4,9 +4,10 @@
 import { LOH_RANKS, type CmLeague, type CmResult, type CompetitionInput } from "./calcOptions.ts";
 import { monthStart, SERVER_GAP_DAYS } from "./dates.ts";
 import type { Income } from "./jewelPlan.ts";
-import { sheetCmReward, sheetCompetitionIncome, sheetLohReward } from "./sheetRewards.ts";
+import { legendIncomes, sheetCmReward, sheetCompetitionIncome, sheetLohReward } from "./sheetRewards.ts";
 import { removeAdditionalSheetDuplicates } from "./additionalSheetRewards.ts";
 
+export { LEGEND_RUNS_PER_DAY } from "./sheetRewards.ts";
 export { EMPTY_COMPETITION, LOH_RANKS, type CmLeague, type CmResult, type CompetitionInput, type TeamClass } from "./calcOptions.ts";
 
 const jpToKr = (jpDay: number) => jpDay + SERVER_GAP_DAYS;
@@ -69,18 +70,8 @@ export function competitionIncomes(schedule: Scheduled[], c: CompetitionInput): 
     if (sheet) return sheet;
     if (s.kind === "legend") {
       if (!c.legendRace) return [];
-      const starts = s.raceStartsKr?.length ? s.raceStartsKr : [s.startKr];
       const base = s.name ? `${KIND_NAME.legend} ${s.name}` : KIND_NAME.legend;
-      return starts.map((day, i) => ({
-        id: `${s.id}#${i + 1}`,
-        source: "legend",
-        name: starts.length > 1 ? `${base} (${i + 1}/${starts.length})` : base,
-        startKr: day,
-        endKr: s.endKr,
-        free: LEGEND_RACE_FIRST_WIN,
-        trainTickets: 0,
-        supportTickets: 0,
-      }));
+      return legendIncomes(s, base, { perRival: LEGEND_RACE_FIRST_WIN });
     }
     const free =
       s.kind === "cm" ? cmJewels(c.cmLeague, c.cmResult, s.startKr) : lohJewels(c.lohRank);

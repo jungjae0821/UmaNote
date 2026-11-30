@@ -9,6 +9,7 @@ import {
   competitionIncomes,
   giftIncomes,
   LEGEND_RACE_FIRST_WIN,
+  LEGEND_RUNS_PER_DAY,
   LOGIN_BONUS,
   LOH_RANKS,
   lohJewels,
@@ -224,7 +225,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               <input type="checkbox" checked={form.legendRace} onChange={(e) => update({ legendRace: e.target.checked })} />
               <span>
                 레전드 레이스에서 1착한다
-                <small>상대마다 첫 1착 쥬얼 {num(LEGEND_RACE_FIRST_WIN)}</small>
+                <small>상대마다 열리는 날 첫 1착 쥬얼 {num(LEGEND_RACE_FIRST_WIN)}, 출주 미션 조각은 6·9·12회를 채운 날 바로 받는다 (하루 {LEGEND_RUNS_PER_DAY}회)</small>
               </span>
             </label>
             <SelectField id="c-pass" label="시즌 패스" value={form.pass} options={PASS_OPTIONS} onChange={(v) => update({ pass: v as PassPlan })} />
@@ -409,6 +410,7 @@ function Result({
   const ceilingGap = CEILING - pulls.total;
   const legend = p.incomes.filter((i) => i.source === "legend");
   const legendFree = legend.reduce((a, i) => a + i.free, 0);
+  const legendWins = legend.filter((i) => i.free > 0).length;
   const cmLoh = p.incomes.filter((i) => i.source === "cm" || i.source === "loh");
   const gifts = p.incomes.filter((i) => i.source === "gift" || i.source === "login");
   const events = p.incomes.length - legend.length - cmLoh.length - gifts.length;
@@ -426,7 +428,7 @@ function Result({
     { label: "이벤트·미션 보상", note: `${events}건`, value: p.eventFree },
     ...(p.teamWeeks > 0 ? [{ label: "팀 경기장", note: `${p.teamWeeks}주 × ${TEAM_TRIALS_WEEKLY[teamClass]}`, value: p.teamTrials }] : []),
     ...(cmLoh.length > 0 ? [{ label: "챔피언스 미팅·리그 오브 히어로즈", note: `${cmLoh.length}회`, value: p.competitionFree - legendFree }] : []),
-    ...(legend.length > 0 ? [{ label: "레전드 레이스", note: `${legend.length}번`, value: legendFree }] : []),
+    ...(legend.length > 0 ? [{ label: "레전드 레이스", note: `상대 ${legendWins}명`, value: legendFree }] : []),
     ...(gifts.length > 0 ? [{ label: "운영 선물·특별 로그인", note: `${gifts.length}건, 예상`, value: p.giftFree }] : []),
     ...(spentBefore > 0 ? [{ label: "앞 픽업에서 쓴 쥬얼", value: -spentBefore }] : []),
   ];

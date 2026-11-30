@@ -127,6 +127,12 @@ export function applySheetSchedule(schedule: Scheduled[]): Scheduled[] {
       .filter(x => x.s.kind === r.category && x.delta <= 18).sort((a, b) => a.delta - b.delta);
     const match = candidates[0];
     if (match) remaining.splice(match.index, 1);
+    if (r.category === "legend") {
+      // 시트 날짜는 개최 마지막 날(시작 + 5)이다. 상대별 개방일은 피드 일정을 쓰고, 없으면 3일 간격 2명으로 본다
+      const start = match?.s.raceStartsKr?.[0] ?? match?.s.startKr ?? r.startKr - 5;
+      return { id: match?.s.id ?? r.id, kind: "legend" as const, name: r.name, startKr: start, endKr: match?.s.endKr ?? r.startKr,
+        raceStartsKr: match?.s.raceStartsKr?.length ? match.s.raceStartsKr : [start, start + 3], sheetRewardId: r.id };
+    }
     return { id: match?.s.id ?? r.id, kind: r.category as Scheduled["kind"], name: r.name,
       startKr: r.startKr, endKr: r.startKr, sheetRewardId: r.id };
   });
@@ -143,14 +149,45 @@ export function sheetCompetitionIncome(s: Scheduled, c: CompetitionInput): Incom
   // Lower LOH ranks are absent from this workbook; retain the existing rank table.
   if (!reward) return undefined;
   if (!reward.free) return [];
-  return [{ id: s.id, source: s.kind, name: s.sheetRewardId ? r.name : s.name || r.name, startKr: s.sheetRewardId || s.kind === "legend" ? s.startKr : s.endKr, endKr: s.endKr,
+  if (s.kind === "legend") return legendIncomes(s, s.sheetRewardId ? r.name : s.name ? `레전드 레이스 ${s.name}` : r.name, {
+    // 시트의 개최 합계는 상대 2명 기준(상대마다 첫 1착 150 + 트로피 100)이다
+    perRival: reward.free / 2,
+    missions: [{ runs: 6, goldShards: 1 }, { runs: 9, goldShards: 1 }, { runs: 12, rainbowShards: reward.rainbowShards ?? 0 }],
+    reference: data.reference,
+  });
+  return [{ id: s.id, source: s.kind, name: s.sheetRewardId ? r.name : s.name || r.name, startKr: s.sheetRewardId ? s.startKr : s.endKr, endKr: s.endKr,
     free: reward.free, trainTickets: reward.trainTickets, supportTickets: reward.supportTickets,
-    rainbowShards: reward.rainbowShards ?? 0, goldShards: s.kind === "legend" ? LEGEND_GOLD_SHARDS : s.kind === "loh" ? LOH_GOLD_SHARDS : 0,
+    rainbowShards: reward.rainbowShards ?? 0, goldShards: s.kind === "loh" ? LOH_GOLD_SHARDS : 0,
     reference: data.reference }];
 }
 
+/** 레전드 레이스 하루 출주 횟수 (매일 5시에 다시 채워진다) */
+export const LEGEND_RUNS_PER_DAY = 3;
+
+type LegendMission = { runs: number; goldShards?: number; rainbowShards?: number };
+
+/**
+ * 레전드 레이스 한 개최를 상대마다 나눈다.
+ * - 쥬얼: 상대가 열리는 날 첫 1착 보상을 받는다
+ * - 기간 한정 출주 미션(6·9·12회): 개최 첫날부터 매일 {@link LEGEND_RUNS_PER_DAY}번씩 달려 횟수를 채운 날 바로 받는다
+ */
+export function legendIncomes(s: Scheduled, name: string, o: { perRival: number; missions?: LegendMission[]; reference?: string }): Income[] {
+  const starts = s.raceStartsKr?.length ? s.raceStartsKr : [s.startKr];
+  const first = starts[0];
+  const base = name || "레전드 레이스";
+  const empty = { trainTickets: 0, supportTickets: 0, ...(o.reference ? { reference: o.reference } : {}) };
+  const rivals: Income[] = starts.map((day, i) => ({
+    id: `${s.id}#${i + 1}`, source: "legend", name: starts.length > 1 ? `${base} (상대 ${i + 1}/${starts.length} 첫 1착)` : `${base} (첫 1착)`,
+    startKr: day, endKr: s.endKr, free: o.perRival, ...empty,
+  }));
+  const missions: Income[] = (o.missions ?? []).filter(m => (m.goldShards ?? 0) + (m.rainbowShards ?? 0) > 0).map(m => ({
+    id: `${s.id}#run${m.runs}`, source: "legend", name: `${base} (${m.runs}회 출주 미션)`,
+    startKr: Math.min(first + Math.ceil(m.runs / LEGEND_RUNS_PER_DAY) - 1, s.endKr), endKr: s.endKr, free: 0, ...empty,
+    rainbowShards: m.rainbowShards ?? 0, goldShards: m.goldShards ?? 0,
+  }));
+  return [...rivals, ...missions];
+}
+
 // 시트에는 무지개 조각 열만 있어서 금 결정 조각을 따로 더한다.
-// 레전드 레이스: 기간 한정 6회·9회 출주 미션에서 1개씩 (이 미션은 시트 개최 보상에 묶여 목록에서 빠진다)
-const LEGEND_GOLD_SHARDS = 2;
 // 리그 오브 히어로즈: 시트 표는 플래티넘 1 이상만 있고, 골드 3·골드 4 달성 보상으로 1개씩
 const LOH_GOLD_SHARDS = 2;
