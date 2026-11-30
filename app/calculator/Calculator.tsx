@@ -30,8 +30,8 @@ const LANE_NAME = { train: "육성", support: "서포트" } as const;
 const { standard: PASS_STD, premium: PASS_PRE } = TRAINING_PASS;
 const PASS_OPTIONS: { value: PassPlan; label: string }[] = [
   { value: "none", label: "포함하지 않음" },
-  { value: "standard", label: `무료 보상만 · 매달 쥬얼 ${num(PASS_STD.free)}개, 티켓 ${PASS_STD.trainTickets}장` },
-  { value: "premium", label: `프리미엄 패스 · 구매 시 유료 ${num(PASS_PRE.paidOnBuy)}개, 매달 쥬얼 ${num(PASS_STD.free + PASS_PRE.free)}개, 티켓 ${PASS_STD.trainTickets + PASS_PRE.trainTickets}장` },
+  { value: "standard", label: `무료 보상만 · 매달 쥬얼 ${num(PASS_STD.free)}개·티켓 ${PASS_STD.trainTickets}장` },
+  { value: "premium", label: `프리미엄 패스 · 유료 ${num(PASS_PRE.paidOnBuy)}개 + 매달 쥬얼 ${num(PASS_STD.free + PASS_PRE.free)}개·티켓 ${PASS_STD.trainTickets + PASS_PRE.trainTickets}장` },
 ];
 const TEAM_OPTIONS = [{ value: "0", label: "포함하지 않음" }, ...[6, 5, 4, 3, 2, 1].map((c) => ({ value: String(c), label: `클래스 ${c} · 매주 쥬얼 ${num(TEAM_TRIALS_WEEKLY[c])}개` }))];
 const CM_RESULT_OPTIONS: { value: CmResult; label: string }[] = [
@@ -209,9 +209,9 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
           </p>
         </section>
 
-        <section className="panel glass">
+        <section className="panel glass calc-rewards">
           <h2 className="calc-h">받을 보상</h2>
-          <div className="calc-grid2">
+          <div className="calc-grid2 calc-checks">
             <label className="check">
               <input type="checkbox" checked={form.monthly} onChange={(e) => update({ monthly: e.target.checked })} />
               <span>
@@ -229,7 +229,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               </span>
             </label>
           </div>
-          {/* 체크 카드와 드롭다운을 한 그리드에 섞으면 키가 다른 칸끼리 같은 줄에 놓여 어긋난다 */}
+          {/* 체크 카드와 드롭다운을 한 그리드에 섞으면 키가 다른 칸끼리 같은 줄에 놓여 어긋난다.
+              넓을 때는 시즌 패스·팀 경기장 두 칸, 대회 셋은 세 칸으로 줄을 맞춘다 */}
           <div className="calc-grid2 calc-selects">
             <SelectField id="c-pass" label="시즌 패스" value={form.pass} options={PASS_OPTIONS} onChange={(v) => update({ pass: v as PassPlan })} />
             <SelectField id="c-team" label="팀 경기장 클래스 (매주 월요일 지급)" value={String(form.teamClass)} options={TEAM_OPTIONS} onChange={(v) => update({ teamClass: Number(v) as TeamClass })} />
