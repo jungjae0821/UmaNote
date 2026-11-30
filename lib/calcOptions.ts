@@ -35,9 +35,32 @@ export const LOH_RANKS = [
   { id: "PLATINUM4", name: "플래티넘 4", jewels: 500 },
 ] as const;
 
+/**
+ * 서클 월간 랭킹 보상: 매달 초 지난달 서클 순위로 정해진 랭크에 따라 쥬얼을 받는다 (트레이너 메달·서클 Pt는 계산하지 않음).
+ * 랭크별 쥬얼은 세 곳이 같다: wikiwiki.jp/vip_umamusu サークル, umamusume.wikiru.jp サークル, game8.jp/umamusume/373241.
+ * D 랭크는 보상이 없어서 넣지 않는다
+ */
+export const CIRCLE_RANKS = [
+  { id: "SS", rank: "1~10위", jewels: 3000 },
+  { id: "S+", rank: "11~30위", jewels: 2400 },
+  { id: "S", rank: "31~100위", jewels: 2100 },
+  { id: "A+", rank: "101~500위", jewels: 1800 },
+  { id: "A", rank: "501~1,000위", jewels: 1500 },
+  { id: "B+", rank: "1,001~3,000위", jewels: 1200 },
+  { id: "B", rank: "3,001~5,000위", jewels: 900 },
+  { id: "C+", rank: "5,001~7,000위", jewels: 600 },
+  { id: "C", rank: "7,001~10,000위", jewels: 300 },
+  { id: "D+", rank: "10,001위~", jewels: 150 },
+] as const;
+/** 서클 랭크. 빈 값이면 넣지 않음 */
+export type CircleRank = "" | (typeof CIRCLE_RANKS)[number]["id"];
+export const circleJewels = (rank: CircleRank | undefined) => CIRCLE_RANKS.find((r) => r.id === rank)?.jewels ?? 0;
+
 /** 대회·경기 보상 중 사용자가 고르는 단계 */
 export type CompetitionInput = {
   teamClass: TeamClass;
+  /** 서클 월간 랭크 */
+  circleRank: CircleRank;
   cmLeague: CmLeague;
   cmResult: CmResult;
   /** LOH_RANKS 순번, -1이면 참가하지 않음 */
@@ -47,6 +70,7 @@ export type CompetitionInput = {
 
 export const EMPTY_COMPETITION: CompetitionInput = {
   teamClass: 0,
+  circleRank: "",
   cmLeague: "grade",
   cmResult: "none",
   lohRank: -1,

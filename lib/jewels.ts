@@ -1,7 +1,9 @@
 import {
+  CIRCLE_RANKS,
   EMPTY_COMPETITION,
   LOH_RANKS,
   SHOP_SOURCES,
+  type CircleRank,
   type CmLeague,
   type CmResult,
   type CompetitionInput,
@@ -103,6 +105,7 @@ export function readCalc(): CalcInput {
       pass: v.pass === "standard" || v.pass === "premium" ? v.pass : "none",
       shop: Array.isArray(v.shop) ? SHOP_SOURCES.filter((s) => v.shop!.includes(s)) : [],
       teamClass: (count(v.teamClass) <= 6 ? count(v.teamClass) : 0) as TeamClass,
+      circleRank: CIRCLE_RANKS.some((r) => r.id === v.circleRank) ? (v.circleRank as CircleRank) : "",
       cmLeague: (v.cmLeague === "open" ? "open" : "grade") as CmLeague,
       cmResult: CM_RESULTS.includes(v.cmResult as CmResult) ? (v.cmResult as CmResult) : "none",
       lohRank: typeof v.lohRank === "number" && v.lohRank >= -1 && v.lohRank < LOH_RANKS.length ? Math.floor(v.lohRank) : -1,

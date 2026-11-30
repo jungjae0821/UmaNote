@@ -2,7 +2,7 @@
 // 날짜는 모두 한국서버 예상일(일 번호)이다.
 
 import { monthOf, monthStart } from "./dates.ts";
-import { DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, type PassPlan, type ShopSource, type TeamClass } from "./calcOptions.ts";
+import { circleJewels, DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, type CircleRank, type PassPlan, type ShopSource, type TeamClass } from "./calcOptions.ts";
 import { LOGIN_BONUS, mondaysBetween, TEAM_TRIALS_WEEKLY } from "./jewelSources.ts";
 import { addRewards, type Materials, type Rewards } from "./rewards.ts";
 import { isEventReward } from "./rewardScope.ts";
@@ -99,6 +99,8 @@ export type PlanInput = Materials & {
   pass: PassPlan;
   /** 팀 경기장 클래스. 0이면 넣지 않음 */
   teamClass: TeamClass;
+  /** 서클 월간 랭크. 비우면 넣지 않음 */
+  circleRank?: CircleRank;
   /** 매달 교환하는 상점 교환처 */
   shop?: ShopSource[];
   incomes: Income[];
@@ -129,6 +131,10 @@ export type Plan = Materials & {
   shopShards: number;
   teamWeeks: number;
   teamTrials: number;
+  /** 서클 월간 보상: 받는 달 수, 한 달 쥬얼, 합계 */
+  circleMonths: number;
+  circlePerMonth: number;
+  circle: number;
   /** 오늘 다음 날부터 목표 시작 전날 사이에 시작하는 보상 */
   incomes: Income[];
   eventFree: number;
@@ -168,6 +174,10 @@ export function plan(input: PlanInput): Plan {
   const login = Math.floor(days / LOGIN_BONUS.days) * LOGIN_BONUS.jewels;
   const teamWeeks = input.teamClass === 0 ? 0 : mondaysBetween(input.today, input.target);
   const teamTrials = teamWeeks * TEAM_TRIALS_WEEKLY[input.teamClass];
+  // 서클 월간 보상은 매달 초(1일)에 받는다. 상점 초기화와 같은 달 수를 센다 (이번 달 몫은 이미 받았다)
+  const circlePerMonth = circleJewels(input.circleRank);
+  const circleMonths = circlePerMonth > 0 ? monthStartsBetween(input.today, input.target).length : 0;
+  const circle = circleMonths * circlePerMonth;
 
   const passPeriods = input.pass === "none" ? 0 : passStartsBetween(input.today, input.target).length;
   const std = TRAINING_PASS.standard;
@@ -214,8 +224,11 @@ export function plan(input: PlanInput): Plan {
     shopShards,
     teamWeeks,
     teamTrials,
+    circleMonths,
+    circlePerMonth,
+    circle,
     giftFree,
-    free: input.free + daily + monthlyFree + passFree + eventFree + competitionFree + giftFree + login + teamTrials,
+    free: input.free + daily + monthlyFree + passFree + eventFree + competitionFree + giftFree + login + teamTrials + circle,
     paid: input.paid + monthlyPaid + passPaid,
     trainTickets: input.trainTickets + passTrainTickets + shopTickets + sum("trainTickets"),
     supportTickets: input.supportTickets + passSupportTickets + shopTickets + sum("supportTickets"),

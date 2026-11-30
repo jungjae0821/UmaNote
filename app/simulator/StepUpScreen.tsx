@@ -1,7 +1,7 @@
 import { formatFull, todayKr, showEstimate } from "@/lib/dates";
 import type { PoolCard } from "@/lib/gachaPool";
 import { getCards, type Card } from "@/lib/gametora";
-import { STEP_UPS } from "@/lib/shop";
+import { getShopData } from "@/lib/shop.server";
 import { BannerSelect } from "./BannerSelect";
 import { SimulatorHead } from "./SimulatorScreen";
 import { StepUpSimulator } from "./StepUpSimulator";
@@ -13,7 +13,7 @@ const laneName = (lane: string) => (lane === "train" ? "★3" : "SSR");
 /** bannerId가 없으면 진행 중 → 가장 가까운 예정 → 가장 최근 스텝업 순으로 고른다 */
 export async function StepUpScreen({ bannerId }: { bannerId: number | null }) {
   const today = todayKr();
-  const newest = STEP_UPS.slice().sort((a, b) => b.startKr - a.startKr || a.lane.localeCompare(b.lane));
+  const newest = (await getShopData()).stepUps.slice().sort((a, b) => b.startKr - a.startKr || a.lane.localeCompare(b.lane));
   const selected =
     newest.find((s) => s.id === bannerId) ??
     newest.find((s) => s.startKr <= today && today <= s.endKr) ??

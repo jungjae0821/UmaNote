@@ -196,3 +196,14 @@ test("오늘 데일리를 이미 받았으면 데일리·월정액 일일 지급
   assert.equal(p.daily, 29 * 50);
   assert.equal(p.monthlyFree, 29 * 50);
 });
+
+test("서클 월간 보상은 사이에 낀 매달 1일마다 랭크 보상", () => {
+  // 일 번호 31 = 1970-02-01, 59 = 1970-03-01
+  const p = plan({ ...base, today: 10, target: 60, circleRank: "A+" });
+  assert.equal(p.circleMonths, 2);
+  assert.equal(p.circlePerMonth, 1800);
+  assert.equal(p.circle, 3600);
+  assert.equal(p.free - plan({ ...base, today: 10, target: 60 }).free, 3600);
+  // 고르지 않으면 넣지 않는다
+  assert.equal(plan({ ...base, today: 10, target: 60 }).circle, 0);
+});

@@ -19,6 +19,7 @@ import {
   type Scheduled,
   type TeamClass,
 } from "@/lib/jewelSources";
+import { CIRCLE_RANKS, type CircleRank } from "@/lib/calcOptions";
 import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
 import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
@@ -33,6 +34,7 @@ const PASS_OPTIONS: { value: PassPlan; label: string }[] = [
   { value: "standard", label: `무료 보상만 · 매달 쥬얼 ${num(PASS_STD.free)}개·티켓 ${PASS_STD.trainTickets}장` },
   { value: "premium", label: `프리미엄 패스 · 유료 ${num(PASS_PRE.paidOnBuy)}개 + 매달 쥬얼 ${num(PASS_STD.free + PASS_PRE.free)}개·티켓 ${PASS_STD.trainTickets + PASS_PRE.trainTickets}장` },
 ];
+const CIRCLE_OPTIONS = [{ value: "", label: "포함하지 않음" }, ...CIRCLE_RANKS.map((r) => ({ value: r.id, label: `${r.id} (${r.rank}) · 매달 쥬얼 ${num(r.jewels)}개` }))];
 const TEAM_OPTIONS = [{ value: "0", label: "포함하지 않음" }, ...[6, 5, 4, 3, 2, 1].map((c) => ({ value: String(c), label: `클래스 ${c} · 매주 쥬얼 ${num(TEAM_TRIALS_WEEKLY[c])}개` }))];
 const CM_RESULT_OPTIONS: { value: CmResult; label: string }[] = [
   { value: "none", label: "포함하지 않음" },
@@ -166,6 +168,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       monthly: form.monthly,
       pass: form.pass,
       teamClass: form.teamClass,
+      circleRank: form.circleRank,
       shop: form.shop,
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
@@ -230,10 +233,11 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
             </label>
           </div>
           {/* 체크 카드와 드롭다운을 한 그리드에 섞으면 키가 다른 칸끼리 같은 줄에 놓여 어긋난다.
-              넓을 때는 시즌 패스·팀 경기장 두 칸, 대회 셋은 세 칸으로 줄을 맞춘다 */}
+              넓을 때는 시즌 패스·팀 경기장·서클 세 칸, 대회 셋도 세 칸으로 줄을 맞춘다 */}
           <div className="calc-grid2 calc-selects">
             <SelectField id="c-pass" label="시즌 패스" value={form.pass} options={PASS_OPTIONS} onChange={(v) => update({ pass: v as PassPlan })} />
             <SelectField id="c-team" label="팀 경기장 클래스 (매주 월요일 지급)" value={String(form.teamClass)} options={TEAM_OPTIONS} onChange={(v) => update({ teamClass: Number(v) as TeamClass })} />
+            <SelectField id="c-circle" label="서클 랭크 (매달 초 지급)" value={form.circleRank} options={CIRCLE_OPTIONS} onChange={(v) => update({ circleRank: v as CircleRank })} />
             <SelectField
               id="c-cml"
               label="챔피언스 미팅 리그"
@@ -431,6 +435,7 @@ function Result({
     ...(p.passPeriods > 0 ? [{ label: "시즌 패스", note: `${p.passPeriods}기간`, value: p.passFree + p.passPaid }] : []),
     { label: "이벤트·미션 보상", note: `${events}건`, value: p.eventFree },
     ...(p.teamWeeks > 0 ? [{ label: "팀 경기장", note: `${p.teamWeeks}주 × ${TEAM_TRIALS_WEEKLY[teamClass]}`, value: p.teamTrials }] : []),
+    ...(p.circleMonths > 0 ? [{ label: "서클 월간 보상", note: `${p.circleMonths}개월 × ${num(p.circlePerMonth)}`, value: p.circle }] : []),
     ...(cmLoh.length > 0 ? [{ label: "챔피언스 미팅·리그 오브 히어로즈", note: `${cmLoh.length}회`, value: p.competitionFree - legendFree }] : []),
     ...(legendFree > 0 ? [{ label: "레전드 레이스", note: `상대 ${legendWins}명`, value: legendFree }] : []),
     ...(gifts.length > 0 ? [{ label: "운영 선물·특별 로그인", note: `${gifts.length}건 · 예상치`, value: p.giftFree }] : []),

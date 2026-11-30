@@ -4,12 +4,13 @@ import { DAILY_REFRESH_TAG } from "@/lib/cacheTags";
 import { logFailure } from "@/lib/fetchJson";
 import { JP_GACHA_TAG } from "@/lib/jpGacha.server";
 
-const WARM = ["/calculator", "/futures"];
+const WARM = ["/calculator", "/futures", "/shop"];
 
 // Vercel Schedules가 한국시간 0시(날짜 바뀜)와 12시(픽업 전환)에 부른다 (vercel.json의 schedules).
 // 캐시된 페이지는 만료 뒤 첫 방문자에게 예전 화면을 한 번 더 보여 주므로, 한동안 방문이 없으면
 // 오늘 날짜·진행 중 픽업이 하루 넘게 밀릴 수 있다. 이때 모든 페이지를 비워 다음 방문에 새로 그리게 한다.
 // 같은 시각에 일본서버 가챠 일정(gametora·umapyoi·uma.guide 무료 뽑기)도 비워서 새로 받아 한국 예상일(+476일)에 다시 옮긴다.
+// 상품정보·셀렉트 스텝업도 같은 태그라 새 확정 가챠·스텝업 공지, 새 주년 선택권, 한국 일정을 함께 다시 읽는다.
 export const dynamic = "force-dynamic";
 
 export function GET(request: Request) {

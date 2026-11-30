@@ -19,7 +19,7 @@
 .calc-selects {
   margin-top: 16px;
 }
-/* 받을 보상: 패널 폭을 기준으로 칸을 정한다. 체크 카드는 반씩, 드롭다운은 2칸 + 3칸 */
+/* 받을 보상: 패널 폭을 기준으로 칸을 정한다. 체크 카드는 반씩, 드롭다운은 3칸 + 3칸 */
 .calc-rewards {
   container-type: inline-size;
 }
@@ -35,9 +35,6 @@
   }
   .calc-rewards .calc-selects > * {
     grid-column: span 2;
-  }
-  .calc-rewards .calc-selects > :first-child {
-    grid-column: span 4;
   }
 }
 .num-input {

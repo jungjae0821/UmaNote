@@ -4,7 +4,7 @@ import { stepUpBanner, toViewBanner } from "@/lib/bannerView";
 import { todayKr } from "@/lib/dates";
 import { getFreePulls } from "@/lib/freePulls.server";
 import { getBanners } from "@/lib/gametora";
-import { STEP_UPS } from "@/lib/shop";
+import { getShopData } from "@/lib/shop.server";
 import { FuturesFromUrl } from "./FuturesFromUrl";
 import { FuturesView } from "./FuturesView";
 
@@ -15,9 +15,9 @@ export const revalidate = 43200;
 export default async function FuturesPage() {
   const today = todayKr();
   // 한국 일정 뒤로는 일본서버 픽업(셀렉트 픽업 포함)을 +476일로 옮겨 "날짜 예상"으로 이어 붙인다
-  const [banners0, freePulls] = await Promise.all([getBanners(undefined, { jpProjection: true }), getFreePulls()]);
+  const [banners0, freePulls, shop] = await Promise.all([getBanners(undefined, { jpProjection: true }), getFreePulls(), getShopData()]);
   // 셀렉트 스텝업은 gametora·umapyoi 픽업 일정에 없어서 일본 공지로 만든 스냅샷을 이어 붙인다
-  const banners = [...banners0.map((b) => toViewBanner(b, freePulls[b.id] ?? 0)), ...STEP_UPS.map(stepUpBanner)].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
+  const banners = [...banners0.map((b) => toViewBanner(b, freePulls[b.id] ?? 0)), ...shop.stepUps.map(stepUpBanner)].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
   return (
     <>
       <div className="page-head">
