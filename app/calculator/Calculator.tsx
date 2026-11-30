@@ -29,31 +29,31 @@ const LANE_NAME = { train: "육성", support: "서포트" } as const;
 
 const { standard: PASS_STD, premium: PASS_PRE } = TRAINING_PASS;
 const PASS_OPTIONS: { value: PassPlan; label: string }[] = [
-  { value: "none", label: "넣지 않음" },
-  { value: "standard", label: `무료 보상만 (한 달마다 쥬얼 ${num(PASS_STD.free)}, 티켓 ${PASS_STD.trainTickets}장씩)` },
-  { value: "premium", label: `프리미엄 패스 (살 때 유료 ${num(PASS_PRE.paidOnBuy)}, 쥬얼 ${num(PASS_STD.free + PASS_PRE.free)}, 티켓 ${PASS_STD.trainTickets + PASS_PRE.trainTickets}장씩)` },
+  { value: "none", label: "포함하지 않음" },
+  { value: "standard", label: `무료 보상만 · 매달 쥬얼 ${num(PASS_STD.free)}개, 티켓 ${PASS_STD.trainTickets}장` },
+  { value: "premium", label: `프리미엄 패스 · 구매 시 유료 ${num(PASS_PRE.paidOnBuy)}개, 매달 쥬얼 ${num(PASS_STD.free + PASS_PRE.free)}개, 티켓 ${PASS_STD.trainTickets + PASS_PRE.trainTickets}장` },
 ];
-const TEAM_OPTIONS = [{ value: "0", label: "넣지 않음" }, ...[6, 5, 4, 3, 2, 1].map((c) => ({ value: String(c), label: `클래스 ${c} · 매주 ${num(TEAM_TRIALS_WEEKLY[c])}` }))];
+const TEAM_OPTIONS = [{ value: "0", label: "포함하지 않음" }, ...[6, 5, 4, 3, 2, 1].map((c) => ({ value: String(c), label: `클래스 ${c} · 매주 쥬얼 ${num(TEAM_TRIALS_WEEKLY[c])}개` }))];
 const CM_RESULT_OPTIONS: { value: CmResult; label: string }[] = [
-  { value: "none", label: "넣지 않음" },
+  { value: "none", label: "포함하지 않음" },
   { value: "A1", label: "A결승 1위" },
   { value: "A2", label: "A결승 2위" },
   { value: "A3", label: "A결승 3위" },
   { value: "B1", label: "B결승 1위" },
   { value: "B2", label: "B결승 2위" },
   { value: "B3", label: "B결승 3위" },
-  { value: "out", label: "결승 1~3위 밖" },
+  { value: "out", label: "결승 4위 이하" },
 ];
-const LOH_OPTIONS = [{ value: "-1", label: "넣지 않음" }, ...LOH_RANKS.map((r, i) => ({ value: String(i), label: `${r.name} · 합계 ${num(lohJewels(i))}` })).reverse()];
+const LOH_OPTIONS = [{ value: "-1", label: "포함하지 않음" }, ...LOH_RANKS.map((r, i) => ({ value: String(i), label: `${r.name} · 누적 쥬얼 ${num(lohJewels(i))}개` })).reverse()];
 
 const SOURCE_NAME: Record<Income["source"], string> = {
   story: "스토리 이벤트 보상",
-  limited: "기간 한정 미션 (일본 일정 +476일 예상)",
+  limited: "기간 한정 미션 · 일본 일정 +476일로 예상",
   cm: "챔피언스 미팅 결승",
   legend: "레전드 레이스 첫 1착",
   loh: "리그 오브 히어로즈 랭크",
-  gift: "운영 선물 (일본 공지 +476일 예상)",
-  login: "특별 로그인 보너스 (일본 공지 +476일 예상)",
+  gift: "운영 선물 · 일본 공지 +476일로 예상",
+  login: "특별 로그인 보너스 · 일본 공지 +476일로 예상",
 };
 
 const GIFT_INCOMES = giftIncomes();
@@ -202,10 +202,10 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
             <NumberField id="c-gs" label="금 결정 조각" unit="개" value={form.goldShards} onChange={(goldShards) => update({ goldShards })} />
           </div>
           <p className="calc-daily" aria-live="polite">
-            무료 쥬얼은 <b>오늘 데일리까지 받은 값</b>으로 입력하세요.{" "}
+            무료 쥬얼은 <b>오늘 데일리 미션까지 받은 개수</b>로 넣어 주세요.{" "}
             {saved && owned.accrual.days > 0
-              ? `${formatMdTime(Math.floor(saved.savedAt / 1000))}에 입력한 ${num(saved.free)}에 그 뒤 데일리 ${owned.accrual.days}일분 +${num(owned.accrual.jewels)}을 더했습니다. 실제와 다르면 다시 입력하세요.`
-              : `그 뒤로는 매일 ${String(DAILY_RESET_HOUR).padStart(2, "0")}:00 초기화 때 전날 ${form.monthly ? `데일리 미션 ${num(DAILY_MISSION_JEWELS)}과 월정액 ${num(MONTHLY.freePerDay)}, 하루 ${num(dailyJewels(true))}` : `데일리 미션 ${num(DAILY_MISSION_JEWELS)}`}이 자동으로 더해집니다.`}
+              ? `${formatMdTime(Math.floor(saved.savedAt / 1000))}에 넣은 ${num(saved.free)}개에 그 뒤 데일리 ${owned.accrual.days}일치 ${num(owned.accrual.jewels)}개를 더했습니다. 게임과 다르면 다시 넣어 주세요.`
+              : `그다음부터는 매일 ${String(DAILY_RESET_HOUR).padStart(2, "0")}:00 초기화 때 ${form.monthly ? `하루 ${num(dailyJewels(true))}개(데일리 미션 ${num(DAILY_MISSION_JEWELS)} + 월정액 ${num(MONTHLY.freePerDay)})` : `데일리 미션 ${num(DAILY_MISSION_JEWELS)}개`}가 자동으로 더해집니다.`}
           </p>
         </section>
 
@@ -215,21 +215,21 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
             <label className="check">
               <input type="checkbox" checked={form.monthly} onChange={(e) => update({ monthly: e.target.checked })} />
               <span>
-                월정액을 계속 산다
+                월정액을 계속 구매
                 <small>
-                  살 때 유료 {num(MONTHLY.paidOnBuy)}, {MONTHLY.days}일 동안 매일 무료 {num(MONTHLY.freePerDay)}
+                  구매 시 유료 {num(MONTHLY.paidOnBuy)}개, {MONTHLY.days}일간 매일 무료 {num(MONTHLY.freePerDay)}개
                 </small>
               </span>
             </label>
             <label className="check">
               <input type="checkbox" checked={form.legendRace} onChange={(e) => update({ legendRace: e.target.checked })} />
               <span>
-                레전드 레이스에서 1착한다
-                <small>상대마다 열리는 날 첫 1착 쥬얼 {num(LEGEND_RACE_FIRST_WIN)}. 출주 미션 조각은 체크와 상관없이 6·9·12회를 채운 날 바로 받는다 (하루 {LEGEND_RUNS_PER_DAY}회)</small>
+                레전드 레이스에서 1착
+                <small>상대가 열린 날 첫 1착마다 쥬얼 {num(LEGEND_RACE_FIRST_WIN)}개. 출주 미션 조각은 체크하지 않아도 하루 {LEGEND_RUNS_PER_DAY}회씩 달려 6·9·12회를 채운 날 받는 것으로 계산합니다.</small>
               </span>
             </label>
             <SelectField id="c-pass" label="시즌 패스" value={form.pass} options={PASS_OPTIONS} onChange={(v) => update({ pass: v as PassPlan })} />
-            <SelectField id="c-team" label="팀 경기장 클래스 (매주 월요일)" value={String(form.teamClass)} options={TEAM_OPTIONS} onChange={(v) => update({ teamClass: Number(v) as TeamClass })} />
+            <SelectField id="c-team" label="팀 경기장 클래스 (매주 월요일 지급)" value={String(form.teamClass)} options={TEAM_OPTIONS} onChange={(v) => update({ teamClass: Number(v) as TeamClass })} />
             <SelectField
               id="c-cml"
               label="챔피언스 미팅 리그"
@@ -240,7 +240,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               ]}
               onChange={(v) => update({ cmLeague: v as CmLeague })}
             />
-            <SelectField id="c-cmr" label="챔피언스 미팅 결승 결과 (매회 같다고 봄)" value={form.cmResult} options={CM_RESULT_OPTIONS} onChange={(v) => update({ cmResult: v as CmResult })} />
+            <SelectField id="c-cmr" label="챔피언스 미팅 결승 순위 (매회 같은 순위로 계산)" value={form.cmResult} options={CM_RESULT_OPTIONS} onChange={(v) => update({ cmResult: v as CmResult })} />
             <SelectField id="c-loh" label="리그 오브 히어로즈 최종 랭크" value={String(form.lohRank)} options={LOH_OPTIONS} onChange={(v) => update({ lohRank: Number(v) })} />
           </div>
         </section>
@@ -258,7 +258,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <span>
                   {s.name}
                   <small>
-                    {s.perMonth > 0 ? `${s.cost}씩, 육성·서포트 티켓 매달 ${s.perMonth}장씩` : `${s.cost}, 무지개·금 결정 조각 매달 ${s.shardsPerMonth}개씩`}
+                    {s.perMonth > 0 ? `장당 ${s.cost} · 육성·서포트 티켓 매달 각 ${s.perMonth}장` : `${s.cost} · 무지개·금 결정 조각 매달 각 ${s.shardsPerMonth}개`}
                   </small>
                 </span>
               </label>
@@ -281,7 +281,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                     {pickupLabel(c.banner)}
                     <small>
                       <span className={`tag ${c.banner.lane}`}>{LANE_NAME[c.banner.lane]}</span>
-                      {c.banner.paidOnly && <span className="tag">유료 전용</span>}
+                      {c.banner.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
                       {c.banner.selectPickup && <span className="tag">셀렉트</span>}
                       {c.banner.freePulls > 0 && <span className="tag">무료 {num(c.banner.freePulls)}회</span>}
                       {formatFull(c.banner.start)} · {formatDday(c.banner.start - today)}
@@ -306,13 +306,13 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
           )}
           <SelectField
             id="c-target"
-            label={`픽업 추가 · 일본서버에서 진행 중인 픽업까지 ${addable.length}개`}
+            label={`픽업 추가 (일본서버 진행 중인 픽업까지 ${addable.length}개)`}
             value=""
             options={[
-              { value: "", label: chosen.length > 0 ? "픽업을 더 골라 주세요" : "픽업을 골라 주세요" },
+              { value: "", label: chosen.length > 0 ? "다른 픽업도 골라 주세요" : "픽업을 골라 주세요" },
               ...addable.map((g) => ({
                 value: String(g.id),
-                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.freePulls > 0 ? ` · 무료 ${num(g.freePulls)}회` : ""}${g.estimated ? " (예상)" : ""}`,
+                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.freePulls > 0 ? ` · 무료 ${num(g.freePulls)}회` : ""}${g.estimated ? " (날짜 예상)" : ""}`,
               })),
             ]}
             onChange={(v) => {
@@ -321,13 +321,13 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               setSelectedId(Number(v));
             }}
           />
-          <p className="calc-daily">고른 픽업을 날짜 순서대로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼서 다음 픽업을 계산합니다. 그 픽업의 무료 뽑기를 먼저, 다음 티켓, 쥬얼은 무료부터 씁니다. 무료 뽑기는 그 픽업에서만 쓸 수 있습니다. 0회로 두면 쓰지 않고 모이는 양만 봅니다.</p>
+          <p className="calc-daily">고른 픽업을 날짜순으로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼고 다음 픽업을 계산합니다. 뽑을 때는 그 픽업의 무료 뽑기, 티켓, 무료 쥬얼, 유료 쥬얼 순서로 씁니다. 0회로 두면 쓰지 않고 그날까지 모이는 양만 봅니다.</p>
         </section>
       </form>
 
       <section id="calc-result" className="calc-result panel glass" aria-busy={!loaded} aria-live="polite">
         {!selected || !selectedStep ? (
-          <p className="empty">뽑을 픽업을 고르면 그날까지 모이는 쥬얼과 뽑기 횟수를 계산합니다. 여러 개를 고르면 앞 픽업에서 쓴 만큼 빼고 이어서 계산합니다.</p>
+          <p className="empty">픽업을 고르면 시작일까지 모이는 쥬얼과 뽑기 횟수를 보여 줍니다. 여러 개를 고르면 앞 픽업에서 쓴 만큼 빼고 이어서 계산합니다.</p>
         ) : (
           <>
             {chosen.length > 1 && <Timeline chosen={chosen} steps={steps} selectedIndex={selectedIndex} onSelect={setSelectedId} />}
@@ -359,7 +359,7 @@ function Timeline({ chosen, steps, selectedIndex, onSelect }: { chosen: { banner
       <ol>
         {chosen.map((c, i) => {
           const s = steps[i];
-          const status = c.pulls === 0 ? "확인만" : s.shortPulls > 0 ? `${num(s.shortPulls)}회 부족` : "충분";
+          const status = c.pulls === 0 ? "모으기만" : s.shortPulls > 0 ? `${num(s.shortPulls)}회 부족` : "충분";
           return (
             <li key={c.banner.id}>
               <button type="button" className={`pf-step${i === selectedIndex ? " on" : ""}${s.shortPulls > 0 ? " short" : ""}`} aria-pressed={i === selectedIndex} onClick={() => onSelect(c.banner.id)}>
@@ -367,7 +367,7 @@ function Timeline({ chosen, steps, selectedIndex, onSelect }: { chosen: { banner
                 <span className="pf-name">
                   {pickupLabel(c.banner, 1)}
                   <small>
-                    {LANE_NAME[c.banner.lane]} · {num(s.pulled)}/{num(c.pulls)}회 · 가능 {num(s.available)}회
+                    {LANE_NAME[c.banner.lane]} · {num(s.pulled)}/{num(c.pulls)}회 · 최대 {num(s.available)}회
                   </small>
                 </span>
                 <span className="pf-status">{status}</span>
@@ -377,9 +377,9 @@ function Timeline({ chosen, steps, selectedIndex, onSelect }: { chosen: { banner
         })}
       </ol>
       <p className="pf-left">
-        마지막 픽업 뒤 남는 양 <b>{num(last.after.free + last.after.paid)} 쥬얼</b>
+        마지막 픽업 후 남는 양 <b>{num(last.after.free + last.after.paid)} 쥬얼</b>
         <small>
-          육성 티켓 {num(last.after.trainTickets)} · 서포트 티켓 {num(last.after.supportTickets)}
+          육성 티켓 {num(last.after.trainTickets)}장 · 서포트 티켓 {num(last.after.supportTickets)}장
         </small>
       </p>
     </div>
@@ -420,7 +420,7 @@ function Result({
   const passShards = (p.earnedMaterials.rainbowShards ?? 0) - p.incomes.reduce((a, i) => a + (i.rainbowShards ?? 0), 0) - p.shopShards;
 
   const rows: { label: string; note?: string; value: number }[] = [
-    { label: "지금 가진 쥬얼", value: owned },
+    { label: "보유 쥬얼", value: owned },
     { label: "데일리 미션", note: `${p.dailyDays}일 × ${DAILY_MISSION_JEWELS}`, value: p.daily },
     { label: "로그인 보너스", note: `${Math.floor(p.days / LOGIN_BONUS.days)}주 × ${LOGIN_BONUS.jewels}`, value: p.login },
     ...(p.monthlyPaid > 0 ? [{ label: "월정액", note: `무료 ${num(p.monthlyFree)} · 유료 ${num(p.monthlyPaid)}`, value: p.monthlyFree + p.monthlyPaid }] : []),
@@ -429,7 +429,7 @@ function Result({
     ...(p.teamWeeks > 0 ? [{ label: "팀 경기장", note: `${p.teamWeeks}주 × ${TEAM_TRIALS_WEEKLY[teamClass]}`, value: p.teamTrials }] : []),
     ...(cmLoh.length > 0 ? [{ label: "챔피언스 미팅·리그 오브 히어로즈", note: `${cmLoh.length}회`, value: p.competitionFree - legendFree }] : []),
     ...(legendFree > 0 ? [{ label: "레전드 레이스", note: `상대 ${legendWins}명`, value: legendFree }] : []),
-    ...(gifts.length > 0 ? [{ label: "운영 선물·특별 로그인", note: `${gifts.length}건, 예상`, value: p.giftFree }] : []),
+    ...(gifts.length > 0 ? [{ label: "운영 선물·특별 로그인", note: `${gifts.length}건 · 예상치`, value: p.giftFree }] : []),
     ...(spentBefore > 0 ? [{ label: "앞 픽업에서 쓴 쥬얼", value: -spentBefore }] : []),
   ];
 
@@ -471,19 +471,19 @@ function Result({
       </div>
       <p className="res-how">
         {target.paidOnly
-          ? `유료 쥬얼 전용이라 유료 쥬얼 ${num(b.paid)}개로만 계산했습니다.`
-          : `${pulls.fromFree > 0 ? `무료 뽑기 ${num(pulls.fromFree)}회 + ` : ""}쥬얼로 ${num(pulls.fromJewels)}회 + ${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장`}
+          ? `유료 쥬얼 전용 · 유료 쥬얼 ${num(b.paid)}개로만 계산`
+          : `${pulls.fromFree > 0 ? `무료 뽑기 ${num(pulls.fromFree)}회 + ` : ""}쥬얼 ${num(pulls.fromJewels)}회 + ${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장`}
       </p>
       {planned > 0 && (
         <p className={`res-plan${step.shortPulls > 0 ? " short" : ""}`}>
           {step.shortPulls > 0
-            ? `계획한 ${num(planned)}회 중 ${num(step.pulled)}회만 돌릴 수 있습니다. 쥬얼 ${num(step.shortJewels)}개 더 필요`
-            : `계획한 ${num(planned)}회를 돌리고 쥬얼 ${num(step.after.free + step.after.paid)}개 남음`}
+            ? `계획 ${num(planned)}회 중 ${num(step.pulled)}회 가능 · 쥬얼 ${num(step.shortJewels)}개 부족`
+            : `계획 ${num(planned)}회를 돌린 뒤 쥬얼 ${num(step.after.free + step.after.paid)}개 남음`}
         </p>
       )}
       <p className="res-ceil">
         {ceilingGap > 0
-          ? `천장 ${CEILING}회까지 ${num(ceilingGap)}회, 쥬얼 ${num(ceilingGap * JEWELS_PER_PULL)}개 더 필요`
+          ? `천장 ${CEILING}회까지 ${num(ceilingGap)}회 부족 · 쥬얼 ${num(ceilingGap * JEWELS_PER_PULL)}개 더 필요`
           : `천장 ${CEILING}회를 채우고 ${num(-ceilingGap)}회 남음`}
       </p>
 
@@ -508,12 +508,12 @@ function Result({
             뽑기 티켓
             {(spentTickets.train > 0 || spentTickets.support > 0) && (
               <small>
-                앞 픽업에서 육성 {num(spentTickets.train)} · 서포트 {num(spentTickets.support)}장 씀
+                앞 픽업에서 육성 {num(spentTickets.train)}장 · 서포트 {num(spentTickets.support)}장 사용
               </small>
             )}
           </dt>
           <dd>
-            육성 {num(b.trainTickets)} · 서포트 {num(b.supportTickets)}
+            육성 {num(b.trainTickets)}장 · 서포트 {num(b.supportTickets)}장
           </dd>
         </div>
         {shown.length > 0 && (
@@ -523,7 +523,7 @@ function Result({
               <small>
                 받는 양 {earned.length > 0 ? earned.map((k) => `${CRYSTAL_NAMES[k]} ${num(p.earnedMaterials[k] ?? 0)}`).join(" · ") : "없음"}
                 {(() => {
-                  const parts = [shardSources > 0 && `보상 ${shardSources}건`, passShards > 0 && `프리미엄 패스 ${num(passShards)}개`, p.shopShards > 0 && `메달 교환 ${p.shopMonths}달 무지개·금 각 ${num(p.shopShards)}개`].filter(Boolean);
+                  const parts = [shardSources > 0 && `보상 ${shardSources}건`, passShards > 0 && `프리미엄 패스 ${num(passShards)}개`, p.shopShards > 0 && `메달 교환 ${p.shopMonths}달치 각 ${num(p.shopShards)}개`].filter(Boolean);
                   return parts.length ? ` (${parts.join(", ")} 포함)` : "";
                 })()}
               </small>
@@ -536,7 +536,7 @@ function Result({
             <dt>
               그중 상점 월간 교환 <small>{p.shopMonths}달 × {num(p.shopTickets / p.shopMonths)}장</small>
             </dt>
-            <dd>각 + {num(p.shopTickets)}장</dd>
+            <dd>육성·서포트 각 + {num(p.shopTickets)}장</dd>
           </div>
         )}
       </dl>
@@ -544,7 +544,7 @@ function Result({
       {/* 목록이 길어 기본은 접어 두고, 궁금한 사람만 펼친다 */}
       <details className="res-more">
         <summary className="res-h">
-          더한 보상 <small>{p.incomes.length}건</small>
+          계산에 넣은 보상 <small>{p.incomes.length}건</small>
           <Icon name="chevronDown" />
         </summary>
         <ol className="res-route">
@@ -567,7 +567,7 @@ function Result({
           {p.incomes.length === 0 && <li className="rr-none">이 기간에 시작하는 보상이 없습니다.</li>}
         </ol>
       </details>
-      <p className="res-note">뺀 항목: 신데렐라 그레이 방영 기념 쥬얼 캠페인(한일 동시 진행). 참고용 수치이며 실제 지급량은 달라질 수 있습니다.</p>
+      <p className="res-note">신데렐라 그레이 방영 기념 쥬얼 캠페인(한일 동시 진행)은 계산에서 뺐습니다. 참고용 수치라 실제 지급량과 다를 수 있습니다.</p>
     </>
   );
 }

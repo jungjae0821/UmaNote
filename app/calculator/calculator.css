@@ -289,7 +289,7 @@
   color: var(--sub);
 }
 
-/* 더한 보상 목록: 기본은 접고 제목을 눌러 펼친다 */
+/* 계산에 넣은 보상 목록: 기본은 접고 제목을 눌러 펼친다 */
 .res-more > summary {
   display: flex;
   align-items: center;
