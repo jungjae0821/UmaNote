@@ -16,6 +16,9 @@
 .calc-grid2 .field > :last-child {
   margin-top: auto;
 }
+.calc-selects {
+  margin-top: 16px;
+}
 .num-input {
   position: relative;
   display: block;

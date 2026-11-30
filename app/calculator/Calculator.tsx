@@ -228,6 +228,9 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <small>상대가 열린 날 첫 1착마다 쥬얼 {num(LEGEND_RACE_FIRST_WIN)}개. 출주 미션 조각은 체크하지 않아도 하루 {LEGEND_RUNS_PER_DAY}회씩 달려 6·9·12회를 채운 날 받는 것으로 계산합니다.</small>
               </span>
             </label>
+          </div>
+          {/* 체크 카드와 드롭다운을 한 그리드에 섞으면 키가 다른 칸끼리 같은 줄에 놓여 어긋난다 */}
+          <div className="calc-grid2 calc-selects">
             <SelectField id="c-pass" label="시즌 패스" value={form.pass} options={PASS_OPTIONS} onChange={(v) => update({ pass: v as PassPlan })} />
             <SelectField id="c-team" label="팀 경기장 클래스 (매주 월요일 지급)" value={String(form.teamClass)} options={TEAM_OPTIONS} onChange={(v) => update({ teamClass: Number(v) as TeamClass })} />
             <SelectField
@@ -240,7 +243,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               ]}
               onChange={(v) => update({ cmLeague: v as CmLeague })}
             />
-            <SelectField id="c-cmr" label="챔피언스 미팅 결승 순위 (매회 같은 순위로 계산)" value={form.cmResult} options={CM_RESULT_OPTIONS} onChange={(v) => update({ cmResult: v as CmResult })} />
+            <SelectField id="c-cmr" label="챔피언스 미팅 결승 순위 (매회 동일)" value={form.cmResult} options={CM_RESULT_OPTIONS} onChange={(v) => update({ cmResult: v as CmResult })} />
             <SelectField id="c-loh" label="리그 오브 히어로즈 최종 랭크" value={String(form.lohRank)} options={LOH_OPTIONS} onChange={(v) => update({ lohRank: Number(v) })} />
           </div>
         </section>
