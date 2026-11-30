@@ -65,6 +65,7 @@
   top: 16px;
   max-height: calc(100vh - 32px);
   overflow-y: auto;
+  text-wrap: pretty;
 }
 .calc-result .empty {
   padding: 0;
@@ -93,6 +94,10 @@
   font-family: var(--title);
   font-size: 16px;
   color: var(--ink);
+  text-wrap: balance;
+}
+.res-name span {
+  white-space: nowrap;
 }
 .res-when {
   display: flex;
@@ -131,11 +136,16 @@
   margin-top: 14px;
   border-top: 1px solid var(--glass-line);
 }
+/* 값이 길면 설명 칸을 쥐어짜지 말고 값을 다음 줄 오른쪽으로 내린다 */
 .res-sum > div {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
   padding: 7px 0;
+}
+.res-sum dd {
+  margin-left: auto;
 }
 .res-sum dt {
   font-size: 13px;
@@ -162,11 +172,12 @@
   font-size: 15px;
   margin: 16px 0 6px;
 }
+/* 날짜 | 이름 · 받는 것 · 출처를 위아래로. 받는 것을 오른쪽 칸에 두면 줄마다 이름 폭이 달라진다 */
 .res-route li {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 8px;
-  padding: 6px 0;
+  padding: 8px 0;
   font-size: 12px;
 }
 .res-route li + li {
@@ -179,13 +190,21 @@
 .rr-name {
   color: var(--ink);
 }
-.rr-name small {
-  display: block;
-  color: var(--sub);
-}
 .rr-gain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+  font-family: var(--title);
   color: var(--text);
-  text-align: right;
+}
+.rr-gain span {
+  white-space: nowrap;
+}
+.rr-src {
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--sub);
 }
 .rr-none {
   color: var(--sub);

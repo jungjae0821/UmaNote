@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatFull, formatMd, formatMdTime, weekday } from "@/lib/dates";
 import { useToday } from "@/lib/useToday";
@@ -442,7 +442,17 @@ function Result({
           ))}
         </span>
         <div>
-          <p className="res-name">{pickupLabel(target)}</p>
+          {/* 이름 하나가 둘로 쪼개지지 않게 쉼표 단위로만 줄을 바꾼다 */}
+          <p className="res-name">
+            {pickupLabel(target)
+              .split(", ")
+              .map((n, i, all) => (
+                <Fragment key={n}>
+                  <span>{i < all.length - 1 ? `${n},` : n}</span>
+                  {i < all.length - 1 && " "}
+                </Fragment>
+              ))}
+          </p>
           <p className="res-when">
             <span className={`tag ${target.lane}`}>{LANE_NAME[target.lane]}</span>
             {target.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
@@ -541,13 +551,17 @@ function Result({
           {p.incomes.map((i) => (
             <li key={i.id}>
               <span className="rr-date">{formatMd(i.startKr)}</span>
-              <span className="rr-name">
-                {i.name}
-                <small>{SOURCE_NAME[i.source]}</small>
-              </span>
-              <span className="rr-gain">
-                {[i.free > 0 && `쥬얼 ${num(i.free)}`, i.trainTickets > 0 && `육성 ${i.trainTickets}장`, i.supportTickets > 0 && `서포트 ${i.supportTickets}장`, ...CRYSTAL_FIELDS.map((k) => (i[k] ?? 0) > 0 && `${CRYSTAL_NAMES[k]} ${i[k]}개`)].filter(Boolean).join(", ")}
-              </span>
+              <div className="rr-body">
+                <p className="rr-name">{i.name}</p>
+                <p className="rr-gain">
+                  {[i.free > 0 && `쥬얼 ${num(i.free)}`, i.trainTickets > 0 && `육성 ${i.trainTickets}장`, i.supportTickets > 0 && `서포트 ${i.supportTickets}장`, ...CRYSTAL_FIELDS.map((k) => (i[k] ?? 0) > 0 && `${CRYSTAL_NAMES[k]} ${i[k]}개`)]
+                    .filter((g): g is string => Boolean(g))
+                    .map((g) => (
+                      <span key={g}>{g}</span>
+                    ))}
+                </p>
+                <p className="rr-src">{SOURCE_NAME[i.source]}</p>
+              </div>
             </li>
           ))}
           {p.incomes.length === 0 && <li className="rr-none">이 기간에 시작하는 보상이 없습니다.</li>}
