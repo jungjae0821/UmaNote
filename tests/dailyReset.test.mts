@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accrue, dailyDoneToday, gameDay } from "../lib/dailyReset.ts";
+import { accrue, accrueCircle, dailyDoneToday, gameDay } from "../lib/dailyReset.ts";
 
 // 한국 시간을 ms로
 const kst = (iso: string) => Date.parse(`${iso}+09:00`);
@@ -33,4 +33,16 @@ test("시계가 뒤로 가면 0", () => {
 test("입력한 게임 날짜 안에서만 오늘 데일리를 받은 것으로 본다", () => {
   assert.equal(dailyDoneToday(kst("2026-11-24T06:00:00"), kst("2026-11-25T04:59:00")), true);
   assert.equal(dailyDoneToday(kst("2026-11-24T06:00:00"), kst("2026-11-25T05:00:00")), false);
+});
+
+test("입력한 뒤 지나간 매달 1일마다 서클 월간 보상을 더한다", () => {
+  const at = (y: number, m: number, d: number, h: number) => Date.UTC(y, m - 1, d, h - 9);
+  // 11/20에 입력 → 12/1 05:00이 지나면 한 번, 1/1 05:00이 지나면 두 번
+  assert.deepEqual(accrueCircle(at(2026, 11, 20, 12), at(2026, 12, 1, 4), "A+"), { months: 0, jewels: 0 });
+  assert.deepEqual(accrueCircle(at(2026, 11, 20, 12), at(2026, 12, 1, 6), "A+"), { months: 1, jewels: 1800 });
+  assert.deepEqual(accrueCircle(at(2026, 11, 20, 12), at(2027, 1, 2, 6), "SS"), { months: 2, jewels: 6000 });
+  // 1일에 입력했으면 그날 몫은 입력값에 들어 있다
+  assert.deepEqual(accrueCircle(at(2026, 12, 1, 9), at(2026, 12, 20, 9), "A+"), { months: 0, jewels: 0 });
+  // 서클 랭크를 고르지 않으면 더하지 않는다
+  assert.deepEqual(accrueCircle(at(2026, 11, 20, 12), at(2027, 1, 2, 6), ""), { months: 0, jewels: 0 });
 });

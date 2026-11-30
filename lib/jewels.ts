@@ -12,7 +12,7 @@ import {
   type TeamClass,
 } from "./calcOptions";
 
-import { accrue, type Accrual } from "./dailyReset";
+import { accrue, accrueCircle, type Accrual, type CircleAccrual } from "./dailyReset";
 
 const CM_RESULTS: CmResult[] = ["none", "out", "B3", "B2", "B1", "A3", "A2", "A1"];
 
@@ -50,9 +50,11 @@ export function writeJewels(j: Jewels, now = Date.now()): SavedJewels {
 }
 
 /** 저장한 쥬얼에 입력 이후 일일 초기화만큼의 데일리(월정액이면 일일 지급 포함)를 더한 지금 추정치. 데일리는 무료 쥬얼이다 */
-export function currentJewels(j: SavedJewels, monthly: boolean, now = Date.now()): Jewels & { accrual: Accrual } {
-  const accrual = accrue(j.savedAt, now, monthly);
-  return { paid: j.paid, free: j.free + accrual.jewels, accrual };
+export function currentJewels(j: SavedJewels, calc: { monthly: boolean; circleRank?: CircleRank }, now = Date.now()): Jewels & { accrual: Accrual; circle: CircleAccrual } {
+  const accrual = accrue(j.savedAt, now, calc.monthly);
+  // 입력한 뒤 매달 1일이 지났으면 그때 받은 서클 월간 보상도 더한다
+  const circle = accrueCircle(j.savedAt, now, calc.circleRank);
+  return { paid: j.paid, free: j.free + accrual.jewels + circle.jewels, accrual, circle };
 }
 
 // 쥬얼 외 사료계산기 입력값

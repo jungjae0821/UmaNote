@@ -1,6 +1,7 @@
 // 보유 쥬얼을 마지막으로 입력한 뒤 지나간 일일 초기화만큼 데일리 미션(과 월정액 일일 지급) 쥬얼을 더한다.
 // 브라우저 저장값만 쓰므로 서버나 DB가 필요 없다. 보상 시트를 끌어오지 않게 calcOptions만 가져온다.
-import { DAILY_MISSION_JEWELS, MONTHLY } from "./calcOptions.ts";
+import { circleJewels, DAILY_MISSION_JEWELS, MONTHLY, type CircleRank } from "./calcOptions.ts";
+import { monthOf, monthStart } from "./dates.ts";
 
 /** 한국서버 일일 초기화 시각 (한국 시간 05:00) */
 export const DAILY_RESET_HOUR = 5;
@@ -33,6 +34,26 @@ export type Accrual = { days: number; jewels: number };
 export function accrue(savedAt: number, now: number, monthly: boolean): Accrual {
   const days = Math.max(0, gameDay(now) - gameDay(savedAt) - 1);
   return { days, jewels: days * dailyJewels(monthly) };
+}
+
+export type CircleAccrual = { months: number; jewels: number };
+
+/**
+ * 입력한 뒤 지나간 매달 1일마다 받은 서클 월간 보상. 입력한 게임 날짜가 1일이면 그날 몫은 입력값에 들어 있다고 본다.
+ * 오늘이 1일이면 오늘 몫까지 더한다 (사료계산기의 앞으로 받을 몫은 다음 달 1일부터 센다)
+ */
+export function accrueCircle(savedAt: number, now: number, rank: CircleRank | undefined): CircleAccrual {
+  const per = circleJewels(rank);
+  const to = gameDay(now);
+  let months = 0;
+  if (per > 0) {
+    let { y, m } = monthOf(gameDay(savedAt));
+    for (let d = monthStart(y, m + 1); d <= to; d = monthStart(y, m + 1)) {
+      months += 1;
+      ({ y, m } = monthOf(d));
+    }
+  }
+  return { months, jewels: months * per };
 }
 
 /** 지금이 입력한 게임 날짜와 같으면 오늘 데일리는 이미 입력값에 들어 있다 */

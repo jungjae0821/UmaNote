@@ -116,7 +116,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     return () => window.clearInterval(timer);
   }, []);
 
-  const owned = saved ? currentJewels(saved, form.monthly, now) : { paid: 0, free: 0, accrual: { days: 0, jewels: 0 } };
+  const owned = saved ? currentJewels(saved, form, now) : { paid: 0, free: 0, accrual: { days: 0, jewels: 0 }, circle: { months: 0, jewels: 0 } };
   // 입력한 게임 날짜 안이면 오늘 데일리는 입력값에 들어 있으므로 앞으로 받을 몫에서 뺀다
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
@@ -206,8 +206,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
           </div>
           <p className="calc-daily" aria-live="polite">
             무료 쥬얼은 <b>오늘 데일리 미션까지 받은 개수</b>로 넣어 주세요.{" "}
-            {saved && owned.accrual.days > 0
-              ? `${formatMdTime(Math.floor(saved.savedAt / 1000))}에 넣은 ${num(saved.free)}개에 그 뒤 데일리 ${owned.accrual.days}일치 ${num(owned.accrual.jewels)}개를 더했습니다. 게임과 다르면 다시 넣어 주세요.`
+            {saved && (owned.accrual.days > 0 || owned.circle.months > 0)
+              ? `${formatMdTime(Math.floor(saved.savedAt / 1000))}에 넣은 ${num(saved.free)}개에 그 뒤 ${[owned.accrual.days > 0 ? `데일리 ${owned.accrual.days}일치 ${num(owned.accrual.jewels)}개` : "", owned.circle.months > 0 ? `서클 월간 보상 ${owned.circle.months}회 ${num(owned.circle.jewels)}개` : ""].filter(Boolean).join("와 ")}를 더했습니다. 게임과 다르면 다시 넣어 주세요.`
               : `그다음부터는 매일 ${String(DAILY_RESET_HOUR).padStart(2, "0")}:00 초기화 때 ${form.monthly ? `하루 ${num(dailyJewels(true))}개(데일리 미션 ${num(DAILY_MISSION_JEWELS)} + 월정액 ${num(MONTHLY.freePerDay)})` : `데일리 미션 ${num(DAILY_MISSION_JEWELS)}개`}가 자동으로 더해집니다.`}
           </p>
         </section>

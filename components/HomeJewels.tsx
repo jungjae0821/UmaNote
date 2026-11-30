@@ -18,7 +18,7 @@ export function HomeJewels({ today: serverToday }: { today: number }) {
     // 입력 이후 지나간 일일 초기화만큼 데일리를 더한 값을 보여준다
     const calc = readCalc();
     const saved = readJewels();
-    setState({ jewels: saved && currentJewels(saved, calc.monthly), calc, summary: readSummary() });
+    setState({ jewels: saved && currentJewels(saved, calc), calc, summary: readSummary() });
   }, []);
 
   if (!state) return <div className="panel glass jw" aria-busy="true" style={{ minHeight: 180 }} />;
