@@ -50,7 +50,11 @@ test("미래 레전드는 선택 시 500주얼·무지개 1개이며 기존 상�
   const p = plan({ ...base, today: startKr - 1, target: startKr + 10, incomes: [...incomes, ...selected] });
   assert.equal(p.competitionFree, 500); assert.equal(p.earnedMaterials.rainbowShards, 1);
   assert.ok(!p.incomes.some(i => i.id === original.id));
-  assert.equal(competitionIncomes(schedule, EMPTY_COMPETITION).length, 0);
+  // 1착을 안 해도 출주 미션 조각(금 2·무지개 1)은 받는다
+  const runOnly = competitionIncomes(schedule, EMPTY_COMPETITION);
+  assert.deepEqual(runOnly.map(i => [i.id, i.free]), [["legend-new#run6", 0], ["legend-new#run9", 0], ["legend-new#run12", 0]]);
+  assert.equal(runOnly.reduce((a, i) => a + (i.goldShards ?? 0), 0), 2);
+  assert.equal(runOnly.reduce((a, i) => a + (i.rainbowShards ?? 0), 0), 1);
 });
 
 test("미래 챔미·말오스도 기존 순위 선택으로 시트 표를 사용한다", () => {

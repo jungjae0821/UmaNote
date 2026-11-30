@@ -143,7 +143,6 @@ export function sheetCompetitionIncome(s: Scheduled, c: CompetitionInput): Incom
   const r = s.sheetRewardId ? data.rows.find(r => r.id === s.sheetRewardId) :
     s.startKr - SERVER_GAP_DAYS > latestSheetRow(s.kind).startJp ? latestSheetRow(s.kind) : undefined;
   if (!r) return undefined;
-  if (s.kind === "legend" && !c.legendRace) return [];
   const reward = s.kind === "cm" ? sheetCmReward(c.cmLeague, c.cmResult, r.table as "before" | "after")
     : s.kind === "loh" ? sheetLohReward(c.lohRank, r.table as "before" | "after") : r;
   // Lower LOH ranks are absent from this workbook; retain the existing rank table.
@@ -152,6 +151,8 @@ export function sheetCompetitionIncome(s: Scheduled, c: CompetitionInput): Incom
   if (s.kind === "legend") return legendIncomes(s, s.sheetRewardId ? r.name : s.name ? `레전드 레이스 ${s.name}` : r.name, {
     // 시트의 개최 합계는 상대 2명 기준(상대마다 첫 1착 150 + 트로피 100)이다
     perRival: reward.free / 2,
+    // 출주 미션은 이기지 않아도 달리기만 하면 받는다. 1착 쥬얼만 체크를 따른다
+    wins: c.legendRace,
     missions: [{ runs: 6, goldShards: 1 }, { runs: 9, goldShards: 1 }, { runs: 12, rainbowShards: reward.rainbowShards ?? 0 }],
     reference: data.reference,
   });
@@ -171,12 +172,12 @@ type LegendMission = { runs: number; goldShards?: number; rainbowShards?: number
  * - 쥬얼: 상대가 열리는 날 첫 1착 보상을 받는다
  * - 기간 한정 출주 미션(6·9·12회): 개최 첫날부터 매일 {@link LEGEND_RUNS_PER_DAY}번씩 달려 횟수를 채운 날 바로 받는다
  */
-export function legendIncomes(s: Scheduled, name: string, o: { perRival: number; missions?: LegendMission[]; reference?: string }): Income[] {
+export function legendIncomes(s: Scheduled, name: string, o: { perRival: number; wins?: boolean; missions?: LegendMission[]; reference?: string }): Income[] {
   const starts = s.raceStartsKr?.length ? s.raceStartsKr : [s.startKr];
   const first = starts[0];
   const base = name || "레전드 레이스";
   const empty = { trainTickets: 0, supportTickets: 0, ...(o.reference ? { reference: o.reference } : {}) };
-  const rivals: Income[] = starts.map((day, i) => ({
+  const rivals: Income[] = o.wins === false ? [] : starts.map((day, i) => ({
     id: `${s.id}#${i + 1}`, source: "legend", name: starts.length > 1 ? `${base} (상대 ${i + 1}/${starts.length} 첫 1착)` : `${base} (첫 1착)`,
     startKr: day, endKr: s.endKr, free: o.perRival, ...empty,
   }));

@@ -67,7 +67,10 @@ test("시트의 대회 일정과 선택 보상을 연결하고 레전드는 회�
     assert.equal(rows.reduce((a, r) => a + (r.rainbowShards ?? 0), 0), 1);
     assert.equal(rows.reduce((a, r) => a + (r.goldShards ?? 0), 0), 2);
   }
-  assert.equal(competitionIncomes(schedule, EMPTY_COMPETITION).length, 0);
+  // 1착 체크를 끄면 상대별 쥬얼은 빠지고 출주 미션 조각만 남는다
+  const runOnly = competitionIncomes(schedule, EMPTY_COMPETITION);
+  assert.equal(runOnly.length, 26 * 3);
+  assert.ok(runOnly.every(r => r.source === "legend" && r.free === 0 && /#run(6|9|12)$/.test(r.id)));
   assert.equal(incomes.find(r => r.id === "sheet-cm-2")!.free, 2500);
   assert.equal(incomes.find(r => r.id === "sheet-loh-2")!.free, 3750);
   const duplicateMission = { id: "legend-mission", category: "missions/legendrace-limited", source: "limited" as const, name: "レジェンドレース", startKr: first.startKr - 1, endKr: first.startKr + 5, free: 0, trainTickets: 0, supportTickets: 0, rainbowShards: 1 };
