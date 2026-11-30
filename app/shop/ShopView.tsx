@@ -68,6 +68,35 @@ function ItemRow({ item, today, onOpen }: { item: ShopItem; today: number; onOpe
   );
 }
 
+/** 두 박스 높이를 맞추려고 처음에는 이만큼만 보여 주고, 나머지는 더보기로 펼친다 */
+const PAGE = 6;
+
+/** 앞의 몇 개만 보여 주고 더보기로 PAGE개씩 늘리는 목록 */
+function PagedList({ items, today, onOpen, className }: { items: ShopItem[]; today: number; onOpen: (i: ShopItem) => void; className?: string }) {
+  const [count, setCount] = useState(PAGE);
+  const rest = items.length - count;
+  return (
+    <>
+      <ol className={`shop-list${className ? ` ${className}` : ""}`}>
+        {items.slice(0, count).map((i) => (
+          <ItemRow key={i.id} item={i} today={today} onOpen={() => onOpen(i)} />
+        ))}
+      </ol>
+      {rest > 0 ? (
+        <button type="button" className="btn shop-more-btn" onClick={() => setCount((n) => n + PAGE)}>
+          더보기 ({rest}개 남음)
+        </button>
+      ) : (
+        items.length > PAGE && (
+          <button type="button" className="btn shop-more-btn" onClick={() => setCount(PAGE)}>
+            접기
+          </button>
+        )
+      )}
+    </>
+  );
+}
+
 function ShopColumn({ title, items, today, onOpen }: { title: string; items: ShopItem[]; today: number; onOpen: (i: ShopItem) => void }) {
   const [showPast, setShowPast] = useState(false);
   const upcoming = items.filter((i) => lastDay(i) >= today);
@@ -79,28 +108,14 @@ function ShopColumn({ title, items, today, onOpen }: { title: string; items: Sho
         <h2 id={`shop-${title}`}>{title}</h2>
         <span className="shop-count">진행·예정 {upcoming.length}</span>
       </div>
-      {upcoming.length === 0 ? (
-        <p className="empty">진행 중이거나 예정된 상품이 없습니다.</p>
-      ) : (
-        <ol className="shop-list">
-          {upcoming.map((i) => (
-            <ItemRow key={i.id} item={i} today={today} onOpen={() => onOpen(i)} />
-          ))}
-        </ol>
-      )}
+      {upcoming.length === 0 ? <p className="empty">진행 중이거나 예정된 상품이 없습니다.</p> : <PagedList items={upcoming} today={today} onOpen={onOpen} />}
       {past.length > 0 && (
-        <>
+        <div className="shop-past-wrap">
           <button type="button" className="btn shop-past-btn" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}>
             지난 상품 {past.length}개 {showPast ? "접기" : "보기"}
           </button>
-          {showPast && (
-            <ol className="shop-list shop-past">
-              {past.map((i) => (
-                <ItemRow key={i.id} item={i} today={today} onOpen={() => onOpen(i)} />
-              ))}
-            </ol>
-          )}
-        </>
+          {showPast && <PagedList items={past} today={today} onOpen={onOpen} className="shop-past" />}
+        </div>
       )}
     </section>
   );
@@ -225,7 +240,7 @@ function ScopeDialog({ item, cards, today, onClose }: { item: ShopItem | null; c
   );
 }
 
-export function ShopView({ items, cards, today: serverToday, checkedAt }: { items: ShopItem[]; cards: ScopeCard[]; today: number; checkedAt: string }) {
+export function ShopView({ items, cards, today: serverToday }: { items: ShopItem[]; cards: ScopeCard[]; today: number }) {
   const today = useToday(serverToday);
   const [lane, setLane] = useState<Lane>("train");
   const [open, setOpen] = useState<ShopItem | null>(null);
@@ -261,10 +276,6 @@ export function ShopView({ items, cards, today: serverToday, checkedAt }: { item
         <ShopColumn key={`${lane}-select`} title={lane === "train" ? "★3 선택권" : "SSR 선택권"} items={ofLane.filter((i) => i.kind === "select")} today={today} onOpen={setOpen} />
         <ShopColumn key={`${lane}-random`} title={lane === "train" ? "★3 랜덤뽑기권" : "SSR 랜덤뽑기권"} items={ofLane.filter((i) => i.kind === "random")} today={today} onOpen={setOpen} />
       </div>
-      <p className="shop-note">
-        한국 날짜는 한국서버 일정에서 확인한 것만 그대로 쓰고, 나머지는 일본서버 날짜에 476일을 더한 예상일입니다. 랜덤뽑기권은 유료 쥬얼로 10연 마지막 칸이 ★3·SSR로
-        확정되는 확정 가챠입니다. 자료 확인일 {checkedAt}.
-      </p>
       <ScopeDialog item={open} cards={cards} today={today} onClose={() => setOpen(null)} />
     </div>
   );

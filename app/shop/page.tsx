@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { todayKr } from "@/lib/dates";
 import { getCards } from "@/lib/gametora";
-import { SHOP_CHECKED_AT, SHOP_ITEMS } from "@/lib/shop";
+import { SHOP_ITEMS } from "@/lib/shop";
 import type { ScopeCard } from "@/lib/shopScope";
 import { ShopView } from "./ShopView";
 import "./shop.css";
@@ -21,7 +21,7 @@ export default async function ShopPage() {
       <div className="page-head">
         <h1>상품정보</h1>
       </div>
-      <ShopView items={SHOP_ITEMS.filter((i) => i.paid)} cards={cards} today={todayKr()} checkedAt={SHOP_CHECKED_AT} />
+      <ShopView items={SHOP_ITEMS.filter((i) => i.paid)} cards={cards} today={todayKr()} />
     </>
   );
 }
