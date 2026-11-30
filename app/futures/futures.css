@@ -170,6 +170,21 @@
   font-size: 15px;
   color: var(--ink);
 }
+.fd-picks img.fd-pick-old {
+  filter: blur(1px) grayscale(0.5);
+  opacity: 0.55;
+}
+.fd-pick-blank {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 54px;
+  border-radius: 10px;
+  background: var(--glass-strong);
+  font-size: 11px;
+  color: var(--sub);
+}
 .fd-rate {
   margin-left: auto;
   display: flex;

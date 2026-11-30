@@ -18,7 +18,7 @@ export default async function CalculatorPage() {
   const cards = await getCards();
   const [banners, events, incomes, freePulls] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes(), getFreePulls()]);
   const targets = banners
-    .filter((b) => !b.paidOnly && b.start > today && b.start <= until && (b.pickups.length > 0 || b.selectPickup))
+    .filter((b) => !b.paidOnly && b.start > today && b.start <= until && (b.pickups.length > 0 || b.pickupNames.length > 0 || b.selectPickup))
     .map((b) => toViewBanner(b, freePulls[b.id] ?? 0));
 
   return (

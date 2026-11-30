@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { todayKr } from "@/lib/dates";
-import { getBanners, getCards } from "@/lib/gametora";
+import { getBanners, getCards, getPendingCards } from "@/lib/gametora";
 import { krRelease } from "@/lib/release";
 import { CharactersView, type ListCard } from "./CharactersView";
 
@@ -11,7 +11,7 @@ export const revalidate = 43200;
 export default async function CharactersPage() {
   const today = todayKr();
   const all = await getCards();
-  const banners = await getBanners(all);
+  const [banners, pending] = await Promise.all([getBanners(all), getPendingCards(all)]);
   const cards: ListCard[] = all.map((c) => {
     const kr = krRelease(c, banners);
     return {
@@ -28,6 +28,22 @@ export default async function CharactersPage() {
       aptitude: c.aptitude,
     };
   });
+  // 일본 공식 공지에만 있는 새 카드: 카드 자료가 들어오기 전까지 이름·희귀도·예상 출시일만 있는 기본 틀로 넣는다
+  for (const p of pending) {
+    cards.push({
+      id: p.id ?? -p.bannerId,
+      lane: p.lane,
+      name: p.name,
+      title: p.title,
+      rarity: p.rarity,
+      art: p.art,
+      releaseKr: p.start,
+      newUntil: p.end,
+      obtained: "gacha",
+      href: p.href,
+      pending: true,
+    });
+  }
   return (
     <>
       <div className="page-head">

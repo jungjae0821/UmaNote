@@ -14,7 +14,8 @@ export type ListCard = {
   name: string;
   title: string;
   rarity: number;
-  art: string;
+  /** 준비 중 카드는 같은 캐릭터의 기존 카드 그림, 처음 나오는 캐릭터면 null */
+  art: string | null;
   /** 한국서버 출시일(확정 또는 가챠 일정) */
   releaseKr: number | null;
   /** 이 날까지 신규 표시 */
@@ -22,6 +23,10 @@ export type ListCard = {
   obtained: string;
   supportType?: SupportType;
   aptitude?: string[];
+  /** 상세 주소. 없으면 /characters/t<ID>·s<ID> */
+  href?: string;
+  /** 일본 공식 공지에만 있고 카드 자료가 아직 없는 새 카드 */
+  pending?: boolean;
 };
 
 const SUPPORT_TYPES: { v: SupportType; label: string }[] = [
@@ -260,10 +265,16 @@ export function CharactersView({ cards, today: serverToday }: { cards: ListCard[
         ) : (
           <ul className="chars-grid">
             {list.map((c) => (
-              <li key={`${c.lane}${c.id}`}>
-                <Link href={`/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className="ccard">
+              <li key={c.href ?? `${c.lane}${c.id}`}>
+                <Link href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
                   <span className="art">
-                    <img src={c.art} alt="" loading="lazy" />
+                    {c.art ? (
+                      <img src={c.art} alt="" loading="lazy" />
+                    ) : (
+                      <span className="art-blank" aria-hidden="true">
+                        {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}
+                      </span>
+                    )}
                     {isUpcoming(c) ? <span className="badge">예정</span> : isNew(c) && <span className="badge fresh">신규</span>}
                   </span>
                   <b>

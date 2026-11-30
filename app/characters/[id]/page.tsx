@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { Live } from "@/components/Live";
 import { SkillCard } from "@/components/SkillCard";
 import { SUPPORT_TYPE_LABEL, SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { statArt } from "@/lib/art";
 import { getCardDetail, type Effect, type Skill, type SupportDetail, type TrainDetail } from "@/lib/cardDetail";
-import { formatFull, formatMd, todayKr } from "@/lib/dates";
+import { formatFull, formatMd, SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import { krRelease, releaseState } from "@/lib/release";
-import { cardIndex, getBanners, getCards, getCharacters, getPredictedReleases, type Card } from "@/lib/gametora";
+import { cardIndex, getBanners, getCards, getCharacters, getPendingCards, getPredictedReleases, resolvePendingSlug, type Card, type PendingCard } from "@/lib/gametora";
 import { getGrade } from "@/lib/umapyoi";
 import "./detail.css";
 
@@ -29,8 +29,14 @@ async function findCard(id: string, cards?: Card[]): Promise<Card | undefined> {
   return idx.get(m[1] === "t" ? "train" : "support", Number(m[2]));
 }
 
+/** 카드 자료가 아직 없는 새 카드 (일본 공식 공지에만 있음). 주소는 /characters/t<ID>(umapyoi가 ID를 먼저 줌) 또는 임시 주소 p<배너>-<순번> */
+async function findPending(id: string, cards?: Card[]): Promise<PendingCard | undefined> {
+  return (await getPendingCards(cards)).find((p) => p.href === `/characters/${id}`);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const card = await findCard((await params).id);
+  const { id } = await params;
+  const card = (await findCard(id)) ?? (await findPending(id));
   return { title: card ? `${card.name} ${card.title}` : "캐릭터" };
 }
 
@@ -225,7 +231,14 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
   const { id } = await params;
   const cards = await getCards();
   const card = await findCard(id, cards);
-  if (!card) notFound();
+  if (!card) {
+    // 임시 주소인데 카드 ID를 알게 됐으면 정식 주소로 보낸다 (자료가 아직 없으면 정식 주소에서도 기본 틀을 보여 준다)
+    const resolved = await resolvePendingSlug(id);
+    if (resolved) redirect(`/characters/${resolved.lane === "train" ? "t" : "s"}${resolved.id}`);
+    const pending = await findPending(id, cards);
+    if (!pending) notFound();
+    return <PendingDetail p={pending} />;
+  }
   const today = todayKr();
   // 한국서버 일정이 끝난 뒤의 픽업도 보이도록 일본서버 배너를 +476일로 옮겨 붙인다
   const [banners, characters, detail, predicted, grade] = await Promise.all([
@@ -364,6 +377,96 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                 })}
             </ul>
           )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+const PENDING_NOTE = "최신 정보를 기다리는 중입니다.";
+
+/** 카드 자료가 들어오기 전의 기본 틀. 들어오면 같은 주소(또는 임시 주소에서 넘어간 정식 주소)가 정식 상세로 바뀐다 */
+async function PendingDetail({ p }: { p: PendingCard }) {
+  const today = todayKr();
+  const characters = await getCharacters();
+  const character = p.charId !== null ? characters.find((c) => c.charId === p.charId) : undefined;
+  const rarity = p.lane === "train" ? `★${p.rarity}` : ["", "R", "SR", "SSR"][p.rarity];
+  const sections = p.lane === "train" ? ["기본 능력치", "적성", "스킬"] : ["서포트 효과", "주는 스킬"];
+  return (
+    <>
+      <div className="page-head">
+        <Link href="/characters" className="aside-link">
+          <Icon name="chevronLeft" />
+          캐릭터 목록
+        </Link>
+      </div>
+      <div className="cd">
+        <div className="cd-art glass cd-pending-art">
+          {p.art ? <img src={p.art} alt="" /> : <span className="cd-pending-rarity">{rarity}</span>}
+          <span className="cd-pending-label">{p.lane === "train" ? "새 의상 준비 중" : "새 카드 준비 중"}</span>
+        </div>
+        <div className="stack">
+          <section>
+            <p className="cd-title">{p.title}</p>
+            <h1 className="cd-name">{p.name}</h1>
+            <div className="tags-row cd-tags">
+              <span className={`tag ${p.lane}`}>{p.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
+              <span className="tag">{rarity}</span>
+              {p.isNew && <span className="tag fresh">신규</span>}
+              <span className="tag">정보 준비 중</span>
+            </div>
+          </section>
+          <dl className="panel glass cd-facts">
+            <div>
+              <dt>한국서버 출시</dt>
+              <dd>
+                {formatFull(p.start)} 예상
+                <Live start={p.start} end={p.start} today={today} />
+              </dd>
+            </div>
+            <div>
+              <dt>일본서버 출시</dt>
+              <dd>{formatFull(p.start - SERVER_GAP_DAYS)}</dd>
+            </div>
+            <div>
+              <dt>생일</dt>
+              <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
+            </div>
+            {character?.voice && (
+              <div>
+                <dt>담당 성우</dt>
+                <dd>{character.voice}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
+      </div>
+      <div className="stack cd-body">
+        {sections.map((title) => (
+          <section key={title}>
+            <h2 className="section-title">{title}</h2>
+            <p className="panel glass empty">{PENDING_NOTE}</p>
+          </section>
+        ))}
+        <section>
+          <h2 className="section-title">나온 픽업</h2>
+          <ul className="panel glass cd-banners">
+            <li>
+              <Link href={`/futures?banner=${p.bannerId}`}>
+                {p.bannerArt && <img src={p.bannerArt} alt="" loading="lazy" />}
+                <span className="cd-b-main">
+                  <b>
+                    {formatFull(p.start)} ~ {formatMd(p.end)}
+                  </b>
+                  <span className="tags-row">
+                    <span className="tag">날짜 예상</span>
+                    {p.isNew && <span className="tag">신규</span>}
+                  </span>
+                </span>
+                {p.end >= today && <Live start={p.start} end={p.end} today={today} />}
+              </Link>
+            </li>
+          </ul>
         </section>
       </div>
     </>

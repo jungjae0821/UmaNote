@@ -301,3 +301,34 @@
 .cd-tags .tag.limited {
   color: #d9b3ff;
 }
+
+/* ── 카드 자료가 아직 없는 새 카드 ─────────── */
+.cd-pending-art {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: center;
+}
+.cd-pending-art img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  filter: blur(3px) grayscale(0.5);
+  opacity: 0.5;
+}
+.cd-pending-rarity {
+  font-size: 22px;
+  color: var(--sub);
+}
+.cd-pending-label {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+}

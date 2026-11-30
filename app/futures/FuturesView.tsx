@@ -188,7 +188,28 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                     </Link>
                   </li>
                 ))}
-                {selected.pickups.length === 0 && (
+                {selected.pickupNames.map((p) => (
+                  <li key={p.href}>
+                    <Link href={p.href}>
+                      {p.art ? (
+                        <img src={p.art} alt="" loading="lazy" className="fd-pick-old" />
+                      ) : (
+                        <span className="fd-pick-blank" aria-hidden="true">
+                          {p.lane === "train" ? "★".repeat(p.rarity) : ["", "R", "SR", "SSR"][p.rarity]}
+                        </span>
+                      )}
+                      <span>
+                        <small>{p.title}</small>
+                        <b>{p.name}</b>
+                      </span>
+                      <span className="fd-rate">
+                        {p.isNew && <span className="tag">신규</span>}
+                        <span className="tag">정보 준비 중</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                {selected.pickups.length === 0 && selected.pickupNames.length === 0 && (
                   <li className="empty">{selected.selectPickup ? "픽업할 카드를 직접 고르는 배너라 정해진 픽업이 없습니다." : "픽업 대상 정보가 없습니다."}</li>
                 )}
               </ul>

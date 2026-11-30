@@ -11,8 +11,8 @@ import { fixKo, stripBrackets } from "./koName";
 import { namuCardTitle, namuCharName, namuSupportArt, realKo } from "./namuKo";
 import { plannerEditions, type PlannerEdition, type PlannerEditionKind } from "./plannerEventSchedule";
 import { fetchPlannerModules } from "./plannerSource";
-import type { JpBanner } from "./jpGacha";
-import { getJpGacha, JP_GACHA_TAG } from "./jpGacha.server";
+import { parsePendingSlug, pendingSlug, type JpBanner } from "./jpGacha";
+import { getJpGacha, getOfficialBannerArt, JP_GACHA_TAG } from "./jpGacha.server";
 import sheetRewards from "./data/sheetRewards.json";
 import eventBanners from "./data/eventBanners.json";
 
@@ -176,7 +176,9 @@ const cardsCore = unstable_cache(
       return [...train, ...support];
     },
   ["cards-v2"],
-  { revalidate: REVALIDATE },
+  // 새 카드가 배너 일정(0시·12시 갱신)과 같은 때 들어오도록 같은 태그로 비운다.
+  // 따로 갱신되면 배너는 새 카드 ID를 가리키는데 카드 목록에는 없어 픽업이 잠깐 비어 보인다
+  { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
 
 export function cardIndex(cards: Card[]) {
@@ -304,6 +306,26 @@ export type Banner = {
   star3Up: boolean;
   /** 한국서버 배너 이미지. 아직 올라오지 않은 먼 미래 배너는 null */
   art: string | null;
+  /** 일본 공식 공지에는 있지만 카드 자료가 아직 없는 새 픽업 (카드 대신 이름만) */
+  pickupNames: PickupName[];
+};
+
+export type PickupName = {
+  lane: Lane;
+  rarity: number;
+  /** 일본어 카드 제목 (괄호 뺌) */
+  title: string;
+  /** 한국어 이름 (못 찾으면 일본어) */
+  name: string;
+  nameJp: string;
+  isNew: boolean;
+  /** umapyoi 상세에서 먼저 알아낸 카드 ID. 모르면 null */
+  id: number | null;
+  charId: number | null;
+  /** 상세 주소. 카드 ID를 알면 정식 주소, 모르면 임시 주소(/characters/p<배너>-<순번>) */
+  href: string;
+  /** 같은 캐릭터의 기존 카드 그림 (임시). 처음 나오는 캐릭터면 null */
+  art: string | null;
 };
 
 // 주소마다 fetch 캐시를 두면 페이지를 그릴 때마다 캐시를 수백 번 읽어 Vercel Runtime Cache 한도를 넘긴다.
@@ -329,6 +351,8 @@ async function existingImages(urls: string[]): Promise<Set<string>> {
     return new Set();
   }
 }
+
+const OFFICIAL_IMG = "https://prd-info-umamusume.akamaized.net/";
 
 /** 날짜가 정해지지 않은 자리표시 배너(2099년 등)를 거른다 */
 const FAR_FUTURE = Date.UTC(2035, 0, 1) / 1000;
@@ -378,7 +402,7 @@ export async function getBannerLineup(b: Pick<Banner, "id" | "lane" | "paidOnly"
 
 const bannerCore = unstable_cache(
   async (jpProjection: boolean): Promise<CachedBanner[]> => {
-      const [charStd, supStd, special, timeline, cards] = await Promise.all([
+      const [charStd, supStd, special, timeline, cards, official] = await Promise.all([
         loadFresh<RawBanner[]>("ko/gacha/char-standard"),
         loadFresh<RawBanner[]>("ko/gacha/support-standard"),
         safe("gametora 특수 가챠", () => loadFresh<RawBanner[]>("ko/gacha/special"), []),
@@ -387,6 +411,7 @@ const bannerCore = unstable_cache(
           future_support_banners: [],
         }),
         getCards(),
+        safe("일본 공식 배너 이미지", getOfficialBannerArt, {} as Record<number, string>),
       ]);
       const idx = cardIndex(cards);
       const estimated = new Set(
@@ -407,7 +432,9 @@ const bannerCore = unstable_cache(
         selectPickup: false,
         paidOnly,
         star3Up: !!b.rarityOdds && b.rarityOdds[0] > 30_000,
-        art: bannerArt(b.id),
+        // 일본 공식 공지 배너(936×228)가 gametora 한국 배너(512×188)보다 선명해서 먼저 쓴다. 글자는 일본어다
+        art: official[b.id] ?? bannerArt(b.id),
+        pickupNames: [],
       });
       // 유료 전용 특수 가챠만 일정에 넣는다. 나머지 특수 가챠는 정체를 알 수 없는 상설·월간 배너다
       const paid = special
@@ -430,15 +457,16 @@ const bannerCore = unstable_cache(
       const kr = [...charStd.map((b) => toBanner(b, "train", false)), ...supStd.map((b) => toBanner(b, "support", false)), ...paid].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
-      const projected = jpProjection ? await jpProjectedBanners(kr, toBanner) : [];
+      const projected = jpProjection ? await jpProjectedBanners(kr, toBanner, cards) : [];
       const all = [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
       const now = Date.now() / 1000;
-      const upcoming = all.filter((b) => b.startTs > now && b.art);
+      // gametora 이미지만 아직 안 올라왔을 수 있다 (공식 공지 이미지는 이미 공개된 것)
+      const upcoming = all.filter((b) => b.startTs > now && b.art && !b.art.startsWith(OFFICIAL_IMG));
       const found = await existingImages(upcoming.map((b) => b.art as string));
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v2"],
+  ["banners-v7"],
   // 일본서버 일정과 함께 한국시간 0시·12시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
@@ -447,7 +475,11 @@ const bannerCore = unstable_cache(
  * 한국 일정의 마지막 배너보다 뒤에 오는 일본서버 배너를 +476일로 옮긴다. 이미지는 한국서버 것이 없어서 일본서버 배너를 쓴다.
  * 일본서버 일정은 gametora·umapyoi를 합친 목록(한국시간 0시·12시 갱신)을 쓰고, 그게 실패하면 gametora 자료만 쓴다.
  */
-async function jpProjectedBanners(kr: CachedBanner[], toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => CachedBanner): Promise<CachedBanner[]> {
+async function jpProjectedBanners(
+  kr: CachedBanner[],
+  toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => CachedBanner,
+  cards: Card[],
+): Promise<CachedBanner[]> {
   const gap = SERVER_GAP_DAYS * 86_400;
   const known = new Set(kr.map((b) => b.id));
   const merged = await safe("일본서버 가챠 통합 일정", getJpGacha, null);
@@ -457,7 +489,7 @@ async function jpProjectedBanners(kr: CachedBanner[], toBanner: (b: RawBanner, l
       await Promise.all(
         (["train", "support"] as const).map(async (lane) =>
           (await safe(`gametora 일본서버 ${lane} 배너`, () => loadFresh<RawBanner[]>(lane === "train" ? "gacha/char-standard" : "gacha/support-standard"), [])).map(
-            (b): JpBanner => ({ ...b, lane, select: false, officialArt: null, sources: ["gametora"], dateConflict: false }),
+            (b): JpBanner => ({ ...b, lane, select: false, officialArt: null, sources: ["gametora"], dateConflict: false, unmatchedPickups: [], officialPickups: [] }),
           ),
         ),
       )
@@ -471,9 +503,63 @@ async function jpProjectedBanners(kr: CachedBanner[], toBanner: (b: RawBanner, l
       estimated: true,
       jpProjected: true,
       selectPickup: b.select,
-      // gametora에 있는 배너는 gametora 이미지, 없으면 일본 공식 공지 이미지
-      art: b.sources.includes("gametora") ? jpBannerArt(b.id) : b.officialArt,
+      // 일본 공식 공지 이미지(936×228)가 gametora 게임 내 배너(512×188)보다 선명해서 먼저 쓴다
+      art: b.officialArt ?? (b.sources.includes("gametora") ? jpBannerArt(b.id) : null),
+      // 한국어 이름은 같은 캐릭터의 기존 카드 → 나무위키 표기 순으로 찾고, 없으면 일본어 그대로
+      pickupNames: b.unmatchedPickups.map((p): PickupName => ({
+        lane: b.lane,
+        rarity: p.rarity,
+        title: p.title,
+        name: fixKo(p.nameKo) || namuCharName(p.name) || p.name,
+        nameJp: p.name,
+        isNew: p.isNew,
+        id: p.id ?? null,
+        charId: p.charId ?? null,
+        href: `/characters/${p.id !== undefined ? `${b.lane === "train" ? "t" : "s"}${p.id}` : pendingSlug(b.id, p.slot ?? 0)}`,
+        art: p.charId !== undefined ? charArt(cards, p.charId, b.lane) : null,
+      })),
     }));
+}
+
+/** 같은 캐릭터의 가장 최근 카드 그림. 같은 종류(육성·서포트)를 먼저 찾는다 */
+function charArt(cards: Card[], charId: number, lane: Lane): string | null {
+  const mine = cards.filter((c) => c.charId === charId).sort((a, b) => (b.releaseJp ?? 0) - (a.releaseJp ?? 0));
+  return (mine.find((c) => c.lane === lane) ?? mine[0])?.art ?? null;
+}
+
+// ── 준비 중 카드 ──────────────────────────────────────
+
+/** 일본 공식 공지에만 있고 gametora 카드 자료가 아직 없는 새 카드. 도감·상세에 기본 틀로 보여 준다 */
+export type PendingCard = PickupName & {
+  /** 처음 나오는 픽업 (한국 예상 일정) */
+  bannerId: number;
+  start: number;
+  end: number;
+  bannerArt: string | null;
+};
+
+export async function getPendingCards(cards?: Card[]): Promise<PendingCard[]> {
+  const banners = await getBanners(cards, { jpProjection: true });
+  const out = new Map<string, PendingCard>();
+  for (const b of banners) {
+    for (const p of b.pickupNames) {
+      if (!out.has(p.href)) out.set(p.href, { ...p, bannerId: b.id, start: b.start, end: b.end, bannerArt: b.art });
+    }
+  }
+  return [...out.values()];
+}
+
+/**
+ * 임시 주소(p<배너>-<순번>)가 가리키는 카드 ID. 공지 픽업 이름을 gametora 카드나 umapyoi 상세에서 찾았으면 그 ID,
+ * 아직 모르면 null. 일본 가챠 일정을 못 읽으면 null
+ */
+export async function resolvePendingSlug(slug: string): Promise<{ lane: Lane; id: number } | null> {
+  const parsed = parsePendingSlug(slug);
+  if (!parsed) return null;
+  const jp = await safe("일본서버 가챠 통합 일정", getJpGacha, [] as JpBanner[]);
+  const banner = jp.find((b) => b.id === parsed.bannerId);
+  const pickup = banner?.officialPickups.find((p) => p.slot === parsed.slot);
+  return banner && pickup?.id !== undefined ? { lane: banner.lane, id: pickup.id } : null;
 }
 
 // ── 이벤트 ────────────────────────────────────────────
