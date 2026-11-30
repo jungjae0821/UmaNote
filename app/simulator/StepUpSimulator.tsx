@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
-import { formatFull, relative, showEstimate } from "@/lib/dates";
+import { formatFull, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
 import type { PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, buildStepOdds, pullStep, STEP_UP_PICKS, type StepBonus } from "@/lib/stepUp";
@@ -300,7 +300,7 @@ export function StepUpSimulator({
           )}
           <label className="field su-search">
             <span>
-              일본 {formatFull(banner.topCutoffJp)}까지 가챠로 출시된 {topName} {num(candidates.length)}종
+              {formatFull(banner.topCutoffJp + SERVER_GAP_DAYS)}까지 가챠로 출시된 {topName} {num(candidates.length)}종
             </span>
             <input className="input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="이름·의상으로 찾기" />
           </label>

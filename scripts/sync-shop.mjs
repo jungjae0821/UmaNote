@@ -84,6 +84,11 @@ const plain = (html) =>
     .replace(/&amp;/g, '&')
     .replace(/[ \t　]+/g, ' ');
 
+/** 일본 날짜(YYYY/M/D) → 한국 기준 날짜 글자 (서버 간격 476일을 더한다). 범위 글은 한국 기준으로 보여 준다 */
+const krYmd = (s) => {
+  const d = new Date((ymd(s) + GAP) * DAY * 1000);
+  return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+};
 const ymd = (s) => {
   const [y, m, d] = s.split('/').map(Number);
   return dayOfYmd(y, m, d);
@@ -154,7 +159,7 @@ function selectScope(anniv, lane) {
   if (!x) return { scope: null, rules: null, url: null, sale: null };
   const top = lane === 'train' ? '★3' : 'SSR';
   const exclude = (x.exclude ?? []).map((n) => idOf(lane, n)).filter((id) => id !== null);
-  const scope = `${x.to}까지 가챠로 출시된 ${top}${x.exclude ? ` (${x.exclude.length}종 제외)` : ''}`;
+  const scope = `${krYmd(x.to)}까지 가챠로 출시된 ${top}${x.exclude ? ` (${x.exclude.length}종 제외)` : ''}`;
   const sale = x.sale ? { startJp: ymd(x.sale[0]), endJp: ymd(x.sale[1]) - 1 } : null;
   return { scope, rules: [{ label: null, from: null, to: ymd(x.to), exclude, note: null }], url: NEWS_URL(x.notice), sale };
 }
@@ -280,7 +285,7 @@ function confirmedScope(text, lane, startJp) {
     const until = x.match(/(\d{4}\/\d+\/\d+)(?: \d+:\d+)?までに開催/);
     if (!range && !until) continue;
     const type = x.match(/(スピード|スタミナ|パワー|根性|賢さ)タイプ/);
-    const parts = [range ? `${range[1]}~${range[2]} 출시` : `${until[1]}까지 출시`];
+    const parts = [range ? `${krYmd(range[1])}~${krYmd(range[2])} 출시` : `${krYmd(until[1])}까지 출시`];
     if (type) parts.push(`${TYPE[type[1]][1]} 타입`);
     if (x.includes('夏に関連した衣装')) { parts.push('여름 의상'); listable = false; }
     if (x.includes('クリスマスに関連した衣装')) { parts.push('크리스마스 의상'); listable = false; }
@@ -289,7 +294,7 @@ function confirmedScope(text, lane, startJp) {
   // 2) 「2022/8/19までに登場した育成ウマ娘が対象です」「2024/1/31までに開催されたガチャでリリースされたサポートカードが対象です」
   const target = lane === 'train' ? '育成ウマ娘' : 'サポートカード';
   for (const m of t.matchAll(new RegExp(`(\\d{4}/\\d+/\\d+)(?: \\d+:\\d+)?までに(?:登場した|開催されたガチャでリリースされた)${target}が対象`, 'g'))) {
-    push(`${m[1]}까지 출시`, { label: null, from: null, to: ymd(m[1]), types: null });
+    push(`${krYmd(m[1])}까지 출시`, { label: null, from: null, to: ymd(m[1]), types: null });
   }
   // 3) 카드를 직접 적은 목록: ■登場する育成ウマ娘 / ■対象ウマ娘 / ■第1R対象サポートカード …
   if (!rules.length) {

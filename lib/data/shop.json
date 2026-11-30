@@ -116,7 +116,7 @@
    "endKr": 19557,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2021/12/31까지 가챠로 출시된 SSR",
+   "scope": "2023/4/21까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -143,7 +143,7 @@
    "endKr": 19740,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/8/19까지 출시",
+   "scope": "2023/12/8까지 출시",
    "rules": [
     {
      "label": null,
@@ -169,7 +169,7 @@
    "endKr": 19740,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/8/19까지 출시",
+   "scope": "2023/12/8까지 출시",
    "rules": [
     {
      "label": null,
@@ -231,7 +231,7 @@
    "endKr": 19892,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2021/2/24~2021/12/31 출시 / 2022/1/1~2022/12/31 출시",
+   "scope": "2022/6/15~2023/4/21 출시 / 2023/4/22~2024/4/20 출시",
    "rules": [
     {
      "label": null,
@@ -263,7 +263,7 @@
    "endKr": 19892,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2021/2/24~2021/12/31 출시 / 2022/1/1~2022/12/31 출시",
+   "scope": "2022/6/15~2023/4/21 출시 / 2023/4/22~2024/4/20 출시",
    "rules": [
     {
      "label": null,
@@ -295,7 +295,7 @@
    "endKr": 20287,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/30까지 출시",
+   "scope": "2024/5/20까지 출시",
    "rules": [
     {
      "label": null,
@@ -321,7 +321,7 @@
    "endKr": 20287,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/30까지 출시",
+   "scope": "2024/5/20까지 출시",
    "rules": [
     {
      "label": null,
@@ -347,7 +347,7 @@
    "endKr": 19921,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/3/7까지 출시 / 2023/3/10까지 출시",
+   "scope": "2023/6/26까지 출시 / 2024/6/28까지 출시",
    "rules": [
     {
      "label": null,
@@ -379,7 +379,7 @@
    "endKr": 19921,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/3/7까지 출시 / 2023/3/10까지 출시",
+   "scope": "2023/6/26까지 출시 / 2024/6/28까지 출시",
    "rules": [
     {
      "label": null,
@@ -410,7 +410,7 @@
    "endKr": 19922,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2022/12/31까지 가챠로 출시된 SSR",
+   "scope": "2024/4/20까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -473,7 +473,7 @@
    "endKr": 20024,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/10까지 출시 / 2023/6/19까지 출시",
+   "scope": "2024/4/30까지 출시 / 2024/10/7까지 출시",
    "rules": [
     {
      "label": null,
@@ -505,7 +505,7 @@
    "endKr": 20024,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/10까지 출시 / 2023/6/19까지 출시",
+   "scope": "2024/4/30까지 출시 / 2024/10/7까지 출시",
    "rules": [
     {
      "label": null,
@@ -625,7 +625,7 @@
    "endKr": 20106,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2023/7/31까지 가챠로 출시된 SSR",
+   "scope": "2024/11/18까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -818,7 +818,7 @@
    "endKr": 20258,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2022/12/31 출시 / 2023/1/1~2023/12/31 출시",
+   "scope": "2023/4/22~2024/4/20 출시 / 2024/4/21~2025/4/20 출시",
    "rules": [
     {
      "label": null,
@@ -850,7 +850,7 @@
    "endKr": 20258,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2022/12/31 출시 / 2023/1/1~2023/12/31 출시",
+   "scope": "2023/4/22~2024/4/20 출시 / 2024/4/21~2025/4/20 출시",
    "rules": [
     {
      "label": null,
@@ -974,7 +974,7 @@
    "endKr": 20380,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/31까지 출시",
+   "scope": "2025/5/21까지 출시",
    "rules": [
     {
      "label": null,
@@ -1000,7 +1000,7 @@
    "endKr": 20380,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/31까지 출시",
+   "scope": "2025/5/21까지 출시",
    "rules": [
     {
      "label": null,
@@ -1025,7 +1025,7 @@
    "endKr": 20288,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/31까지 가챠로 출시된 SSR",
+   "scope": "2025/5/21까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -1160,7 +1160,7 @@
    "endKr": 20654,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/4/30까지 출시",
+   "scope": "2025/8/19까지 출시",
    "rules": [
     {
      "label": null,
@@ -1205,7 +1205,7 @@
    "endKr": 20654,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/4/30까지 출시",
+   "scope": "2025/8/19까지 출시",
    "rules": [
     {
      "label": null,
@@ -1231,7 +1231,7 @@
    "endKr": 20381,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/6/3까지 출시 · 지능 타입",
+   "scope": "2025/9/22까지 출시 · 지능 타입",
    "rules": [
     {
      "label": null,
@@ -1277,7 +1277,7 @@
    "endKr": 20409,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/9까지 출시 / 2024/6/13까지 출시",
+   "scope": "2025/4/29까지 출시 / 2025/10/2까지 출시",
    "rules": [
     {
      "label": null,
@@ -1309,7 +1309,7 @@
    "endKr": 20409,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/9까지 출시 / 2024/6/13까지 출시",
+   "scope": "2025/4/29까지 출시 / 2025/10/2까지 출시",
    "rules": [
     {
      "label": null,
@@ -1341,7 +1341,7 @@
    "endKr": 20412,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/7/1까지 출시 · 스피드 타입",
+   "scope": "2025/10/20까지 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -1369,7 +1369,7 @@
    "endKr": 20425,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/7/29까지 출시 · 여름 의상",
+   "scope": "2025/11/17까지 출시 · 여름 의상",
    "rules": null,
    "url": "https://umamusume.jp/news/detail?id=2043",
    "sourceLabel": "일본 공식 공지"
@@ -1388,7 +1388,7 @@
    "endKr": 20444,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/7/31까지 출시 · 파워 타입",
+   "scope": "2025/11/19까지 출시 · 파워 타입",
    "rules": [
     {
      "label": null,
@@ -1433,7 +1433,7 @@
    "endKr": 20472,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/8/14까지 가챠로 출시된 SSR",
+   "scope": "2025/12/3까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -1459,7 +1459,7 @@
    "endKr": 20472,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/8/14까지 가챠로 출시된 SSR",
+   "scope": "2025/12/3까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -1485,7 +1485,7 @@
    "endKr": 20472,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/7/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "scope": "2025/11/19까지 가챠로 출시된 ★3 (2종 제외)",
    "rules": [
     {
      "label": null,
@@ -1514,7 +1514,7 @@
    "endKr": 20472,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/7/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "scope": "2025/11/19까지 가챠로 출시된 ★3 (2종 제외)",
    "rules": [
     {
      "label": null,
@@ -1562,7 +1562,7 @@
    "endKr": 20449,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/8/31까지 출시",
+   "scope": "2025/12/20까지 출시",
    "rules": [
     {
      "label": null,
@@ -1588,7 +1588,7 @@
    "endKr": 20473,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/7/31까지 출시 · 근성 타입",
+   "scope": "2025/11/19까지 출시 · 근성 타입",
    "rules": [
     {
      "label": null,
@@ -1615,7 +1615,7 @@
    "endKr": 20473,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/8/14까지 가챠로 출시된 SSR",
+   "scope": "2025/12/3까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -1642,7 +1642,7 @@
    "endKr": 20477,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/8/31까지 출시",
+   "scope": "2025/12/20까지 출시",
    "rules": [
     {
      "label": null,
@@ -1668,7 +1668,7 @@
    "endKr": 20504,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/8/31까지 출시 · 지능 타입",
+   "scope": "2025/12/20까지 출시 · 지능 타입",
    "rules": [
     {
      "label": null,
@@ -1696,7 +1696,7 @@
    "endKr": 20498,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/9/30까지 출시",
+   "scope": "2026/1/19까지 출시",
    "rules": [
     {
      "label": null,
@@ -1722,7 +1722,7 @@
    "endKr": 20531,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/10/11까지 출시 / 2024/1/9까지 출시",
+   "scope": "2026/1/30까지 출시 / 2025/4/29까지 출시",
    "rules": [
     {
      "label": null,
@@ -1754,7 +1754,7 @@
    "endKr": 20531,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/10/11까지 출시 / 2024/1/9까지 출시 / 2023/1/10까지 출시",
+   "scope": "2026/1/30까지 출시 / 2025/4/29까지 출시 / 2024/4/30까지 출시",
    "rules": [
     {
      "label": null,
@@ -1792,7 +1792,7 @@
    "endKr": 20535,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/9/30 출시 · 스피드 타입",
+   "scope": "2023/4/22~2026/1/19 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -1820,7 +1820,7 @@
    "endKr": 20526,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/9/30 출시",
+   "scope": "2023/4/22~2026/1/19 출시",
    "rules": [
     {
      "label": null,
@@ -1846,7 +1846,7 @@
    "endKr": 20526,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/10/31까지 출시",
+   "scope": "2026/2/19까지 출시",
    "rules": [
     {
      "label": null,
@@ -1872,7 +1872,7 @@
    "endKr": 20543,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/10/31까지 출시 · 크리스마스 의상",
+   "scope": "2026/2/19까지 출시 · 크리스마스 의상",
    "rules": null,
    "url": "https://umamusume.jp/news/detail?id=2235",
    "sourceLabel": "일본 공식 공지"
@@ -1891,7 +1891,7 @@
    "endKr": 20570,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/10/31 출시 · 스태미나 타입",
+   "scope": "2023/4/22~2026/2/19 출시 · 스태미나 타입",
    "rules": [
     {
      "label": null,
@@ -1919,7 +1919,7 @@
    "endKr": 20554,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/10/31 출시",
+   "scope": "2023/4/22~2026/2/19 출시",
    "rules": [
     {
      "label": null,
@@ -1945,7 +1945,7 @@
    "endKr": 20554,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/11/30까지 출시",
+   "scope": "2026/3/21까지 출시",
    "rules": [
     {
      "label": null,
@@ -1971,7 +1971,7 @@
    "endKr": 20623,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2024/6/30 출시 / 2024/7/1~2024/12/31 출시",
+   "scope": "2025/4/21~2025/10/19 출시 / 2025/10/20~2026/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -2003,7 +2003,7 @@
    "endKr": 20595,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/12/31 출시",
+   "scope": "2023/4/22~2026/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -2029,7 +2029,7 @@
    "endKr": 20623,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2024/6/30 출시 / 2024/7/1~2024/12/31 출시",
+   "scope": "2025/4/21~2025/10/19 출시 / 2025/10/20~2026/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -2061,7 +2061,7 @@
    "endKr": 20595,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/12/31 출시",
+   "scope": "2023/4/22~2026/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -2087,7 +2087,7 @@
    "endKr": 20598,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2022/1/1~2024/11/30 출시 · 스피드 타입",
+   "scope": "2023/4/22~2026/3/21 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -2133,7 +2133,7 @@
    "endKr": 20626,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2024/12/31 출시 · 파워 타입",
+   "scope": "2024/4/21~2026/4/21 출시 · 파워 타입",
    "rules": [
     {
      "label": null,
@@ -2160,7 +2160,7 @@
    "endKr": 20654,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/31까지 가챠로 출시된 SSR",
+   "scope": "2026/5/22까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -2186,7 +2186,7 @@
    "endKr": 20654,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/31까지 가챠로 출시된 SSR",
+   "scope": "2026/5/22까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -2212,7 +2212,7 @@
    "endKr": 20654,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "scope": "2026/5/22까지 가챠로 출시된 ★3 (2종 제외)",
    "rules": [
     {
      "label": null,
@@ -2241,7 +2241,7 @@
    "endKr": 20654,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/31까지 가챠로 출시된 ★3 (2종 제외)",
+   "scope": "2026/5/22까지 가챠로 출시된 ★3 (2종 제외)",
    "rules": [
     {
      "label": null,
@@ -2271,7 +2271,7 @@
    "endKr": 20655,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/1/31 출시 · 지능 타입",
+   "scope": "2024/4/21~2026/5/22 출시 · 지능 타입",
    "rules": [
     {
      "label": null,
@@ -2299,7 +2299,7 @@
    "endKr": null,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/1/31 출시",
+   "scope": "2024/4/21~2026/5/22 출시",
    "rules": [
     {
      "label": null,
@@ -2325,7 +2325,7 @@
    "endKr": null,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/1/31 출시",
+   "scope": "2024/4/21~2026/5/22 출시",
    "rules": [
     {
      "label": null,
@@ -2350,7 +2350,7 @@
    "endKr": 20655,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/31까지 가챠로 출시된 SSR",
+   "scope": "2026/5/22까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -2377,7 +2377,7 @@
    "endKr": 20685,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/2/28 출시 · 근성 타입",
+   "scope": "2024/4/21~2026/6/19 출시 · 근성 타입",
    "rules": [
     {
      "label": null,
@@ -2405,7 +2405,7 @@
    "endKr": 20717,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/3/31 출시 · 스피드 타입",
+   "scope": "2024/4/21~2026/7/20 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -2433,7 +2433,7 @@
    "endKr": 20714,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/3/31 출시",
+   "scope": "2024/4/21~2026/7/20 출시",
    "rules": [
     {
      "label": null,
@@ -2459,7 +2459,7 @@
    "endKr": 20714,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/4/30 출시",
+   "scope": "2024/4/21~2026/8/19 출시",
    "rules": [
     {
      "label": null,
@@ -2485,7 +2485,7 @@
    "endKr": 20714,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/3/31 출시",
+   "scope": "2024/4/21~2026/7/20 출시",
    "rules": [
     {
      "label": null,
@@ -2511,7 +2511,7 @@
    "endKr": 20714,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/4/30 출시",
+   "scope": "2024/4/21~2026/8/19 출시",
    "rules": [
     {
      "label": null,
@@ -2537,7 +2537,7 @@
    "endKr": 20746,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/4/30 출시 · 지능 타입",
+   "scope": "2024/4/21~2026/8/19 출시 · 지능 타입",
    "rules": [
     {
      "label": null,
@@ -2646,7 +2646,7 @@
    "endKr": 20777,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/5/31 출시 · 근성 타입",
+   "scope": "2024/4/21~2026/9/19 출시 · 근성 타입",
    "rules": [
     {
      "label": null,
@@ -2674,7 +2674,7 @@
    "endKr": 20790,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2025/6/30까지 출시 · 여름 의상",
+   "scope": "2026/10/19까지 출시 · 여름 의상",
    "rules": null,
    "url": "https://umamusume.jp/news/detail?id=2671",
    "sourceLabel": "일본 공식 공지"
@@ -2693,7 +2693,7 @@
    "endKr": 20808,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/6/30 출시 · 파워 타입",
+   "scope": "2024/4/21~2026/10/19 출시 · 파워 타입",
    "rules": [
     {
      "label": null,
@@ -2720,7 +2720,7 @@
    "endKr": 20836,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/7/31까지 가챠로 출시된 SSR",
+   "scope": "2026/11/19까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -2746,7 +2746,7 @@
    "endKr": 20836,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/7/31까지 가챠로 출시된 SSR",
+   "scope": "2026/11/19까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -2772,7 +2772,7 @@
    "endKr": 20836,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/7/31까지 가챠로 출시된 ★3 (3종 제외)",
+   "scope": "2026/11/19까지 가챠로 출시된 ★3 (3종 제외)",
    "rules": [
     {
      "label": null,
@@ -2802,7 +2802,7 @@
    "endKr": 20836,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/7/31까지 가챠로 출시된 ★3 (3종 제외)",
+   "scope": "2026/11/19까지 가챠로 출시된 ★3 (3종 제외)",
    "rules": [
     {
      "label": null,
@@ -2851,7 +2851,7 @@
    "endKr": 20838,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2023/1/1~2025/7/31 출시 · 스태미나 타입",
+   "scope": "2024/4/21~2026/11/19 출시 · 스태미나 타입",
    "rules": [
     {
      "label": null,
@@ -2878,7 +2878,7 @@
    "endKr": 20837,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/7/31까지 가챠로 출시된 SSR",
+   "scope": "2026/11/19까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -2905,7 +2905,7 @@
    "endKr": 20872,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/8/31 출시 · 지능 타입",
+   "scope": "2025/4/21~2026/12/20 출시 · 지능 타입",
    "rules": [
     {
      "label": null,
@@ -2969,7 +2969,7 @@
    "endKr": 20861,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/8/31 출시",
+   "scope": "2025/4/21~2026/12/20 출시",
    "rules": [
     {
      "label": null,
@@ -2995,7 +2995,7 @@
    "endKr": 20861,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/9/30 출시",
+   "scope": "2025/4/21~2027/1/19 출시",
    "rules": [
     {
      "label": null,
@@ -3021,7 +3021,7 @@
    "endKr": 20861,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/8/31 출시",
+   "scope": "2025/4/21~2026/12/20 출시",
    "rules": [
     {
      "label": null,
@@ -3047,7 +3047,7 @@
    "endKr": 20861,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/9/30 출시",
+   "scope": "2025/4/21~2027/1/19 출시",
    "rules": [
     {
      "label": null,
@@ -3172,7 +3172,7 @@
    "endKr": 20899,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/9/30 출시 · 근성 타입",
+   "scope": "2025/4/21~2027/1/19 출시 · 근성 타입",
    "rules": [
     {
      "label": null,
@@ -3200,7 +3200,7 @@
    "endKr": 20909,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2025/10/31까지 출시 · 크리스마스 의상",
+   "scope": "2027/2/19까지 출시 · 크리스마스 의상",
    "rules": null,
    "url": "https://umamusume.jp/news/detail?id=2916",
    "sourceLabel": "일본 공식 공지"
@@ -3219,7 +3219,7 @@
    "endKr": 20934,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/10/31 출시 · 스피드 타입",
+   "scope": "2025/4/21~2027/2/19 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -3265,7 +3265,7 @@
    "endKr": 20959,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/12/31 출시",
+   "scope": "2025/4/21~2027/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -3291,7 +3291,7 @@
    "endKr": 20988,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2025/1/1~2025/6/30 출시 / 2025/7/1~2025/12/31 출시",
+   "scope": "2026/4/22~2026/10/19 출시 / 2026/10/20~2027/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -3323,7 +3323,7 @@
    "endKr": 20959,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/12/31 출시",
+   "scope": "2025/4/21~2027/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -3349,7 +3349,7 @@
    "endKr": 20988,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2025/1/1~2025/6/30 출시 / 2025/7/1~2025/12/31 출시",
+   "scope": "2026/4/22~2026/10/19 출시 / 2026/10/20~2027/4/21 출시",
    "rules": [
     {
      "label": null,
@@ -3381,7 +3381,7 @@
    "endKr": 20962,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/11/30 출시 · 스태미나 타입",
+   "scope": "2025/4/21~2027/3/21 출시 · 스태미나 타입",
    "rules": [
     {
      "label": null,
@@ -3409,7 +3409,7 @@
    "endKr": 20990,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2025/12/31 출시 · 파워 타입",
+   "scope": "2025/4/21~2027/4/21 출시 · 파워 타입",
    "rules": [
     {
      "label": null,
@@ -3436,7 +3436,7 @@
    "endKr": 21018,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/1/31까지 가챠로 출시된 SSR",
+   "scope": "2027/5/22까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -3462,7 +3462,7 @@
    "endKr": 21018,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/1/31까지 가챠로 출시된 SSR",
+   "scope": "2027/5/22까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -3488,7 +3488,7 @@
    "endKr": 21018,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/1/31까지 가챠로 출시된 ★3 (6종 제외)",
+   "scope": "2027/5/22까지 가챠로 출시된 ★3 (6종 제외)",
    "rules": [
     {
      "label": null,
@@ -3521,7 +3521,7 @@
    "endKr": 21018,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/1/31까지 가챠로 출시된 ★3 (6종 제외)",
+   "scope": "2027/5/22까지 가챠로 출시된 ★3 (6종 제외)",
    "rules": [
     {
      "label": null,
@@ -3555,7 +3555,7 @@
    "endKr": 21020,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2026/1/31 출시 · 스피드 타입",
+   "scope": "2025/4/21~2027/5/22 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -3583,7 +3583,7 @@
    "endKr": null,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2026/1/31 출시",
+   "scope": "2025/4/21~2027/5/22 출시",
    "rules": [
     {
      "label": null,
@@ -3609,7 +3609,7 @@
    "endKr": null,
    "krConfirmed": true,
    "count": 1,
-   "scope": "2024/1/1~2026/1/31 출시",
+   "scope": "2025/4/21~2027/5/22 출시",
    "rules": [
     {
      "label": null,
@@ -3634,7 +3634,7 @@
    "endKr": 21019,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/1/31까지 가챠로 출시된 SSR",
+   "scope": "2027/5/22까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -3679,7 +3679,7 @@
    "endKr": 21050,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/2/28 출시 · 지능 타입",
+   "scope": "2025/4/21~2027/6/19 출시 · 지능 타입",
    "rules": [
     {
      "label": null,
@@ -3707,7 +3707,7 @@
    "endKr": 21081,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/3/31 출시 · 근성 타입",
+   "scope": "2025/4/21~2027/7/20 출시 · 근성 타입",
    "rules": [
     {
      "label": null,
@@ -3735,7 +3735,7 @@
    "endKr": 21111,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/4/30 출시 · 파워 타입",
+   "scope": "2025/4/21~2027/8/19 출시 · 파워 타입",
    "rules": [
     {
      "label": null,
@@ -3763,7 +3763,7 @@
    "endKr": 21106,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/1~2026/4/30 출시",
+   "scope": "2026/4/22~2027/8/19 출시",
    "rules": [
     {
      "label": null,
@@ -3789,7 +3789,7 @@
    "endKr": 21106,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/1~2026/5/31 출시",
+   "scope": "2026/4/22~2027/9/19 출시",
    "rules": [
     {
      "label": null,
@@ -3815,7 +3815,7 @@
    "endKr": 21106,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/1~2026/4/30 출시",
+   "scope": "2026/4/22~2027/8/19 출시",
    "rules": [
     {
      "label": null,
@@ -3841,7 +3841,7 @@
    "endKr": 21106,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2025/1/1~2026/5/31 출시",
+   "scope": "2026/4/22~2027/9/19 출시",
    "rules": [
     {
      "label": null,
@@ -3948,7 +3948,7 @@
    "endKr": 21144,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/5/31 출시 · 스피드 타입",
+   "scope": "2025/4/21~2027/9/19 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -3976,7 +3976,7 @@
    "endKr": 21155,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/6/30까지 출시 · 여름 의상",
+   "scope": "2027/10/19까지 출시 · 여름 의상",
    "rules": null,
    "url": "https://umamusume.jp/news/detail?id=3360",
    "sourceLabel": "일본 공식 공지"
@@ -3995,7 +3995,7 @@
    "endKr": 21173,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/6/30 출시 · 스태미나 타입",
+   "scope": "2025/4/21~2027/10/19 출시 · 스태미나 타입",
    "rules": [
     {
      "label": null,
@@ -4022,7 +4022,7 @@
    "endKr": 21201,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/7/31까지 가챠로 출시된 SSR",
+   "scope": "2027/11/19까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -4048,7 +4048,7 @@
    "endKr": 21201,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/7/31까지 가챠로 출시된 SSR",
+   "scope": "2027/11/19까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -4074,7 +4074,7 @@
    "endKr": 21201,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/7/31까지 가챠로 출시된 ★3 (7종 제외)",
+   "scope": "2027/11/19까지 가챠로 출시된 ★3 (7종 제외)",
    "rules": [
     {
      "label": null,
@@ -4108,7 +4108,7 @@
    "endKr": 21201,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/7/31까지 가챠로 출시된 ★3 (7종 제외)",
+   "scope": "2027/11/19까지 가챠로 출시된 ★3 (7종 제외)",
    "rules": [
     {
      "label": null,
@@ -4143,7 +4143,7 @@
    "endKr": 21203,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/7/31 출시 · 파워 타입",
+   "scope": "2025/4/21~2027/11/19 출시 · 파워 타입",
    "rules": [
     {
      "label": null,
@@ -4171,7 +4171,7 @@
    "endKr": 21215,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/8/31 출시",
+   "scope": "2025/4/21~2027/12/20 출시",
    "rules": [
     {
      "label": null,
@@ -4197,7 +4197,7 @@
    "endKr": 21215,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/8/31 출시",
+   "scope": "2025/4/21~2027/12/20 출시",
    "rules": [
     {
      "label": null,
@@ -4222,7 +4222,7 @@
    "endKr": 21203,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2026/7/31까지 가챠로 출시된 SSR",
+   "scope": "2027/11/19까지 가챠로 출시된 SSR",
    "rules": [
     {
      "label": null,
@@ -4249,7 +4249,7 @@
    "endKr": 21235,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/8/31 출시 · 스피드 타입",
+   "scope": "2025/4/21~2027/12/20 출시 · 스피드 타입",
    "rules": [
     {
      "label": null,
@@ -4376,7 +4376,7 @@
    "endKr": 21264,
    "krConfirmed": false,
    "count": 1,
-   "scope": "2024/1/1~2026/9/30 출시 · 지능 타입",
+   "scope": "2025/4/21~2028/1/19 출시 · 지능 타입",
    "rules": [
     {
      "label": null,

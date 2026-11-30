@@ -195,7 +195,7 @@ function ScopeDialog({ item, cards, today, onClose }: { item: ShopItem | null; c
                     </section>
                   );
                 })}
-                <p className="sd-note">카드 출시일은 일본서버 기준입니다. 한국서버에서 실제로 {item.kind === "select" ? "고를 수 있는" : "나오는"} 범위는 한국 공지를 따릅니다.</p>
+                <p className="sd-note">날짜는 일본서버 출시일에 476일을 더한 한국 기준입니다. 한국서버에서 실제로 {item.kind === "select" ? "고를 수 있는" : "나오는"} 범위는 한국 공지를 따릅니다.</p>
               </>
             ) : (
               <p className="sd-note">

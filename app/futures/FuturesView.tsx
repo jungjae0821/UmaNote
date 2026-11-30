@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
-import { formatFull, formatMdTime, monthOf, monthStart, relative, showEstimate } from "@/lib/dates";
+import { formatFull, formatMdTime, monthOf, monthStart, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, STEP_UP_PICKS } from "@/lib/stepUp";
@@ -47,7 +47,7 @@ function StepUpDetail({ b }: { b: ViewBanner }) {
     <div className="fd-stepup">
       <p>
         {top} {STEP_UP_PICKS}종을 직접 골라 그 {STEP_UP_PICKS}종만 {top}로 나오게 하는 유료 쥬얼 전용 가챠입니다. 1인 {s.laps}바퀴까지, 1바퀴는 10연 5번(유료 쥬얼{" "}
-        {total.toLocaleString("ko-KR")}개)입니다. 고를 수 있는 범위는 일본 {formatFull(s.topCutoffJp)}까지 가챠로 출시된 {top}입니다.
+        {total.toLocaleString("ko-KR")}개)입니다. 고를 수 있는 범위는 {formatFull(s.topCutoffJp + SERVER_GAP_DAYS)}까지 가챠로 출시된 {top}입니다.
       </p>
       <table className="fd-steps">
         <thead>
