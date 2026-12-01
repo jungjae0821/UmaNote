@@ -282,3 +282,11 @@
 .sd-close:focus {
   outline: none;
 }
+
+/* 가격(원화·유료 쥬얼)만 눈에 띄게 */
+.shop-price {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--new);
+}

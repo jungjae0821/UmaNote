@@ -37,6 +37,26 @@ function Tags({ item }: { item: ShopItem }) {
   );
 }
 
+// 원화 금액(3만원, 10만원)과 유료 쥬얼 금액(유료 쥬얼 1,500개)
+const PRICE = /(\d[\d,]*만?\s?원|유료 쥬얼 [\d,]+개)/;
+
+/** 구매 조건 문구에서 가격 부분만 강조한다 */
+function HowText({ how }: { how: string }) {
+  return (
+    <>
+      {how.split(PRICE).map((part, i) =>
+        i % 2 === 1 ? (
+          <strong key={i} className="shop-price">
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
 function ItemRow({ item, today, onOpen }: { item: ShopItem; today: number; onOpen: () => void }) {
   return (
     <li>
@@ -53,7 +73,9 @@ function ItemRow({ item, today, onOpen }: { item: ShopItem; today: number; onOpe
             <Remain item={item} today={today} />
           </div>
           <p className="shop-how">
-            <span>{item.how}</span>
+            <span>
+              <HowText how={item.how} />
+            </span>
             <Tags item={item} />
           </p>
           <p className="shop-scope">
@@ -161,7 +183,9 @@ function ScopeDialog({ item, cards, today, onClose }: { item: ShopItem | null; c
                 {formatFull(item.startKr)}
                 {item.endKr !== null && item.endKr !== item.startKr && ` ~ ${formatFull(item.endKr)}`}
               </p>
-              <p className="sd-how">{item.how}</p>
+              <p className="sd-how">
+                <HowText how={item.how} />
+              </p>
             </div>
             <button type="button" className="icon-btn sd-close" onClick={onClose} aria-label="닫기">
               <Icon name="close" />
