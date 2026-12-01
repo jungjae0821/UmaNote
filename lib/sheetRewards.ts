@@ -5,6 +5,7 @@ import type { Scheduled } from "./jewelSources.ts";
 import { sheetMissingMaterials, type Rewards } from "./rewards.ts";
 import { SERVER_GAP_DAYS } from "./dates.ts";
 import { applyAdditionalSheetRewards } from "./additionalSheetRewards.ts";
+import { applyG1Schedule } from "./g1Campaign.ts";
 
 /** The user's workbook is authoritative for the rows it contains. */
 export const SHEET_REWARDS = data;
@@ -70,6 +71,8 @@ export function applySheetRewards(incomes: Income[]): Income[] {
   const g1 = ordinary.filter(r => r.category === "g1");
   const g1Min = Math.min(...g1.map(r => r.startJp));
   const g1Max = Math.max(...g1.map(r => r.startJp));
+  // GⅠ 기념 미션은 1년 뒤 같은 계절로 옮긴 다음 시트·최신 보상을 맞춘다 (시트보다 앞선 지난 개최는 그대로)
+  incomes = applyG1Schedule(incomes, g1Min - 10);
   /** 이 보상을 대신하는 시트 행들. 비어 있으면 시트에 없는 보상 */
   const coveringRows = (i: Income): SheetRow[] => {
     const category = i.category ?? i.source, day = jpDay(i);

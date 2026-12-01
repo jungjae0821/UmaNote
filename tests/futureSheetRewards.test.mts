@@ -5,6 +5,7 @@ import { plannerEventSchedules, storyScheduleIncomes, characterScheduleIncomes }
 import { competitionIncomes, EMPTY_COMPETITION } from "../lib/jewelSources.ts";
 import { plan, type Income, type PlanInput } from "../lib/jewelPlan.ts";
 import { SERVER_GAP_DAYS } from "../lib/dates.ts";
+import { g1KrDay } from "../lib/g1Campaign.ts";
 
 const seed = (id: string, category: string, day: number, name = id): Income => ({ id, category, name, source: category === "story" ? "story" : "limited",
   startJp: day, startKr: day + SERVER_GAP_DAYS, endKr: day + SERVER_GAP_DAYS + 10,
@@ -26,7 +27,9 @@ test("시트 밖 미래 개최마다 최신 종류별 총량을 한 번만 적�
     const template = latestSheetRow(row.category!);
     for (const key of ["free", "trainTickets", "supportTickets", "rainbowShards"] as const) assert.equal(row[key], template[key], `${row.id} ${key}`);
     assert.equal(row.goldShards, 0);
-    assert.equal(row.startKr, inputs.find(i => i.id === row.id)!.startKr);
+    const input = inputs.find(i => i.id === row.id)!;
+    // GⅠ 기념 미션은 실제 경마 일정을 따라 일본 날짜의 1년 뒤로 옮긴다
+    assert.equal(row.startKr, row.category === "g1" ? g1KrDay(input.startJp!) : input.startKr);
   }
   assert.deepEqual(applySheetRewards(applySheetRewards(inputs)), applySheetRewards(inputs));
 });

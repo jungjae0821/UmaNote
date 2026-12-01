@@ -18,6 +18,7 @@ import { fetchPlannerModules } from "./plannerSource";
 import { operatorNewsRewards, type OperatorNews } from "./operatorNews";
 import operatorSnapshot from "./data/operatorRewards.json";
 import { futureScenarioRewards } from "./futureCampaignRewards";
+import { g1NoticeIncomes } from "./g1Campaign";
 
 // 0시·12시 스케줄이 DAILY_REFRESH_TAG로 비운다
 const REVALIDATE = DAILY_REFRESH_SECONDS;
@@ -48,9 +49,10 @@ const operatorIncomes = unstable_cache(async (): Promise<Income[]> => {
       const batch = await Promise.allSettled(missing.slice(n, n + 4).map(id => json<OperatorNews>(`${base}/${id}`)));
       for (const result of batch) if (result.status === "fulfilled") news.push(result.value); else logFailure("개별 운영 공지", result.reason);
     }
-    return catalogIncomes(operatorNewsRewards(news, giftIncomes()));
+    // 같은 공지 묶음에서 일본 GⅠ 캠페인의 경기별 미션 일정도 읽는다 (gametora보다 먼저 올라온다)
+    return [...catalogIncomes(operatorNewsRewards(news, giftIncomes())), ...g1NoticeIncomes(news)];
   } catch (err) { logFailure("운영팀 지급 최신 공지 (기존 보상 사용)", err); return []; }
-}, ["operator-live-rewards-v1"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+}, ["operator-live-rewards-v2"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 
 const applyRewards = (incomes: Income[]) => futureScenarioRewards(applySheetRewards(incomes));
 
