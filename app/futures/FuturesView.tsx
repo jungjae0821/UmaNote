@@ -13,15 +13,18 @@ import "./futures.css";
 import { useToday } from "@/lib/useToday";
 
 const KEY = "umanote:futures:v1";
+/** lanes가 비어 있으면 전부 보여 준다. 칩을 누르면 그 종류만 보이도록 좁힌다 */
 type Prefs = { lanes: Lane[] };
-const DEFAULT_PREFS: Prefs = { lanes: ["train", "support"] };
+const DEFAULT_PREFS: Prefs = { lanes: [] };
+const ALL_LANES: Lane[] = ["train", "support"];
 
 function readPrefs(): Prefs {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Prefs> | null;
     if (!v) return DEFAULT_PREFS;
-    const lanes = (v.lanes ?? []).filter((l): l is Lane => l === "train" || l === "support");
-    return { lanes: lanes.length ? lanes : DEFAULT_PREFS.lanes };
+    const lanes = [...new Set((v.lanes ?? []).filter((l): l is Lane => l === "train" || l === "support"))];
+    // 예전 저장값은 둘 다 켜진 상태가 "전체"였다
+    return { lanes: lanes.length === ALL_LANES.length ? [] : lanes };
   } catch {
     return DEFAULT_PREFS;
   }
@@ -101,7 +104,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
 
   const first = monthStart(month.y, month.m);
   const last = monthStart(month.y, month.m + 1) - 1;
-  const visible = useMemo(() => banners.filter((b) => prefs.lanes.includes(b.lane)), [banners, prefs.lanes]);
+  const visible = useMemo(() => banners.filter((b) => prefs.lanes.length === 0 || prefs.lanes.includes(b.lane)), [banners, prefs.lanes]);
   // 진행 중 → 예정 → 종료 순, 같은 상태 안에서는 시작일 순
   const stateRank = (b: ViewBanner) => (b.end < today ? 2 : b.start > today ? 1 : 0);
   const inMonth = visible
@@ -112,7 +115,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
   const toggleLane = (lane: Lane) => {
     const has = prefs.lanes.includes(lane);
     const lanes = has ? prefs.lanes.filter((l) => l !== lane) : [...prefs.lanes, lane];
-    save({ ...prefs, lanes: lanes.length ? lanes : [lane] });
+    save({ ...prefs, lanes: lanes.length === ALL_LANES.length ? [] : lanes });
   };
   const isThisMonth = monthOf(today).y === month.y && monthOf(today).m === month.m;
 

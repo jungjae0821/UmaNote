@@ -37,7 +37,8 @@ async function findPending(id: string, cards?: Card[]): Promise<PendingCard | un
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const card = (await findCard(id)) ?? (await findPending(id));
-  return { title: card ? `${card.name} ${card.title}` : "캐릭터" };
+  // 탭에는 "이름 | 우마노트"로 보인다 (뒷부분은 layout의 title.template)
+  return { title: card ? card.name : "도감" };
 }
 
 const STATS = ["스피드", "스태미나", "파워", "근성", "지능"];
@@ -267,7 +268,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
       <div className="page-head">
         <Link href="/characters" className="aside-link">
           <Icon name="chevronLeft" />
-          캐릭터 목록
+          도감
         </Link>
       </div>
       <div className="cd">
@@ -397,7 +398,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
       <div className="page-head">
         <Link href="/characters" className="aside-link">
           <Icon name="chevronLeft" />
-          캐릭터 목록
+          도감
         </Link>
       </div>
       <div className="cd">

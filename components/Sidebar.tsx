@@ -21,7 +21,7 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
       { href: "/notices", label: "공지사항", icon: "megaphone", newBadge: true },
       { href: "/futures", label: "미래시", icon: "calendar" },
       { href: "/events", label: "이벤트", icon: "flag" },
-      { href: "/characters", label: "캐릭터", icon: "person" },
+      { href: "/characters", label: "도감", icon: "person" },
       { href: "/shop", label: "상품정보", icon: "ticket" },
       { href: "/birthdays", label: "생일달력", icon: "cake" },
     ],
