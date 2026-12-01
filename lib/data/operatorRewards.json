@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-23",
-  "announcementCount": 2728,
-  "lastAnnouncementId": 3556,
+  "checkedAt": "2026-12-01",
+  "announcementCount": 2753,
+  "lastAnnouncementId": 3587,
   "reference": "https://umapyoi.net/",
   "rows": [
     {
@@ -15,8 +15,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=230",
-      "archive": "https://umapyoi.net/api/v1/news/230",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-270",
@@ -29,8 +28,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=270",
-      "archive": "https://umapyoi.net/api/v1/news/270",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-350",
@@ -43,7 +41,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=350",
-      "archive": "https://umapyoi.net/api/v1/news/350",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -57,8 +54,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=363",
-      "archive": "https://umapyoi.net/api/v1/news/363",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-400",
@@ -71,8 +67,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=400",
-      "archive": "https://umapyoi.net/api/v1/news/400",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-422",
@@ -85,8 +80,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=422",
-      "archive": "https://umapyoi.net/api/v1/news/422",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-457",
@@ -99,8 +93,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=457",
-      "archive": "https://umapyoi.net/api/v1/news/457",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-518",
@@ -113,8 +106,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=518",
-      "archive": "https://umapyoi.net/api/v1/news/518",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-542",
@@ -127,8 +119,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=542",
-      "archive": "https://umapyoi.net/api/v1/news/542",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-577",
@@ -141,7 +132,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=577",
-      "archive": "https://umapyoi.net/api/v1/news/577",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -155,8 +145,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=599",
-      "archive": "https://umapyoi.net/api/v1/news/599",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-641",
@@ -169,8 +158,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=641",
-      "archive": "https://umapyoi.net/api/v1/news/641",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-715",
@@ -183,8 +171,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=715",
-      "archive": "https://umapyoi.net/api/v1/news/715",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-720",
@@ -197,8 +184,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=720",
-      "archive": "https://umapyoi.net/api/v1/news/720",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-725",
@@ -211,7 +197,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=725",
-      "archive": "https://umapyoi.net/api/v1/news/725",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -225,8 +210,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=770",
-      "archive": "https://umapyoi.net/api/v1/news/770",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-802",
@@ -239,8 +223,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=802",
-      "archive": "https://umapyoi.net/api/v1/news/802",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-813",
@@ -253,8 +236,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=813",
-      "archive": "https://umapyoi.net/api/v1/news/813",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-809",
@@ -267,7 +249,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=809",
-      "archive": "https://umapyoi.net/api/v1/news/809",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -281,8 +262,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=838",
-      "archive": "https://umapyoi.net/api/v1/news/838",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-871",
@@ -295,8 +275,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=871",
-      "archive": "https://umapyoi.net/api/v1/news/871",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-879",
@@ -309,7 +288,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=879",
-      "archive": "https://umapyoi.net/api/v1/news/879",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -323,7 +301,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=878",
-      "archive": "https://umapyoi.net/api/v1/news/878",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -337,8 +314,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=904",
-      "archive": "https://umapyoi.net/api/v1/news/904",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-883",
@@ -351,7 +327,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=883",
-      "archive": "https://umapyoi.net/api/v1/news/883",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -365,7 +340,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=919",
-      "archive": "https://umapyoi.net/api/v1/news/919",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -379,7 +353,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=931",
-      "archive": "https://umapyoi.net/api/v1/news/931",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -393,7 +366,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=927",
-      "archive": "https://umapyoi.net/api/v1/news/927",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -407,7 +379,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=944",
-      "archive": "https://umapyoi.net/api/v1/news/944",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -423,8 +394,7 @@
         "SSRメイクデビューガチャ第２R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=939",
-      "archive": "https://umapyoi.net/api/v1/news/939",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-940",
@@ -437,7 +407,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=940",
-      "archive": "https://umapyoi.net/api/v1/news/940",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -451,8 +420,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=979",
-      "archive": "https://umapyoi.net/api/v1/news/979",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-970",
@@ -465,7 +433,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=970",
-      "archive": "https://umapyoi.net/api/v1/news/970",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -479,8 +446,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1029",
-      "archive": "https://umapyoi.net/api/v1/news/1029",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1038",
@@ -493,7 +459,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1038",
-      "archive": "https://umapyoi.net/api/v1/news/1038",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -507,8 +472,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1082",
-      "archive": "https://umapyoi.net/api/v1/news/1082",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1081",
@@ -521,7 +485,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1081",
-      "archive": "https://umapyoi.net/api/v1/news/1081",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -535,8 +498,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1094",
-      "archive": "https://umapyoi.net/api/v1/news/1094",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1129",
@@ -549,8 +511,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1129",
-      "archive": "https://umapyoi.net/api/v1/news/1129",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1136",
@@ -563,7 +524,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1136",
-      "archive": "https://umapyoi.net/api/v1/news/1136",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -577,8 +537,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1169",
-      "archive": "https://umapyoi.net/api/v1/news/1169",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1161",
@@ -591,7 +550,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1161",
-      "archive": "https://umapyoi.net/api/v1/news/1161",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -605,8 +563,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1203",
-      "archive": "https://umapyoi.net/api/v1/news/1203",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1181",
@@ -619,7 +576,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1181",
-      "archive": "https://umapyoi.net/api/v1/news/1181",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -633,8 +589,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1244",
-      "archive": "https://umapyoi.net/api/v1/news/1244",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1249",
@@ -649,8 +604,7 @@
         "SSRメイクデビューガチャ第３R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=1249",
-      "archive": "https://umapyoi.net/api/v1/news/1249",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1260",
@@ -663,8 +617,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1260",
-      "archive": "https://umapyoi.net/api/v1/news/1260",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1315",
@@ -677,8 +630,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1315",
-      "archive": "https://umapyoi.net/api/v1/news/1315",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1344",
@@ -691,7 +643,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1344",
-      "archive": "https://umapyoi.net/api/v1/news/1344",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -705,8 +656,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1366",
-      "archive": "https://umapyoi.net/api/v1/news/1366",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1403",
@@ -719,8 +669,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1403",
-      "archive": "https://umapyoi.net/api/v1/news/1403",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1441",
@@ -733,8 +682,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1441",
-      "archive": "https://umapyoi.net/api/v1/news/1441",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1460",
@@ -747,7 +695,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1460",
-      "archive": "https://umapyoi.net/api/v1/news/1460",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -761,8 +708,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1477",
-      "archive": "https://umapyoi.net/api/v1/news/1477",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1459",
@@ -775,7 +721,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1459",
-      "archive": "https://umapyoi.net/api/v1/news/1459",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -789,8 +734,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1487",
-      "archive": "https://umapyoi.net/api/v1/news/1487",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1506",
@@ -803,7 +747,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1506",
-      "archive": "https://umapyoi.net/api/v1/news/1506",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -817,7 +760,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1512",
-      "archive": "https://umapyoi.net/api/v1/news/1512",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -831,7 +773,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1501",
-      "archive": "https://umapyoi.net/api/v1/news/1501",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -845,8 +786,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1534",
-      "archive": "https://umapyoi.net/api/v1/news/1534",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1535",
@@ -859,7 +799,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1535",
-      "archive": "https://umapyoi.net/api/v1/news/1535",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -873,8 +812,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1549",
-      "archive": "https://umapyoi.net/api/v1/news/1549",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1604",
@@ -887,8 +825,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1604",
-      "archive": "https://umapyoi.net/api/v1/news/1604",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1637",
@@ -901,7 +838,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1637",
-      "archive": "https://umapyoi.net/api/v1/news/1637",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -915,8 +851,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1652",
-      "archive": "https://umapyoi.net/api/v1/news/1652",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1658",
@@ -929,7 +864,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1658",
-      "archive": "https://umapyoi.net/api/v1/news/1658",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -943,7 +877,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1631",
-      "archive": "https://umapyoi.net/api/v1/news/1631",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -957,8 +890,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1707",
-      "archive": "https://umapyoi.net/api/v1/news/1707",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1746",
@@ -971,8 +903,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1746",
-      "archive": "https://umapyoi.net/api/v1/news/1746",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1743",
@@ -985,8 +916,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1743",
-      "archive": "https://umapyoi.net/api/v1/news/1743",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1798",
@@ -999,7 +929,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1798",
-      "archive": "https://umapyoi.net/api/v1/news/1798",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1013,8 +942,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1794",
-      "archive": "https://umapyoi.net/api/v1/news/1794",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1758",
@@ -1027,7 +955,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1758",
-      "archive": "https://umapyoi.net/api/v1/news/1758",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1041,8 +968,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1796",
-      "archive": "https://umapyoi.net/api/v1/news/1796",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1790",
@@ -1055,8 +981,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1790",
-      "archive": "https://umapyoi.net/api/v1/news/1790",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1816",
@@ -1069,7 +994,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1816",
-      "archive": "https://umapyoi.net/api/v1/news/1816",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1083,8 +1007,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1871",
-      "archive": "https://umapyoi.net/api/v1/news/1871",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1931",
@@ -1097,8 +1020,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1931",
-      "archive": "https://umapyoi.net/api/v1/news/1931",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1972",
@@ -1111,8 +1033,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=1972",
-      "archive": "https://umapyoi.net/api/v1/news/1972",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-1982",
@@ -1127,8 +1048,7 @@
         "SSRメイクデビューガチャ第４R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=1982",
-      "archive": "https://umapyoi.net/api/v1/news/1982",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2007",
@@ -1141,8 +1061,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2007",
-      "archive": "https://umapyoi.net/api/v1/news/2007",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2056",
@@ -1155,8 +1074,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2056",
-      "archive": "https://umapyoi.net/api/v1/news/2056",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2111",
@@ -1169,7 +1087,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2111",
-      "archive": "https://umapyoi.net/api/v1/news/2111",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1183,8 +1100,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2160",
-      "archive": "https://umapyoi.net/api/v1/news/2160",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2124",
@@ -1197,7 +1113,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2124",
-      "archive": "https://umapyoi.net/api/v1/news/2124",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1211,8 +1126,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2209",
-      "archive": "https://umapyoi.net/api/v1/news/2209",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2264",
@@ -1225,8 +1139,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2264",
-      "archive": "https://umapyoi.net/api/v1/news/2264",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2327",
@@ -1239,7 +1152,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2327",
-      "archive": "https://umapyoi.net/api/v1/news/2327",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1255,8 +1167,7 @@
         "SSRメイクデビューガチャ第４R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=2331",
-      "archive": "https://umapyoi.net/api/v1/news/2331",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2361",
@@ -1269,8 +1180,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2361",
-      "archive": "https://umapyoi.net/api/v1/news/2361",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2393",
@@ -1283,7 +1193,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2393",
-      "archive": "https://umapyoi.net/api/v1/news/2393",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1297,8 +1206,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2419",
-      "archive": "https://umapyoi.net/api/v1/news/2419",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2364",
@@ -1311,7 +1219,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2364",
-      "archive": "https://umapyoi.net/api/v1/news/2364",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1325,7 +1232,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2425",
-      "archive": "https://umapyoi.net/api/v1/news/2425",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1339,8 +1245,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2428",
-      "archive": "https://umapyoi.net/api/v1/news/2428",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2484",
@@ -1353,8 +1258,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2484",
-      "archive": "https://umapyoi.net/api/v1/news/2484",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2431",
@@ -1367,7 +1271,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2431",
-      "archive": "https://umapyoi.net/api/v1/news/2431",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1381,8 +1284,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2543",
-      "archive": "https://umapyoi.net/api/v1/news/2543",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2587",
@@ -1395,8 +1297,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2587",
-      "archive": "https://umapyoi.net/api/v1/news/2587",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2629",
@@ -1409,8 +1310,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2629",
-      "archive": "https://umapyoi.net/api/v1/news/2629",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2591",
@@ -1423,7 +1323,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2591",
-      "archive": "https://umapyoi.net/api/v1/news/2591",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1437,7 +1336,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2640",
-      "archive": "https://umapyoi.net/api/v1/news/2640",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1451,8 +1349,7 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2657",
-      "archive": "https://umapyoi.net/api/v1/news/2657",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2780",
@@ -1465,7 +1362,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2780",
-      "archive": "https://umapyoi.net/api/v1/news/2780",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1479,7 +1375,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=2778",
-      "archive": "https://umapyoi.net/api/v1/news/2778",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1495,8 +1390,7 @@
         "SSRメイクデビューガチャ第５R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=2873",
-      "archive": "https://umapyoi.net/api/v1/news/2873",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-2958",
@@ -1511,8 +1405,7 @@
         "SSRメイクデビューガチャ第５R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=2958",
-      "archive": "https://umapyoi.net/api/v1/news/2958",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-3042",
@@ -1525,7 +1418,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=3042",
-      "archive": "https://umapyoi.net/api/v1/news/3042",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1541,8 +1433,7 @@
         "SSRメイクデビューガチャ第６R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=3133",
-      "archive": "https://umapyoi.net/api/v1/news/3133",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-3283",
@@ -1555,7 +1446,6 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=3283",
-      "archive": "https://umapyoi.net/api/v1/news/3283",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     },
     {
@@ -1571,8 +1461,7 @@
         "SSRメイクデビューガチャ第６R": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=3504",
-      "archive": "https://umapyoi.net/api/v1/news/3504",
-      "condition": "운영팀 지급 선물 수령; 이벤트·로그인 보상과 별도"
+      "condition": "운영팀 별도 지급 선물 수령"
     },
     {
       "id": "operator-news-3555",
@@ -1585,8 +1474,20 @@
       "supportTickets": 0,
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=3555",
-      "archive": "https://umapyoi.net/api/v1/news/3555",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
+    },
+    {
+      "id": "operator-news-3587",
+      "source": "operator-gift",
+      "name": "次回ガチャ更新情報や『シングレ』最新情報など！「ぱかライブTV' #9」発表まとめ！",
+      "startJp": 20787,
+      "endJp": 20787,
+      "free": 300,
+      "trainTickets": 0,
+      "supportTickets": 0,
+      "specialTickets": {},
+      "reference": "https://umamusume.jp/news/detail?id=3587",
+      "condition": "운영팀 별도 지급 선물 수령"
     }
   ]
 }
