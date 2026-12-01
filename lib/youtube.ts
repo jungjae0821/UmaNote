@@ -1,5 +1,6 @@
 import "server-only";
 import krIntroVideos from "./data/krIntroVideos.json";
+import victoryShorts from "./data/victoryShorts.json";
 import { logFailure } from "./fetchJson";
 
 /** 일본 우마무스메 공식 채널 (ぱかチューブっ!) */
@@ -64,6 +65,26 @@ export async function getKrIntroVideo(charId: number, name: string): Promise<str
   } catch (err) {
     logFailure("유튜브 한국 학생 소개", err);
     return null;
+  }
+}
+
+// 이격 의상의 승리 포즈·고유기 쇼츠 (DheeAida 채널, 카드 ID별 스냅샷). 개인 채널이라 지워질 수 있어서
+// 하루에 한 번 oEmbed로 살아 있는지 보고, 지워졌거나 퍼가기가 막혔으면 숨긴다
+const victoryShortsSnapshot = (victoryShorts as { videos: Record<string, string> }).videos;
+
+/** 이격 카드의 승리 포즈 쇼츠 YouTube ID. 없거나 더 이상 재생할 수 없으면 null */
+export async function getVictoryShort(cardId: number): Promise<string | null> {
+  const id = victoryShortsSnapshot[String(cardId)];
+  if (!id) return null;
+  try {
+    const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/${id}&format=json`, {
+      next: { revalidate: 86400 },
+    });
+    // 404(지워짐)·401(퍼가기 막힘)만 숨기고, 그 밖의 일시적인 실패는 그대로 보여 준다
+    if (res.status === 404 || res.status === 401 || res.status === 403) return null;
+    return id;
+  } catch {
+    return id;
   }
 }
 

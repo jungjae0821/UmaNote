@@ -13,7 +13,7 @@ import { krRelease, releaseState } from "@/lib/release";
 import { cardIndex, getBanners, getCards, getCharacters, getPendingCards, getPredictedReleases, resolvePendingSlug, type Card, type PendingCard } from "@/lib/gametora";
 import { IntroVideo } from "@/components/IntroVideo";
 import { getGrade, getIntroVideo } from "@/lib/umapyoi";
-import { getKrIntroVideo } from "@/lib/youtube";
+import { getKrIntroVideo, getVictoryShort } from "@/lib/youtube";
 import "./detail.css";
 
 // 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
@@ -51,6 +51,18 @@ function isOriginalOutfit(cardId: number): boolean {
 /** 캐릭터 소개 영상. 한국 공식 채널에 같은 영상이 있으면 그것, 없으면 umapyoi의 일본 영상 */
 async function introVideo(charId: number, name: string): Promise<string | null> {
   return (await getKrIntroVideo(charId, name)) ?? getIntroVideo(charId);
+}
+
+type CardVideo = { id: string; vertical: boolean };
+
+/** 육성 카드 상세의 영상. 원본 의상은 캐릭터 소개 영상(가로), 이격은 승리 포즈 쇼츠(세로) */
+async function cardVideo(cardId: number, charId: number, name: string): Promise<CardVideo | null> {
+  if (isOriginalOutfit(cardId)) {
+    const id = await introVideo(charId, name);
+    return id ? { id, vertical: false } : null;
+  }
+  const id = await getVictoryShort(cardId);
+  return id ? { id, vertical: true } : null;
 }
 
 const STATS = ["스피드", "스태미나", "파워", "근성", "지능"];
@@ -260,7 +272,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
     getCardDetail(card.lane, card.id),
     getPredictedReleases(),
     getGrade(card.charId),
-    card.lane === "train" && isOriginalOutfit(card.id) ? introVideo(card.charId, card.name) : null,
+    card.lane === "train" ? cardVideo(card.id, card.charId, card.name) : null,
   ]);
   const appearances = banners.filter((b) => b.lane === card.lane && b.pickups.some((p) => p.card.id === card.id));
   // 첫 출시 배너(신규로 나온 픽업, 없으면 가장 이른 픽업)가 ★3 확률 업이면 한정 육성 우마무스메
@@ -354,8 +366,8 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
               )}
             </dl>
             {video && (
-              <div className="cd-video glass">
-                <IntroVideo id={video} title={`${card.name} 소개 영상`} />
+              <div className={video.vertical ? "cd-video vertical glass" : "cd-video glass"}>
+                <IntroVideo id={video.id} vertical={video.vertical} title={`${card.name} ${video.vertical ? "승리 포즈" : "소개 영상"}`} />
               </div>
             )}
           </div>
@@ -409,9 +421,15 @@ const PENDING_NOTE = "최신 정보를 기다리는 중입니다.";
 /** 카드 자료가 들어오기 전의 기본 틀. 들어오면 같은 주소(또는 임시 주소에서 넘어간 정식 주소)가 정식 상세로 바뀐다 */
 async function PendingDetail({ p }: { p: PendingCard }) {
   const today = todayKr();
-  // 카드 ID를 아직 모르면 처음 나오는 캐릭터(기존 카드 그림이 없음)만 원본 의상으로 본다
-  const original = p.id !== null ? isOriginalOutfit(p.id) : p.art === null;
-  const [characters, video] = await Promise.all([getCharacters(), p.lane === "train" && original && p.charId !== null ? introVideo(p.charId, p.name) : null]);
+  const pendingVideo = async (): Promise<CardVideo | null> => {
+    if (p.lane !== "train" || p.charId === null) return null;
+    if (p.id !== null) return cardVideo(p.id, p.charId, p.name);
+    // 카드 ID를 아직 모르면 처음 나오는 캐릭터(기존 카드 그림이 없음)만 원본 의상으로 본다
+    if (p.art !== null) return null;
+    const id = await introVideo(p.charId, p.name);
+    return id ? { id, vertical: false } : null;
+  };
+  const [characters, video] = await Promise.all([getCharacters(), pendingVideo()]);
   const character = p.charId !== null ? characters.find((c) => c.charId === p.charId) : undefined;
   const rarity = p.lane === "train" ? `★${p.rarity}` : ["", "R", "SR", "SSR"][p.rarity];
   const sections = p.lane === "train" ? ["기본 능력치", "적성", "스킬"] : ["서포트 효과", "주는 스킬"];
@@ -464,8 +482,8 @@ async function PendingDetail({ p }: { p: PendingCard }) {
               )}
             </dl>
             {video && (
-              <div className="cd-video glass">
-                <IntroVideo id={video} title={`${p.name} 소개 영상`} />
+              <div className={video.vertical ? "cd-video vertical glass" : "cd-video glass"}>
+                <IntroVideo id={video.id} vertical={video.vertical} title={`${p.name} ${video.vertical ? "승리 포즈" : "소개 영상"}`} />
               </div>
             )}
           </div>
