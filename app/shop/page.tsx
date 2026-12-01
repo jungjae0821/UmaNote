@@ -6,7 +6,7 @@ import type { ScopeCard } from "@/lib/shopScope";
 import { ShopView } from "./ShopView";
 import "./shop.css";
 
-export const metadata: Metadata = { title: "상품정보" };
+export const metadata: Metadata = { title: "패키지" };
 // 날짜가 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다
 export const revalidate = 43200;
 
@@ -20,7 +20,7 @@ export default async function ShopPage() {
   return (
     <>
       <div className="page-head">
-        <h1>상품정보</h1>
+        <h1>패키지</h1>
       </div>
       <ShopView items={shop.items.filter((i) => i.paid)} cards={cards} today={todayKr()} />
     </>
