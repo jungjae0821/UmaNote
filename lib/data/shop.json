@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-11-30",
+ "checkedAt": "2026-12-02",
  "sources": {
   "sheet": "https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112",
   "umapyoi": "https://umapyoi.net/api/v1/gacha",
@@ -4388,6 +4388,53 @@
     }
    ],
    "url": "https://umamusume.jp/news/detail?id=3507",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50253",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 크리스마스 가챠",
+   "nameJp": "★3確定クリスマスガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20787,
+   "endJp": 20798,
+   "startKr": 21263,
+   "endKr": 21274,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2028/2/19까지 출시 · 크리스마스 의상",
+   "rules": null,
+   "url": "https://umamusume.jp/news/detail?id=3562",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50255",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 파워 가챠",
+   "nameJp": "トゥインクルコレクション プリティーダービーガチャとSSR確定パワーガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20788,
+   "endJp": 20822,
+   "startKr": 21264,
+   "endKr": 21298,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/4/21~2028/2/19 출시 · 파워 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20757,
+     "types": [
+      "power"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3569",
    "sourceLabel": "일본 공식 공지"
   }
  ],
