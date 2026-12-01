@@ -56,8 +56,44 @@
 }
 /* 폭이 넉넉하면 이름 아래 남은 높이(일러스트 아래 끝까지)를 채운다.
    영상은 그 높이에 맞춘 16:9, 정보는 왼쪽 남은 폭에 두 칸씩 */
-.cd {
+.cd-wrap {
   container: cd / inline-size;
+}
+/* 사이드바가 있는 태블릿·작은 노트북(본문 1068px 미만)에서는 일러스트 옆이 좁아 영상이 쪼그라든다.
+   폰처럼 일러스트를 줄여 이름 옆에 두고, 정보·영상은 그 아래 전체 폭으로 펼친다 */
+@media (min-width: 768px) {
+  @container cd (max-width: 1067px) {
+    .cd:has(.cd-info.has-video) {
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    .cd:has(.cd-info.has-video) > .stack {
+      display: contents;
+    }
+    .cd-info.has-video {
+      grid-column: 1 / -1;
+    }
+    .cd-info.has-video .cd-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* 전체 폭이 넉넉하면 정보 왼쪽, 16:9 영상 오른쪽에 같은 높이로 */
+  @container cd (min-width: 640px) and (max-width: 1067px) {
+    .cd-info.has-video {
+      flex-direction: row;
+      align-items: stretch;
+    }
+    .cd-info.has-video .cd-facts {
+      flex: 1;
+      min-width: 0;
+      align-content: space-evenly;
+    }
+    .cd-info.has-video .cd-video {
+      flex: none;
+      width: 50%;
+    }
+  }
 }
 @container cd (min-width: 1068px) {
   .cd > .stack:has(.cd-info.has-video) {
@@ -106,7 +142,8 @@
   margin: 0 auto;
 }
 .iv-thumb,
-.iv-frame {
+.iv-frame,
+.iv-frame iframe {
   display: block;
   width: 100%;
   height: 100%;

@@ -296,80 +296,82 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
           도감
         </Link>
       </div>
-      <div className="cd">
-        <div className="cd-art glass">
-          <img src={card.art} alt={`${card.name} ${card.title}`} />
-        </div>
-        <div className="stack">
-          <section>
-            <p className="cd-title">{card.title}</p>
-            <h1 className="cd-name">
-              <SupportTypeIcon type={card.supportType} />
-              {card.name}
-            </h1>
-            <div className="tags-row cd-tags">
-              <span className={`tag ${card.lane}`}>{card.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
-              <span className="tag">{rarity}</span>
-              {card.supportType && <span className="tag">{SUPPORT_TYPE_LABEL[card.supportType]}</span>}
-              {limited && <span className="tag limited">한정</span>}
-              {/* 스토리 이벤트·메인 스토리 보상처럼 가챠 밖에서 얻는 카드 */}
-              {card.obtained !== "gacha" && <span className="tag">배포</span>}
-              {state === "new" && <span className="tag fresh">신규</span>}
-            </div>
-          </section>
-          <div className={video ? "cd-info has-video" : "cd-info"}>
-            <dl className="panel glass cd-facts">
-              <div>
-                <dt>한국서버 출시</dt>
-                <dd>
-                  {state !== "upcoming" ? (
-                    formatFull(kr.day as number)
-                  ) : krDay !== null ? (
-                    <>
-                      {formatFull(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
-                      <Live start={krDay} end={krDay} today={today} />
-                    </>
-                  ) : (
-                    "아직 일정 없음"
-                  )}
-                </dd>
+      <div className="cd-wrap">
+        <div className="cd">
+          <div className="cd-art glass">
+            <img src={card.art} alt={`${card.name} ${card.title}`} />
+          </div>
+          <div className="stack">
+            <section>
+              <p className="cd-title">{card.title}</p>
+              <h1 className="cd-name">
+                <SupportTypeIcon type={card.supportType} />
+                {card.name}
+              </h1>
+              <div className="tags-row cd-tags">
+                <span className={`tag ${card.lane}`}>{card.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
+                <span className="tag">{rarity}</span>
+                {card.supportType && <span className="tag">{SUPPORT_TYPE_LABEL[card.supportType]}</span>}
+                {limited && <span className="tag limited">한정</span>}
+                {/* 스토리 이벤트·메인 스토리 보상처럼 가챠 밖에서 얻는 카드 */}
+                {card.obtained !== "gacha" && <span className="tag">배포</span>}
+                {state === "new" && <span className="tag fresh">신규</span>}
               </div>
-              {card.releaseJp !== null && (
+            </section>
+            <div className={video ? "cd-info has-video" : "cd-info"}>
+              <dl className="panel glass cd-facts">
                 <div>
-                  <dt>일본서버 출시</dt>
-                  <dd>{formatFull(card.releaseJp)}</dd>
-                </div>
-              )}
-              <div>
-                <dt>생일</dt>
-                <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
-              </div>
-              {character?.threeSizes && (
-                <div>
-                  <dt>쓰리사이즈</dt>
+                  <dt>한국서버 출시</dt>
                   <dd>
-                    B{character.threeSizes.b} · W{character.threeSizes.w} · H{character.threeSizes.h}
+                    {state !== "upcoming" ? (
+                      formatFull(kr.day as number)
+                    ) : krDay !== null ? (
+                      <>
+                        {formatFull(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
+                        <Live start={krDay} end={krDay} today={today} />
+                      </>
+                    ) : (
+                      "아직 일정 없음"
+                    )}
                   </dd>
                 </div>
-              )}
-              {grade && (
+                {card.releaseJp !== null && (
+                  <div>
+                    <dt>일본서버 출시</dt>
+                    <dd>{formatFull(card.releaseJp)}</dd>
+                  </div>
+                )}
                 <div>
-                  <dt>학년</dt>
-                  <dd>{grade}</dd>
+                  <dt>생일</dt>
+                  <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
+                </div>
+                {character?.threeSizes && (
+                  <div>
+                    <dt>쓰리사이즈</dt>
+                    <dd>
+                      B{character.threeSizes.b} · W{character.threeSizes.w} · H{character.threeSizes.h}
+                    </dd>
+                  </div>
+                )}
+                {grade && (
+                  <div>
+                    <dt>학년</dt>
+                    <dd>{grade}</dd>
+                  </div>
+                )}
+                {character?.voice && (
+                  <div>
+                    <dt>담당 성우</dt>
+                    <dd>{character.voice}</dd>
+                  </div>
+                )}
+              </dl>
+              {video && (
+                <div className={video.vertical ? "cd-video vertical glass" : "cd-video glass"}>
+                  <IntroVideo id={video.id} vertical={video.vertical} title={`${card.name} ${video.vertical ? "승리 포즈" : "소개 영상"}`} />
                 </div>
               )}
-              {character?.voice && (
-                <div>
-                  <dt>담당 성우</dt>
-                  <dd>{character.voice}</dd>
-                </div>
-              )}
-            </dl>
-            {video && (
-              <div className={video.vertical ? "cd-video vertical glass" : "cd-video glass"}>
-                <IntroVideo id={video.id} vertical={video.vertical} title={`${card.name} ${video.vertical ? "승리 포즈" : "소개 영상"}`} />
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
@@ -441,51 +443,53 @@ async function PendingDetail({ p }: { p: PendingCard }) {
           도감
         </Link>
       </div>
-      <div className="cd">
-        <div className="cd-art glass cd-pending-art">
-          {p.art ? <img src={p.art} alt="" /> : <span className="cd-pending-rarity">{rarity}</span>}
-          <span className="cd-pending-label">{p.lane === "train" ? "새 의상 준비 중" : "새 카드 준비 중"}</span>
-        </div>
-        <div className="stack">
-          <section>
-            <p className="cd-title">{p.title}</p>
-            <h1 className="cd-name">{p.name}</h1>
-            <div className="tags-row cd-tags">
-              <span className={`tag ${p.lane}`}>{p.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
-              <span className="tag">{rarity}</span>
-              {p.isNew && <span className="tag fresh">신규</span>}
-              <span className="tag">정보 준비 중</span>
-            </div>
-          </section>
-          <div className={video ? "cd-info has-video" : "cd-info"}>
-            <dl className="panel glass cd-facts">
-              <div>
-                <dt>한국서버 출시</dt>
-                <dd>
-                  {formatFull(p.start)} 예상
-                  <Live start={p.start} end={p.start} today={today} />
-                </dd>
+      <div className="cd-wrap">
+        <div className="cd">
+          <div className="cd-art glass cd-pending-art">
+            {p.art ? <img src={p.art} alt="" /> : <span className="cd-pending-rarity">{rarity}</span>}
+            <span className="cd-pending-label">{p.lane === "train" ? "새 의상 준비 중" : "새 카드 준비 중"}</span>
+          </div>
+          <div className="stack">
+            <section>
+              <p className="cd-title">{p.title}</p>
+              <h1 className="cd-name">{p.name}</h1>
+              <div className="tags-row cd-tags">
+                <span className={`tag ${p.lane}`}>{p.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
+                <span className="tag">{rarity}</span>
+                {p.isNew && <span className="tag fresh">신규</span>}
+                <span className="tag">정보 준비 중</span>
               </div>
-              <div>
-                <dt>일본서버 출시</dt>
-                <dd>{formatFull(p.start - SERVER_GAP_DAYS)}</dd>
-              </div>
-              <div>
-                <dt>생일</dt>
-                <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
-              </div>
-              {character?.voice && (
+            </section>
+            <div className={video ? "cd-info has-video" : "cd-info"}>
+              <dl className="panel glass cd-facts">
                 <div>
-                  <dt>담당 성우</dt>
-                  <dd>{character.voice}</dd>
+                  <dt>한국서버 출시</dt>
+                  <dd>
+                    {formatFull(p.start)} 예상
+                    <Live start={p.start} end={p.start} today={today} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>일본서버 출시</dt>
+                  <dd>{formatFull(p.start - SERVER_GAP_DAYS)}</dd>
+                </div>
+                <div>
+                  <dt>생일</dt>
+                  <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
+                </div>
+                {character?.voice && (
+                  <div>
+                    <dt>담당 성우</dt>
+                    <dd>{character.voice}</dd>
+                  </div>
+                )}
+              </dl>
+              {video && (
+                <div className={video.vertical ? "cd-video vertical glass" : "cd-video glass"}>
+                  <IntroVideo id={video.id} vertical={video.vertical} title={`${p.name} ${video.vertical ? "승리 포즈" : "소개 영상"}`} />
                 </div>
               )}
-            </dl>
-            {video && (
-              <div className={video.vertical ? "cd-video vertical glass" : "cd-video glass"}>
-                <IntroVideo id={video.id} vertical={video.vertical} title={`${p.name} ${video.vertical ? "승리 포즈" : "소개 영상"}`} />
-              </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
