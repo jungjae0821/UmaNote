@@ -103,6 +103,8 @@
 - [uma.guide](https://uma.guide/pull-planner/): 일본 게임 데이터의 미션·로그인·스토리 보상 및 이벤트 이력 스냅샷. 글로벌 서버의 정기 수입 설정값은 사용하지 않습니다.
 - [한국 공식 다음 카페](https://cafe.daum.net/umamusume-kor): 공지·업데이트 목록. 모바일 페이지를 파싱하므로 원본 구조가 바뀌거나 요청이 실패하면 목록을 불러오지 못할 수 있습니다.
 - [일본 공식 유튜브(ぱかチューブっ!)](https://www.youtube.com/@UMAMUSUME_official): RSS로 수집한 홈의 최근 영상 목록(`lib/youtube.ts`).
+- [한국 공식 유튜브](https://www.youtube.com/@umamusume_kor): 원본 의상 상세의 「트레센 학원 학생 소개」 영상. 캐릭터 ID별 스냅샷(`lib/data/krIntroVideos.json`)에 재생목록 RSS를 6시간마다 덧붙이고, 없으면 umapyoi의 일본 영상을 씁니다.
+- [DheeAida 유튜브](https://www.youtube.com/@DheeAida/shorts): 이격 상세의 승리 포즈 쇼츠. 직접 확인한 카드 ID별 스냅샷(`lib/data/victoryShorts.json`)에 하루 한 번 쇼츠 RSS(최신 15개)를 읽어 gametora 의상명으로 자동으로 짝지은 것을 덧붙입니다(`lib/victoryShorts.ts`). 의상명이 애매해 자동으로 못 맞춘 쇼츠는 스냅샷에 직접 넣어야 합니다.
 - 나무위키: 캐릭터·카드·스킬 한국어 표기 보완 스냅샷(`lib/data/namuKo.json`).
 - GameWith: 챔피언스 미팅 추천 우마무스메(`lib/data/cmPicks.json`에 원문 출처 보존).
 - [결정 조각 배포 이력](https://wikiwiki.jp/vip_umamusu/虹の結晶片（仮), [교환소 재고](https://wikiwiki.jp/vip_umamusu/ショップ): 이벤트 누락과 결정 조각·티켓 교차 확인

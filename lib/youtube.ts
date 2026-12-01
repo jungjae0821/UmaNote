@@ -1,7 +1,10 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import krIntroVideos from "./data/krIntroVideos.json";
 import victoryShorts from "./data/victoryShorts.json";
 import { logFailure } from "./fetchJson";
+import { dataUrl } from "./gametora";
+import { matchVictoryShorts, type OutfitCard } from "./victoryShorts";
 
 /** 일본 우마무스메 공식 채널 (ぱかチューブっ!) */
 export const UMA_CHANNEL_URL = "https://www.youtube.com/@UMAMUSUME_official";
@@ -68,13 +71,38 @@ export async function getKrIntroVideo(charId: number, name: string): Promise<str
   }
 }
 
-// 이격 의상의 승리 포즈·고유기 쇼츠 (DheeAida 채널, 카드 ID별 스냅샷). 개인 채널이라 지워질 수 있어서
-// 하루에 한 번 oEmbed로 살아 있는지 보고, 지워졌거나 퍼가기가 막혔으면 숨긴다
+// 이격 의상의 승리 포즈·고유기 쇼츠 (DheeAida 채널). 직접 확인한 카드 ID별 스냅샷을 먼저 쓰고,
+// 그 뒤에 올라온 쇼츠는 하루에 한 번 채널 쇼츠 RSS(최신 15개)를 읽어 gametora 의상명으로 자동으로 짝짓는다.
+// 개인 채널이라 지워질 수 있어서 하루에 한 번 oEmbed로 살아 있는지 보고, 지워졌거나 퍼가기가 막혔으면 숨긴다
 const victoryShortsSnapshot = (victoryShorts as { videos: Record<string, string> }).videos;
+const DHEE_SHORTS_FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSHLxt6SeLCEizlmBk4rS5aEA";
+
+const newVictoryShorts = unstable_cache(
+  async (): Promise<Record<number, string>> => {
+    const res = await fetch(DHEE_SHORTS_FEED, { cache: "no-store" });
+    if (!res.ok) throw new Error(`youtube feed ${res.status}`);
+    const shorts = parseYoutubeFeed(await res.text());
+    if (!shorts.some((s) => /Victory Pose/i.test(s.title))) return {};
+    const cards = await fetch(await dataUrl("character-cards"), { cache: "no-store" }).then((r) => {
+      if (!r.ok) throw new Error(`gametora character-cards ${r.status}`);
+      return r.json() as Promise<OutfitCard[]>;
+    });
+    return matchVictoryShorts(shorts, cards);
+  },
+  ["victory-shorts-feed"],
+  { revalidate: 86400 },
+);
 
 /** 이격 카드의 승리 포즈 쇼츠 YouTube ID. 없거나 더 이상 재생할 수 없으면 null */
 export async function getVictoryShort(cardId: number): Promise<string | null> {
-  const id = victoryShortsSnapshot[String(cardId)];
+  let id: string | undefined = victoryShortsSnapshot[String(cardId)];
+  if (!id) {
+    try {
+      id = (await newVictoryShorts())[cardId];
+    } catch (err) {
+      logFailure("유튜브 승리 포즈 쇼츠", err);
+    }
+  }
   if (!id) return null;
   try {
     const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/${id}&format=json`, {
