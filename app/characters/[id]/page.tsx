@@ -7,7 +7,7 @@ import { SkillCard } from "@/components/SkillCard";
 import { SUPPORT_TYPE_LABEL, SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { statArt } from "@/lib/art";
 import { getCardDetail, type Effect, type Skill, type SupportDetail, type TrainDetail } from "@/lib/cardDetail";
-import { formatFull, formatMd, SERVER_GAP_DAYS, todayKr, showEstimate } from "@/lib/dates";
+import { formatFull, formatMd, formatTime, SERVER_GAP_DAYS, todayKr, showEstimate } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import { krRelease, releaseState } from "@/lib/release";
 import { cardIndex, getBanners, getCards, getCharacters, getPendingCards, getPredictedReleases, resolvePendingSlug, type Card, type PendingCard } from "@/lib/gametora";
@@ -287,6 +287,11 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
   const krDay = kr.day ?? (predictedDay !== undefined && predictedDay > today ? predictedDay : null);
   const krEstimated = kr.day === null || kr.estimated;
   const rarity = card.lane === "train" ? `★${card.rarity}` : ["", "R", "SR", "SSR"][card.rarity];
+  // 출시일이 픽업 시작일과 같으면 그 픽업이 열리는 시각(보통 12:00)을 붙인다. 배포 카드처럼 픽업이 없으면 날짜만
+  const releaseTime = (day: number) => {
+    const b = appearances.find((x) => x.start === day);
+    return b ? ` ${formatTime(b.startTs)}` : "";
+  };
 
   return (
     <>
@@ -324,10 +329,11 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                   <dt>한국서버 출시</dt>
                   <dd>
                     {state !== "upcoming" ? (
-                      formatFull(kr.day as number)
+                      `${formatFull(kr.day as number)}${releaseTime(kr.day as number)}`
                     ) : krDay !== null ? (
                       <>
-                        {formatFull(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
+                        {formatFull(krDay)}
+                        {releaseTime(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
                         <Live start={krDay} end={krDay} today={today} />
                       </>
                     ) : (
@@ -396,7 +402,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                         <img src={b.art ?? card.art} alt="" loading="lazy" className={b.art ? undefined : "cd-noart"} />
                         <span className="cd-b-main">
                           <b>
-                            {formatFull(b.start)} ~ {formatMd(b.end)}
+                            {formatFull(b.start)} {formatTime(b.startTs)} ~ {formatMd(b.end)} {formatTime(b.endTs)}
                           </b>
                           <span className="tags-row">
                             {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
@@ -465,7 +471,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
                 <div>
                   <dt>한국서버 출시</dt>
                   <dd>
-                    {formatFull(p.start)} 예상
+                    {formatFull(p.start)} {formatTime(p.startTs)} 예상
                     <Live start={p.start} end={p.start} today={today} />
                   </dd>
                 </div>
@@ -508,7 +514,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
                 {p.bannerArt && <img src={p.bannerArt} alt="" loading="lazy" />}
                 <span className="cd-b-main">
                   <b>
-                    {formatFull(p.start)} ~ {formatMd(p.end)}
+                    {formatFull(p.start)} {formatTime(p.startTs)} ~ {formatMd(p.end)} {formatTime(p.endTs)}
                   </b>
                   <span className="tags-row">
                     {showEstimate(true, p.start) && <span className="tag">날짜 예상</span>}

@@ -417,12 +417,13 @@ const bannerCore = unstable_cache(
       const estimated = new Set(
         [...timeline.future_char_banners, ...timeline.future_support_banners].filter((b) => b.is_estimated).map((b) => b.id),
       );
-      // 픽업은 미래시 기준으로 시작하는 날 12:00에 바뀐다. 일본서버 배너 중에는 13:00·21:00 시작도 있어서 정오로 맞춘다
+      // 픽업은 미래시 기준으로 시작하는 날 12:00에 바뀌고 끝나는 날 11:59:59에 닫힌다. 일본서버 배너 중에는
+      // 13:00·21:00 시작이나 12:14 종료도 있어서 한국서버처럼 정오에 맞춘다
       const toBanner = (b: RawBanner, lane: Lane, paidOnly: boolean): CachedBanner => ({
         id: b.id,
         lane,
         startTs: noonTimestamp(dayFromTimestamp(b.start)),
-        endTs: b.end,
+        endTs: noonTimestamp(dayFromTimestamp(b.end)) - 1,
         start: dayFromTimestamp(b.start),
         end: dayFromTimestamp(b.end),
         pickups: (b.pickups ?? []).map(([id, rate, isNew]): [number, number, boolean] => [id, rate, isNew]),
@@ -535,6 +536,8 @@ export type PendingCard = PickupName & {
   bannerId: number;
   start: number;
   end: number;
+  startTs: number;
+  endTs: number;
   bannerArt: string | null;
 };
 
@@ -543,7 +546,7 @@ export async function getPendingCards(cards?: Card[]): Promise<PendingCard[]> {
   const out = new Map<string, PendingCard>();
   for (const b of banners) {
     for (const p of b.pickupNames) {
-      if (!out.has(p.href)) out.set(p.href, { ...p, bannerId: b.id, start: b.start, end: b.end, bannerArt: b.art });
+      if (!out.has(p.href)) out.set(p.href, { ...p, bannerId: b.id, start: b.start, end: b.end, startTs: b.startTs, endTs: b.endTs, bannerArt: b.art });
     }
   }
   return [...out.values()];

@@ -48,6 +48,12 @@ export function formatFull(day: number): string {
   return `${p.y}.${String(p.m).padStart(2, "0")}.${String(p.d).padStart(2, "0")}`;
 }
 
+/** 12:00 (타임스탬프 기준, UTC+9) */
+export function formatTime(ts: number): string {
+  const d = new Date((ts + UTC9) * 1000);
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+}
+
 /** 11/19 12:00 (타임스탬프 기준, UTC+9) */
 export function formatMdTime(ts: number): string {
   const d = new Date((ts + UTC9) * 1000);
