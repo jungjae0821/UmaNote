@@ -11,7 +11,8 @@ import { formatFull, formatMd, SERVER_GAP_DAYS, todayKr, showEstimate } from "@/
 import { formatRate } from "@/lib/gachaPool";
 import { krRelease, releaseState } from "@/lib/release";
 import { cardIndex, getBanners, getCards, getCharacters, getPendingCards, getPredictedReleases, resolvePendingSlug, type Card, type PendingCard } from "@/lib/gametora";
-import { getGrade } from "@/lib/umapyoi";
+import { IntroVideo } from "@/components/IntroVideo";
+import { getGrade, getIntroVideo } from "@/lib/umapyoi";
 import "./detail.css";
 
 // 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
@@ -242,12 +243,14 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
   }
   const today = todayKr();
   // 한국서버 일정이 끝난 뒤의 픽업도 보이도록 일본서버 배너를 +476일로 옮겨 붙인다
-  const [banners, characters, detail, predicted, grade] = await Promise.all([
+  const [banners, characters, detail, predicted, grade, video] = await Promise.all([
     getBanners(cards, { jpProjection: true }),
     getCharacters(),
     getCardDetail(card.lane, card.id),
     getPredictedReleases(),
     getGrade(card.charId),
+    // 소개 영상은 육성 우마무스메 상세에만 넣는다
+    card.lane === "train" ? getIntroVideo(card.charId) : null,
   ]);
   const appearances = banners.filter((b) => b.lane === card.lane && b.pickups.some((p) => p.card.id === card.id));
   // 첫 출시 배너(신규로 나온 픽업, 없으면 가장 이른 픽업)가 ★3 확률 업이면 한정 육성 우마무스메
@@ -292,53 +295,60 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
               {state === "new" && <span className="tag fresh">신규</span>}
             </div>
           </section>
-          <dl className="panel glass cd-facts">
-            <div>
-              <dt>한국서버 출시</dt>
-              <dd>
-                {state !== "upcoming" ? (
-                  formatFull(kr.day as number)
-                ) : krDay !== null ? (
-                  <>
-                    {formatFull(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
-                    <Live start={krDay} end={krDay} today={today} />
-                  </>
-                ) : (
-                  "아직 일정 없음"
-                )}
-              </dd>
-            </div>
-            {card.releaseJp !== null && (
+          <div className={video ? "cd-info has-video" : "cd-info"}>
+            <dl className="panel glass cd-facts">
               <div>
-                <dt>일본서버 출시</dt>
-                <dd>{formatFull(card.releaseJp)}</dd>
-              </div>
-            )}
-            <div>
-              <dt>생일</dt>
-              <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
-            </div>
-            {character?.threeSizes && (
-              <div>
-                <dt>쓰리사이즈</dt>
+                <dt>한국서버 출시</dt>
                 <dd>
-                  B{character.threeSizes.b} · W{character.threeSizes.w} · H{character.threeSizes.h}
+                  {state !== "upcoming" ? (
+                    formatFull(kr.day as number)
+                  ) : krDay !== null ? (
+                    <>
+                      {formatFull(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
+                      <Live start={krDay} end={krDay} today={today} />
+                    </>
+                  ) : (
+                    "아직 일정 없음"
+                  )}
                 </dd>
               </div>
-            )}
-            {grade && (
+              {card.releaseJp !== null && (
+                <div>
+                  <dt>일본서버 출시</dt>
+                  <dd>{formatFull(card.releaseJp)}</dd>
+                </div>
+              )}
               <div>
-                <dt>학년</dt>
-                <dd>{grade}</dd>
+                <dt>생일</dt>
+                <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
+              </div>
+              {character?.threeSizes && (
+                <div>
+                  <dt>쓰리사이즈</dt>
+                  <dd>
+                    B{character.threeSizes.b} · W{character.threeSizes.w} · H{character.threeSizes.h}
+                  </dd>
+                </div>
+              )}
+              {grade && (
+                <div>
+                  <dt>학년</dt>
+                  <dd>{grade}</dd>
+                </div>
+              )}
+              {character?.voice && (
+                <div>
+                  <dt>담당 성우</dt>
+                  <dd>{character.voice}</dd>
+                </div>
+              )}
+            </dl>
+            {video && (
+              <div className="cd-video glass">
+                <IntroVideo id={video} title={`${card.name} 소개 영상`} />
               </div>
             )}
-            {character?.voice && (
-              <div>
-                <dt>담당 성우</dt>
-                <dd>{character.voice}</dd>
-              </div>
-            )}
-          </dl>
+          </div>
         </div>
       </div>
       <div className="stack cd-body">
@@ -389,7 +399,7 @@ const PENDING_NOTE = "최신 정보를 기다리는 중입니다.";
 /** 카드 자료가 들어오기 전의 기본 틀. 들어오면 같은 주소(또는 임시 주소에서 넘어간 정식 주소)가 정식 상세로 바뀐다 */
 async function PendingDetail({ p }: { p: PendingCard }) {
   const today = todayKr();
-  const characters = await getCharacters();
+  const [characters, video] = await Promise.all([getCharacters(), p.lane === "train" && p.charId !== null ? getIntroVideo(p.charId) : null]);
   const character = p.charId !== null ? characters.find((c) => c.charId === p.charId) : undefined;
   const rarity = p.lane === "train" ? `★${p.rarity}` : ["", "R", "SR", "SSR"][p.rarity];
   const sections = p.lane === "train" ? ["기본 능력치", "적성", "스킬"] : ["서포트 효과", "주는 스킬"];
@@ -417,29 +427,36 @@ async function PendingDetail({ p }: { p: PendingCard }) {
               <span className="tag">정보 준비 중</span>
             </div>
           </section>
-          <dl className="panel glass cd-facts">
-            <div>
-              <dt>한국서버 출시</dt>
-              <dd>
-                {formatFull(p.start)} 예상
-                <Live start={p.start} end={p.start} today={today} />
-              </dd>
-            </div>
-            <div>
-              <dt>일본서버 출시</dt>
-              <dd>{formatFull(p.start - SERVER_GAP_DAYS)}</dd>
-            </div>
-            <div>
-              <dt>생일</dt>
-              <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
-            </div>
-            {character?.voice && (
+          <div className={video ? "cd-info has-video" : "cd-info"}>
+            <dl className="panel glass cd-facts">
               <div>
-                <dt>담당 성우</dt>
-                <dd>{character.voice}</dd>
+                <dt>한국서버 출시</dt>
+                <dd>
+                  {formatFull(p.start)} 예상
+                  <Live start={p.start} end={p.start} today={today} />
+                </dd>
+              </div>
+              <div>
+                <dt>일본서버 출시</dt>
+                <dd>{formatFull(p.start - SERVER_GAP_DAYS)}</dd>
+              </div>
+              <div>
+                <dt>생일</dt>
+                <dd>{character ? `${character.birthMonth}월 ${character.birthDay}일` : "정보 없음"}</dd>
+              </div>
+              {character?.voice && (
+                <div>
+                  <dt>담당 성우</dt>
+                  <dd>{character.voice}</dd>
+                </div>
+              )}
+            </dl>
+            {video && (
+              <div className="cd-video glass">
+                <IntroVideo id={video} title={`${p.name} 소개 영상`} />
               </div>
             )}
-          </dl>
+          </div>
         </div>
       </div>
       <div className="stack cd-body">

@@ -42,6 +42,62 @@
   font-size: 17px;
   color: var(--ink);
 }
+/* 소개 영상이 있으면 정보는 왼쪽 세로 목록, 남은 폭에 영상 */
+.cd-info.has-video {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.cd-info.has-video .cd-facts {
+  grid-template-columns: 1fr;
+  align-content: space-evenly;
+}
+.cd-video {
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+.iv-thumb,
+.iv-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.iv-thumb {
+  position: relative;
+  padding: 0;
+  background: #000;
+  cursor: pointer;
+}
+.iv-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s;
+}
+.iv-thumb:hover img {
+  opacity: 0.85;
+}
+.iv-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 0.7);
+  color: #fff;
+  transition: background 0.2s;
+}
+.iv-thumb:hover .iv-play {
+  background: #e62117;
+}
 .cd-banners {
   padding-top: 4px;
   padding-bottom: 4px;
@@ -101,10 +157,20 @@
   .cd-tags {
     flex-wrap: wrap;
   }
-  .cd-facts {
+  .cd-info {
+    grid-column: 1 / -1;
+  }
+  .cd-info.has-video {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cd-facts,
+  .cd-info.has-video .cd-facts {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 12px;
+  }
+  .cd-video {
+    border-radius: 14px;
   }
   .cd-facts dd {
     font-size: 16px;

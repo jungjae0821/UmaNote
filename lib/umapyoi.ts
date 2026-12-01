@@ -1,4 +1,4 @@
-// umapyoi.net 캐릭터 프로필. gametora에 없는 학년만 가져온다.
+// umapyoi.net 캐릭터 프로필. gametora에 없는 학년과 소개 영상만 가져온다.
 import "server-only";
 import { fetchJson, logFailure } from "./fetchJson";
 
@@ -15,6 +15,18 @@ export async function getGrade(charId: number): Promise<string | null> {
     return d.grade ? (GRADE_KO[d.grade] ?? null) : null;
   } catch (err) {
     logFailure("umapyoi 프로필", err);
+    return null;
+  }
+}
+
+/** 캐릭터 소개 영상의 YouTube ID. 영상이 없거나 불러오지 못하면 null */
+export async function getIntroVideo(charId: number): Promise<string | null> {
+  try {
+    const list = await fetchJson<{ label: string; value: string }[]>(`https://umapyoi.net/api/v1/character/movies/${charId}`, 86400);
+    const id = Array.isArray(list) ? list.find((m) => m.label === "intro_youtube_id")?.value : undefined;
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  } catch (err) {
+    logFailure("umapyoi 소개 영상", err);
     return null;
   }
 }
