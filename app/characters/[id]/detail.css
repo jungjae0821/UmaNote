@@ -42,22 +42,46 @@
   font-size: 17px;
   color: var(--ink);
 }
-/* 소개 영상이 있으면 정보는 왼쪽 세로 목록, 남은 폭에 영상 */
+/* 소개 영상은 기본으로 정보 아래에 둔다 */
 .cd-info.has-video {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: stretch;
-}
-.cd-info.has-video .cd-facts {
-  grid-template-columns: 1fr;
-  align-content: space-evenly;
 }
 .cd-video {
   padding: 0;
   border-radius: 22px;
   overflow: hidden;
   aspect-ratio: 16 / 9;
+}
+/* 폭이 넉넉하면 이름 아래 남은 높이(일러스트 아래 끝까지)를 채운다.
+   영상은 그 높이에 맞춘 16:9, 정보는 왼쪽 남은 폭에 두 칸씩 */
+.cd {
+  container: cd / inline-size;
+}
+@container cd (min-width: 1068px) {
+  .cd > .stack:has(.cd-info.has-video) {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .cd-info.has-video {
+    flex: 1 1 0;
+    min-height: 200px;
+    container-type: size;
+    flex-direction: row;
+  }
+  .cd-info.has-video .cd-facts {
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: space-evenly;
+  }
+  .cd-info.has-video .cd-video {
+    flex: none;
+    width: min(100cqw - 316px, 100cqh * 16 / 9);
+    align-self: flex-end;
+  }
 }
 .iv-thumb,
 .iv-frame {
@@ -159,9 +183,6 @@
   }
   .cd-info {
     grid-column: 1 / -1;
-  }
-  .cd-info.has-video {
-    grid-template-columns: minmax(0, 1fr);
   }
   .cd-facts,
   .cd-info.has-video .cd-facts {

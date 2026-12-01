@@ -42,6 +42,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: card ? card.name : "도감" };
 }
 
+/** 육성 카드 ID는 캐릭터 ID × 100 + 의상 순번. 순번 01이 원본 의상, 02부터 이격 */
+function isOriginalOutfit(cardId: number): boolean {
+  return cardId % 100 === 1;
+}
+
 const STATS = ["스피드", "스태미나", "파워", "근성", "지능"];
 const APTITUDE_GROUPS = [
   { title: "경기장", items: [[0, "잔디"], [1, "더트"]] },
@@ -249,8 +254,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
     getCardDetail(card.lane, card.id),
     getPredictedReleases(),
     getGrade(card.charId),
-    // 소개 영상은 육성 우마무스메 상세에만 넣는다
-    card.lane === "train" ? getIntroVideo(card.charId) : null,
+    card.lane === "train" && isOriginalOutfit(card.id) ? getIntroVideo(card.charId) : null,
   ]);
   const appearances = banners.filter((b) => b.lane === card.lane && b.pickups.some((p) => p.card.id === card.id));
   // 첫 출시 배너(신규로 나온 픽업, 없으면 가장 이른 픽업)가 ★3 확률 업이면 한정 육성 우마무스메
@@ -399,7 +403,9 @@ const PENDING_NOTE = "최신 정보를 기다리는 중입니다.";
 /** 카드 자료가 들어오기 전의 기본 틀. 들어오면 같은 주소(또는 임시 주소에서 넘어간 정식 주소)가 정식 상세로 바뀐다 */
 async function PendingDetail({ p }: { p: PendingCard }) {
   const today = todayKr();
-  const [characters, video] = await Promise.all([getCharacters(), p.lane === "train" && p.charId !== null ? getIntroVideo(p.charId) : null]);
+  // 카드 ID를 아직 모르면 처음 나오는 캐릭터(기존 카드 그림이 없음)만 원본 의상으로 본다
+  const original = p.id !== null ? isOriginalOutfit(p.id) : p.art === null;
+  const [characters, video] = await Promise.all([getCharacters(), p.lane === "train" && original && p.charId !== null ? getIntroVideo(p.charId) : null]);
   const character = p.charId !== null ? characters.find((c) => c.charId === p.charId) : undefined;
   const rarity = p.lane === "train" ? `★${p.rarity}` : ["", "R", "SR", "SSR"][p.rarity];
   const sections = p.lane === "train" ? ["기본 능력치", "적성", "스킬"] : ["서포트 효과", "주는 스킬"];
