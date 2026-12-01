@@ -555,7 +555,7 @@ input:disabled {
   width: 0;
   object-fit: contain;
   object-position: bottom;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
 }
 
 /* 모든 페이지 맨 아래 저작권 안내 */

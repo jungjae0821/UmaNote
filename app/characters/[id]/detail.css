@@ -59,7 +59,7 @@
   width: 140px;
   aspect-ratio: 2 / 1;
   object-fit: contain;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--glass-strong);
   flex: none;
 }
@@ -92,7 +92,7 @@
     display: contents;
   }
   .cd-art {
-    border-radius: 16px;
+    border-radius: 14px;
   }
   .cd-name {
     font-size: 24px;

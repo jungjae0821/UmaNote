@@ -236,7 +236,7 @@
 .sd-cards img {
   width: 100%;
   aspect-ratio: 7 / 8;
-  border-radius: 10px;
+  border-radius: 14px;
   object-fit: cover;
   object-position: top;
   background: var(--glass-strong);

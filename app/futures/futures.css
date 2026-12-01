@@ -154,7 +154,7 @@
 .fd-picks img {
   width: 48px;
   height: 54px;
-  border-radius: 10px;
+  border-radius: 8px;
   object-fit: cover;
   object-position: top;
   background: var(--glass-strong);
@@ -180,7 +180,7 @@
   flex: none;
   width: 48px;
   height: 54px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--glass-strong);
   font-size: 11px;
   color: var(--sub);

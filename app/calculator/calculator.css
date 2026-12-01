@@ -59,7 +59,7 @@
   gap: 10px;
   align-items: flex-start;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--glass-strong);
   cursor: pointer;
 }
@@ -103,7 +103,7 @@
 .res-faces img {
   width: 44px;
   height: 50px;
-  border-radius: 10px;
+  border-radius: 8px;
   object-fit: cover;
   object-position: top;
   background: var(--glass-strong);
@@ -417,7 +417,7 @@
   width: 100%;
   padding: 8px 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: transparent;
   text-align: left;
   font: inherit;

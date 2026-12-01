@@ -112,7 +112,7 @@
 }
 .bd-cell.today {
   background: var(--glass-strong);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .bd-num {
   font-size: 12px;
