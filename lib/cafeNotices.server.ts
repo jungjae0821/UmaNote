@@ -2,7 +2,7 @@ import "server-only";
 import { BOARDS, CAFE, boardPosts, parseBoard, type BoardKey, type CafePost } from "./cafeNotices";
 import { logFailure } from "./fetchJson";
 
-export const NOTICES_REVALIDATE = 900;
+export const NOTICES_REVALIDATE = 1800;
 
 export const todayIso = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 

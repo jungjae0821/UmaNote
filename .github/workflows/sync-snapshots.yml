@@ -1,0 +1,103 @@
+# 매일 한국시간 4시에 lib/data의 스냅샷을 공개 자료로 다시 만들고, 내용이 바뀌었으면 main에 커밋한다.
+# 커밋이 올라가면 Vercel이 새로 배포한다. 날짜(checkedAt)·내려받은 엑셀 해시만 바뀐 날은 커밋하지 않는다.
+# 스크립트 하나가 실패해도(출처 사이트 장애 등) 나머지는 계속 돌리고, 테스트·타입 검사를 통과한 결과만 커밋한 뒤 작업을 실패로 표시해 알린다.
+name: 스냅샷 자동 갱신
+
+on:
+  schedule:
+    - cron: "0 19 * * *" # UTC 19시 = 한국시간 4시
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-snapshots
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # 순서가 중요하다: 보상 시트·마스터 DB·운영 공지 → 보상 → 상품정보
+      - name: 보상 시트 (sheetRewards.json)
+        id: sheet
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/sync"
+          curl -fsSL -o "$RUNNER_TEMP/sync/rewards.xlsx" "https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/export?format=xlsx"
+          python3 -I scripts/import-sheet-rewards.py "$RUNNER_TEMP/sync/rewards.xlsx"
+
+      - name: 일본 마스터 DB 이벤트 보상 (eventMaster.json)
+        id: master
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/sync"
+          curl -fsSL -o "$RUNNER_TEMP/sync/master.mdb" https://raw.githubusercontent.com/SimpleSandman/UmaMusumeMetaMasterMDB/master/master/master.mdb
+          node scripts/extract-event-rewards.mjs "$RUNNER_TEMP/sync/master.mdb"
+
+      - name: 운영팀 지급 (operatorRewards.json)
+        id: operator
+        continue-on-error: true
+        run: npm run sync:operator-rewards
+
+      - name: 보상 (rewards.json)
+        id: rewards
+        continue-on-error: true
+        run: npm run sync:rewards
+
+      - name: 상품정보 (shop.json)
+        id: shop
+        continue-on-error: true
+        run: npm run sync:shop
+
+      - name: 이벤트 배너 (eventBanners.json)
+        id: banners
+        continue-on-error: true
+        run: npm run sync:event-banners
+
+      - name: 상세 영상 (krIntroVideos.json · victoryShorts.json)
+        id: videos
+        continue-on-error: true
+        run: npm run sync:videos
+
+      - name: 날짜만 바뀐 파일 되돌리기
+        id: diff
+        run: |
+          for f in $(git diff --name-only -- lib/data); do
+            if git diff --quiet -I '"(checkedAt|workbookSha256)"' -- "$f"; then git checkout -- "$f"; fi
+          done
+          git diff --stat -- lib/data
+          if git diff --quiet -- lib/data; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 테스트·타입 검사
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm test
+          npm run typecheck
+
+      - name: 커밋·푸시
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/data
+          git commit -m "스냅샷 자동 갱신 ($(TZ=Asia/Seoul date +%F))" -m "$(git diff --cached --stat)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: 실패한 단계 알림
+        if: steps.sheet.outcome == 'failure' || steps.master.outcome == 'failure' || steps.operator.outcome == 'failure' || steps.rewards.outcome == 'failure' || steps.shop.outcome == 'failure' || steps.banners.outcome == 'failure' || steps.videos.outcome == 'failure'
+        run: |
+          echo "실패: sheet=${{ steps.sheet.outcome }} master=${{ steps.master.outcome }} operator=${{ steps.operator.outcome }} rewards=${{ steps.rewards.outcome }} shop=${{ steps.shop.outcome }} banners=${{ steps.banners.outcome }} videos=${{ steps.videos.outcome }}"
+          exit 1

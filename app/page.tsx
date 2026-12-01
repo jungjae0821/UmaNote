@@ -12,6 +12,7 @@ import { EVENT_KIND_NAME, getBanners, getCards, getCharacters, getEvents, type B
 import { upcomingBirthdays } from "@/lib/birthdays";
 import "./home.css";
 
+// 홈은 1시간마다 다시 그린다 (최근 영상도 1시간마다 새로 받음)
 export const revalidate = 3600;
 
 const isLive = (b: { start: number; end: number }, today: number) => b.start <= today && today <= b.end;

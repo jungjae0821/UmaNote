@@ -104,7 +104,7 @@
 - [한국 공식 다음 카페](https://cafe.daum.net/umamusume-kor): 공지·업데이트 목록. 모바일 페이지를 파싱하므로 원본 구조가 바뀌거나 요청이 실패하면 목록을 불러오지 못할 수 있습니다.
 - [일본 공식 유튜브(ぱかチューブっ!)](https://www.youtube.com/@UMAMUSUME_official): RSS로 수집한 홈의 최근 영상 목록(`lib/youtube.ts`).
 - [한국 공식 유튜브](https://www.youtube.com/@umamusume_kor): 원본 의상 상세의 「트레센 학원 학생 소개」 영상. 캐릭터 ID별 스냅샷(`lib/data/krIntroVideos.json`)에 재생목록 RSS를 6시간마다 덧붙이고, 없으면 umapyoi의 일본 영상을 씁니다.
-- [DheeAida 유튜브](https://www.youtube.com/@DheeAida/shorts): 이격 상세의 승리 포즈 쇼츠. 직접 확인한 카드 ID별 스냅샷(`lib/data/victoryShorts.json`)에 하루 한 번 쇼츠 RSS(최신 15개)를 읽어 gametora 의상명으로 자동으로 짝지은 것을 덧붙입니다(`lib/victoryShorts.ts`). 의상명이 애매해 자동으로 못 맞춘 쇼츠는 스냅샷에 직접 넣어야 합니다.
+- [DheeAida 유튜브](https://www.youtube.com/@DheeAida/shorts): 이격 상세의 승리 포즈 쇼츠. 직접 확인한 카드 ID별 스냅샷(`lib/data/victoryShorts.json`)에 하루 한 번 쇼츠 RSS(최신 15개)를 읽어 gametora 의상명으로 자동으로 짝지은 것을 덧붙이고, 매일 스냅샷 자동 갱신 때 스냅샷으로 옮깁니다(`lib/victoryShorts.ts`, `scripts/sync-videos.mjs`). 의상명이 애매해 자동으로 못 맞춘 쇼츠는 갱신 로그에 남으며 스냅샷에 직접 넣어야 합니다.
 - 나무위키: 캐릭터·카드·스킬 한국어 표기 보완 스냅샷(`lib/data/namuKo.json`).
 - GameWith: 챔피언스 미팅 추천 우마무스메(`lib/data/cmPicks.json`에 원문 출처 보존).
 - [결정 조각 배포 이력](https://wikiwiki.jp/vip_umamusu/虹の結晶片（仮), [교환소 재고](https://wikiwiki.jp/vip_umamusu/ショップ): 이벤트 누락과 결정 조각·티켓 교차 확인
@@ -142,6 +142,11 @@ npm run dev
 | `npm test` | 단위 테스트 (`tests/*.test.mts`, Node 내장 테스트 러너) |
 | `npm run sync:rewards` | 보상 스냅샷 갱신 |
 | `npm run sync:operator-rewards` | 운영팀 공지 보상 스냅샷 갱신 (이후 `sync:rewards` 실행) |
+| `npm run sync:shop` | 상품정보 스냅샷 갱신 (`sync:rewards` 이후 실행) |
+| `npm run sync:event-banners` | 챔피언스 미팅·리그 오브 히어로즈·레전드 레이스 배너 스냅샷 갱신 |
+| `npm run sync:videos` | 상세 영상 스냅샷에 새 한국 학생 소개·승리 포즈 쇼츠 덧붙이기 |
+
+`lib/data`의 스냅샷은 GitHub Actions(`.github/workflows/sync-snapshots.yml`)가 매일 한국시간 4시에 위 명령과 보상 시트 가져오기(엑셀 내보내기 → `import-sheet-rewards.py`), 일본 마스터 DB 추출(`extract-event-rewards.mjs`)을 차례로 돌려 다시 만듭니다. 날짜·엑셀 해시만 바뀐 파일은 버리고, 테스트·타입 검사를 통과하면 main에 커밋해 Vercel이 새로 배포합니다. 출처 하나가 실패해도 나머지는 갱신하고, 작업은 실패로 표시됩니다. Actions 탭의 `Run workflow`로 바로 돌릴 수도 있습니다. 나무위키 한국어 표기(`namuKo.json`)와 GameWith 챔피언스 미팅 추천(`cmPicks.json`)은 사람이 고른 자료라 자동으로 갱신하지 않습니다.
 
 검증은 `npm run typecheck`와 `npm test`로 수행합니다. 테스트는 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 사료 계획·일일 초기화, 가챠 추첨, 출시 상태와 카페 공지 파싱을 다룹니다. 프로덕션 빌드는 `npm run build`로 확인합니다.
 
