@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type YTPlayer = { playVideo(): void; mute(): void; getPlayerState(): number; destroy(): void };
+type YTPlayer = { playVideo(): void; unMute(): void; destroy(): void };
 type YTNamespace = {
   Player: new (
     el: HTMLElement,
@@ -45,13 +45,10 @@ function loadYouTubeApi(): Promise<YTNamespace> {
   return apiLoading;
 }
 
-const PLAYING = 1;
-const BUFFERING = 3;
-
 /**
  * 처음엔 썸네일만 두고, 누르면 그때 YouTube 플레이어를 불러온다 (페이지마다 플레이어 스크립트를 받지 않게).
- * 휴대폰·태블릿은 소리 나는 자동재생을 막아 플레이어를 한 번 더 눌러야 해서, 플레이어 API로 바로 재생시키고
- * 그래도 막히면 음소거로 재생한다 (플레이어에서 소리를 켤 수 있다).
+ * 휴대폰·태블릿은 소리 나는 자동재생을 막아 플레이어를 한 번 더 눌러야 해서, 플레이어 API로 바로 재생시킨다.
+ * 음소거로 재생하지는 않는다 (막히면 플레이어를 한 번 더 누르면 소리와 함께 재생된다).
  * vertical: 세로 쇼츠를 가로 칸 가운데에 두고, 양옆은 같은 썸네일을 흐리게 깐다
  */
 export function IntroVideo({ id, title, vertical = false }: { id: string; title: string; vertical?: boolean }) {
@@ -63,7 +60,6 @@ export function IntroVideo({ id, title, vertical = false }: { id: string; title:
   useEffect(() => {
     if (!playing || failed || !mount.current) return;
     let player: YTPlayer | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
     const target = document.createElement("div");
     mount.current.append(target);
@@ -78,14 +74,8 @@ export function IntroVideo({ id, title, vertical = false }: { id: string; title:
           playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
           events: {
             onReady: ({ target: p }) => {
+              p.unMute();
               p.playVideo();
-              timer = setTimeout(() => {
-                const state = p.getPlayerState();
-                if (state !== PLAYING && state !== BUFFERING) {
-                  p.mute();
-                  p.playVideo();
-                }
-              }, 1000);
             },
           },
         });
@@ -93,7 +83,6 @@ export function IntroVideo({ id, title, vertical = false }: { id: string; title:
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
-      clearTimeout(timer);
       player?.destroy();
       target.remove();
     };
