@@ -1,4 +1,5 @@
 import "server-only";
+import krIntroVideos from "./data/krIntroVideos.json";
 import { logFailure } from "./fetchJson";
 
 /** 일본 우마무스메 공식 채널 (ぱかチューブっ!) */
@@ -36,6 +37,34 @@ export function parseYoutubeFeed(xml: string): Video[] {
     });
   }
   return videos.sort((a, b) => b.published - a.published);
+}
+
+// 한국 공식 채널(@umamusume_kor)의 「트레센 학원 학생 소개」 재생목록.
+// 회차 번호가 일본과 달라서(크로노 제네시스: 일본 Vol.118, 한국 Vol.115) 캐릭터로 맞춘다.
+// 스냅샷은 캐릭터 ID별, 그 뒤에 올라온 영상은 재생목록 RSS(최신 15개)의 제목 속 이름으로 찾는다.
+const KR_INTRO_PLAYLIST = "PL4YpP2ZAES2Q0CgHKwcZNH45QQD2lwLvy";
+const krIntroSnapshot = (krIntroVideos as { videos: Record<string, { name: string; id: string }> }).videos;
+const normName = (s: string) => s.replace(/[\s·・.]/g, "");
+
+/** 같은 소개 영상이 한국 공식 채널에 있으면 그 YouTube ID. 없거나 RSS를 못 읽으면 null */
+export async function getKrIntroVideo(charId: number, name: string): Promise<string | null> {
+  const known = krIntroSnapshot[String(charId)];
+  if (known) return known.id;
+  try {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${KR_INTRO_PLAYLIST}`, {
+      next: { revalidate: 21600 },
+    });
+    if (!res.ok) throw new Error(`youtube feed ${res.status}`);
+    const target = normName(name);
+    const hit = parseYoutubeFeed(await res.text()).find((v) => {
+      const n = /「(.+?)」/.exec(v.title)?.[1];
+      return n !== undefined && normName(n) === target;
+    });
+    return hit?.id ?? null;
+  } catch (err) {
+    logFailure("유튜브 한국 학생 소개", err);
+    return null;
+  }
 }
 
 /** 공식 채널 최근 영상. 실패하면 빈 목록을 돌려주고 홈은 그대로 그린다 */

@@ -1,0 +1,470 @@
+{
+ "checkedAt": "2026-12-02",
+ "reference": "https://www.youtube.com/playlist?list=PL4YpP2ZAES2Q0CgHKwcZNH45QQD2lwLvy",
+ "videos": {
+  "1001": {
+   "name": "스페셜 위크",
+   "id": "AI5J4qJGfbE"
+  },
+  "1002": {
+   "name": "사일런스 스즈카",
+   "id": "Z0h4034d7WI"
+  },
+  "1003": {
+   "name": "토카이 테이오",
+   "id": "lxnnRzk4Dgk"
+  },
+  "1004": {
+   "name": "마루젠스키",
+   "id": "p-Qa62Dv95M"
+  },
+  "1005": {
+   "name": "후지 키세키",
+   "id": "ocC2vnEIb-Y"
+  },
+  "1006": {
+   "name": "오구리 캡",
+   "id": "Cr0A2UD6R9Y"
+  },
+  "1007": {
+   "name": "골드 쉽",
+   "id": "BucWXeEVIy8"
+  },
+  "1008": {
+   "name": "보드카",
+   "id": "vg3_9FkY1jQ"
+  },
+  "1009": {
+   "name": "다이와 스칼렛",
+   "id": "1J4z1E0Hpdo"
+  },
+  "1010": {
+   "name": "타이키 셔틀",
+   "id": "IkQm7Qwm4w4"
+  },
+  "1011": {
+   "name": "그래스 원더",
+   "id": "7z2eRJk_D48"
+  },
+  "1012": {
+   "name": "히시 아마존",
+   "id": "ikxgn7-1cMw"
+  },
+  "1013": {
+   "name": "메지로 맥퀸",
+   "id": "RTD1Pe5HU9M"
+  },
+  "1014": {
+   "name": "엘 콘도르 파사",
+   "id": "LbFdLHtmXpQ"
+  },
+  "1015": {
+   "name": "티엠 오페라 오",
+   "id": "4_9gPn1Zn4A"
+  },
+  "1016": {
+   "name": "나리타 브라이언",
+   "id": "7kKPIUI8nts"
+  },
+  "1017": {
+   "name": "심볼리 루돌프",
+   "id": "Q7zITGMF_0s"
+  },
+  "1018": {
+   "name": "에어 그루브",
+   "id": "ZuhCW-dWTH4"
+  },
+  "1019": {
+   "name": "아그네스 디지털",
+   "id": "gdgivAgWaYo"
+  },
+  "1020": {
+   "name": "세이운 스카이",
+   "id": "mU1Mi3LH94g"
+  },
+  "1021": {
+   "name": "타마모 크로스",
+   "id": "yavMDro8JHE"
+  },
+  "1022": {
+   "name": "파인 모션",
+   "id": "28gbrFTJOIo"
+  },
+  "1023": {
+   "name": "비와 하야히데",
+   "id": "t_Wnul8PQUs"
+  },
+  "1024": {
+   "name": "마야노 탑건",
+   "id": "P05Rf_MgEtY"
+  },
+  "1025": {
+   "name": "맨하탄 카페",
+   "id": "jP3poU1pgRc"
+  },
+  "1026": {
+   "name": "미호노 부르봉",
+   "id": "ZmWaISUp3ZA"
+  },
+  "1027": {
+   "name": "메지로 라이언",
+   "id": "iFiD4EOPeAQ"
+  },
+  "1028": {
+   "name": "히시 아케보노",
+   "id": "Ls82LbI_Ivs"
+  },
+  "1029": {
+   "name": "유키노 비진",
+   "id": "9_mNKVeprXY"
+  },
+  "1030": {
+   "name": "라이스 샤워",
+   "id": "91kcwp2_N8A"
+  },
+  "1031": {
+   "name": "아이네스 후진",
+   "id": "4CvPf7Yqv1A"
+  },
+  "1032": {
+   "name": "아그네스 타키온",
+   "id": "wkfjsVDeeb0"
+  },
+  "1033": {
+   "name": "어드마이어 베가",
+   "id": "aeQjKYybcog"
+  },
+  "1034": {
+   "name": "이나리 원",
+   "id": "I5RJfZK_X_c"
+  },
+  "1035": {
+   "name": "위닝 티켓",
+   "id": "pCJXHuumpGs"
+  },
+  "1036": {
+   "name": "에어 샤커",
+   "id": "o2a5AdpdNkc"
+  },
+  "1037": {
+   "name": "에이신 플래시",
+   "id": "YAmc5vOIX80"
+  },
+  "1038": {
+   "name": "카렌짱",
+   "id": "oPUbIaAoH7I"
+  },
+  "1039": {
+   "name": "카와카미 프린세스",
+   "id": "81gdSQgz-I8"
+  },
+  "1040": {
+   "name": "골드 시티",
+   "id": "O9tEFzBBEEA"
+  },
+  "1041": {
+   "name": "사쿠라 바쿠신 오",
+   "id": "KbGgfDeBDFE"
+  },
+  "1042": {
+   "name": "시킹 더 펄",
+   "id": "Y2YZKF8g8xk"
+  },
+  "1043": {
+   "name": "신코 윈디",
+   "id": "x3eSmkRwFHE"
+  },
+  "1044": {
+   "name": "스윕 토쇼",
+   "id": "5vK_K6nLBrY"
+  },
+  "1045": {
+   "name": "슈퍼 크릭",
+   "id": "7kCqt-EobUs"
+  },
+  "1046": {
+   "name": "스마트 팔콘",
+   "id": "vSdbFldRFCs"
+  },
+  "1047": {
+   "name": "젠노 롭 로이",
+   "id": "iIchol8daNk"
+  },
+  "1048": {
+   "name": "토센 조던",
+   "id": "Ks0qmGgLxMU"
+  },
+  "1049": {
+   "name": "나카야마 페스타",
+   "id": "GAWuQ3ey3qI"
+  },
+  "1050": {
+   "name": "나리타 타이신",
+   "id": "bkTcr0BFzCg"
+  },
+  "1051": {
+   "name": "니시노 플라워",
+   "id": "l2PMUY7sefk"
+  },
+  "1052": {
+   "name": "하루 우라라",
+   "id": "4aE6rj2qdyA"
+  },
+  "1053": {
+   "name": "뱀부 메모리",
+   "id": "OuTJxyyTRQQ"
+  },
+  "1054": {
+   "name": "비코 페가수스",
+   "id": "jB1l_yjIy8w"
+  },
+  "1055": {
+   "name": "마블러스 선데이",
+   "id": "mofwuZDUBuM"
+  },
+  "1056": {
+   "name": "마치카네 후쿠키타루",
+   "id": "8T4OUB34XCo"
+  },
+  "1057": {
+   "name": "미스터 시비",
+   "id": "YFq7YFLxEPU"
+  },
+  "1058": {
+   "name": "메이쇼 도토",
+   "id": "wigQPq1rdQo"
+  },
+  "1059": {
+   "name": "메지로 도베르",
+   "id": "kSHT8vOm_yo"
+  },
+  "1060": {
+   "name": "나이스 네이처",
+   "id": "Bv39aLljd9k"
+  },
+  "1061": {
+   "name": "킹 헤일로",
+   "id": "VND4MokbPCU"
+  },
+  "1062": {
+   "name": "마치카네 탄호이저",
+   "id": "YeQTJ0pIVBQ"
+  },
+  "1063": {
+   "name": "이쿠노 딕터스",
+   "id": "HSQOaEEdbD4"
+  },
+  "1064": {
+   "name": "메지로 파머",
+   "id": "ngME65CkpUI"
+  },
+  "1065": {
+   "name": "다이타쿠 헬리오스",
+   "id": "TbWBD-pRl-0"
+  },
+  "1066": {
+   "name": "트윈 터보",
+   "id": "vj4m_ETzl6Q"
+  },
+  "1067": {
+   "name": "사토노 다이아몬드",
+   "id": "cHN1GHnxPHc"
+  },
+  "1068": {
+   "name": "키타산 블랙",
+   "id": "ArlMIM5Vom8"
+  },
+  "1069": {
+   "name": "사쿠라 치요노 오",
+   "id": "lQBTrl57ixM"
+  },
+  "1070": {
+   "name": "시리우스 심볼리",
+   "id": "0Kz1vuhSRdQ"
+  },
+  "1071": {
+   "name": "메지로 아르당",
+   "id": "imvaiADsRM8"
+  },
+  "1072": {
+   "name": "야에노 무테키",
+   "id": "qUrx64_0mjY"
+  },
+  "1073": {
+   "name": "츠루마루 츠요시",
+   "id": "a3u9WPyEY8g"
+  },
+  "1074": {
+   "name": "메지로 브라이트",
+   "id": "Dz2mfTQFrt8"
+  },
+  "1076": {
+   "name": "사쿠라 로렐",
+   "id": "E4eFDqxL9_w"
+  },
+  "1077": {
+   "name": "나리타 탑 로드",
+   "id": "pxDGUEBMlcY"
+  },
+  "1078": {
+   "name": "야마닌 제퍼",
+   "id": "2QJdPd1SXiM"
+  },
+  "1079": {
+   "name": "푸리오소",
+   "id": "AAMeWhAs9Ew"
+  },
+  "1080": {
+   "name": "트랜센드",
+   "id": "QICfibbgrqw"
+  },
+  "1082": {
+   "name": "노스 플라이트",
+   "id": "LIDvsknt9hU"
+  },
+  "1083": {
+   "name": "심볼리 크리스 에스",
+   "id": "Qj8VHwfiRqE"
+  },
+  "1084": {
+   "name": "타니노 김렛",
+   "id": "zUZq9u6oemM"
+  },
+  "1085": {
+   "name": "다이이치 루비",
+   "id": "SIMVRZKU0LM"
+  },
+  "1086": {
+   "name": "메지로 라모누",
+   "id": "Uf1J8ogvNO4"
+  },
+  "1087": {
+   "name": "애스턴 마짱",
+   "id": "VlJnqxDdY7s"
+  },
+  "1088": {
+   "name": "사토노 크라운",
+   "id": "4mfxtSj1S_4"
+  },
+  "1089": {
+   "name": "슈발 그랑",
+   "id": "dmUxlEWy7ig"
+  },
+  "1090": {
+   "name": "베르시나",
+   "id": "CGw_61L2MTo"
+  },
+  "1091": {
+   "name": "비블로스",
+   "id": "dma0QedulLo"
+  },
+  "1093": {
+   "name": "케이에스 미라클",
+   "id": "4QNbI14r7Fc"
+  },
+  "1094": {
+   "name": "정글 포켓",
+   "id": "qIPSv_TRbsA"
+  },
+  "1096": {
+   "name": "노 리즌",
+   "id": "TOyE-5qBT-k"
+  },
+  "1098": {
+   "name": "코파노 리키",
+   "id": "xuH8b_U3tmI"
+  },
+  "1099": {
+   "name": "홋코 타루마에",
+   "id": "8dH1KHPA_b0"
+  },
+  "1100": {
+   "name": "원더 어큐트",
+   "id": "HLehqxO3MJ8"
+  },
+  "1102": {
+   "name": "사운즈 오브 어스",
+   "id": "8PLKScKH7Hw"
+  },
+  "1104": {
+   "name": "카츠라기 에이스",
+   "id": "y_9PwPaHwkY"
+  },
+  "1105": {
+   "name": "네오 유니버스",
+   "id": "34gUzADv4eU"
+  },
+  "1106": {
+   "name": "히시 미라클",
+   "id": "EqvkNgQyLLs"
+  },
+  "1107": {
+   "name": "탭 댄스 시티",
+   "id": "nAni77XeoqY"
+  },
+  "1108": {
+   "name": "두라멘테",
+   "id": "-3NnDflqSdw"
+  },
+  "1109": {
+   "name": "라인 크라프트",
+   "id": "D91CcUYiqy8"
+  },
+  "1110": {
+   "name": "세자리오",
+   "id": "_aOqlxtSAHY"
+  },
+  "1111": {
+   "name": "에어 메사이어",
+   "id": "-IpHtrkADxU"
+  },
+  "1113": {
+   "name": "후사이치 판도라",
+   "id": "nCFpdcY_8ww"
+  },
+  "1115": {
+   "name": "오르페브르",
+   "id": "yqKgidm0gF4"
+  },
+  "1116": {
+   "name": "젠틸돈나",
+   "id": "G1LNuAS0OXs"
+  },
+  "1117": {
+   "name": "윈 바리아시옹",
+   "id": "FCPDZ_oY4hY"
+  },
+  "1119": {
+   "name": "드림 저니",
+   "id": "o1gvxrTExlg"
+  },
+  "1120": {
+   "name": "칼스톤 라이트 오",
+   "id": "BeGc0Rzk37g"
+  },
+  "1121": {
+   "name": "뒤랑달",
+   "id": "8JR34DmEoJ0"
+  },
+  "1124": {
+   "name": "버블검 펠로",
+   "id": "dWAkuLFUnp0"
+  },
+  "1127": {
+   "name": "페노메노",
+   "id": "K8GIuDEJx9k"
+  },
+  "1131": {
+   "name": "그란 알레그리아",
+   "id": "Lp8CXmifUro"
+  },
+  "1132": {
+   "name": "러브즈 온리 유",
+   "id": "x1pvA-km3jk"
+  },
+  "1133": {
+   "name": "크로노 제네시스",
+   "id": "gaysL70nHYA"
+  }
+ }
+}
