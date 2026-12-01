@@ -146,7 +146,7 @@ npm run dev
 | `npm run sync:event-banners` | 챔피언스 미팅·리그 오브 히어로즈·레전드 레이스 배너 스냅샷 갱신 |
 | `npm run sync:videos` | 상세 영상 스냅샷에 새 한국 학생 소개·승리 포즈 쇼츠 덧붙이기 |
 
-`lib/data`의 스냅샷은 GitHub Actions(`.github/workflows/sync-snapshots.yml`)가 매일 한국시간 4시에 위 명령과 보상 시트 가져오기(엑셀 내보내기 → `import-sheet-rewards.py`), 일본 마스터 DB 추출(`extract-event-rewards.mjs`)을 차례로 돌려 다시 만듭니다. 날짜·엑셀 해시만 바뀐 파일은 버리고, 테스트·타입 검사를 통과하면 main에 커밋해 Vercel이 새로 배포합니다. 출처 하나가 실패해도 나머지는 갱신하고, 작업은 실패로 표시됩니다. Actions 탭의 `Run workflow`로 바로 돌릴 수도 있습니다. 나무위키 한국어 표기(`namuKo.json`)와 GameWith 챔피언스 미팅 추천(`cmPicks.json`)은 사람이 고른 자료라 자동으로 갱신하지 않습니다.
+`lib/data`의 스냅샷은 GitHub Actions(`.github/workflows/sync-snapshots.yml`)가 매일 한국시간 13시에 위 명령과 보상 시트 가져오기(엑셀 내보내기 → `import-sheet-rewards.py`), 일본 마스터 DB 추출(`extract-event-rewards.mjs`)을 차례로 돌려 다시 만듭니다. 날짜·엑셀 해시만 바뀐 파일은 버리고, 테스트·타입 검사를 통과하면 main에 커밋해 Vercel이 새로 배포합니다. 출처 하나가 실패해도 나머지는 갱신하고, 작업은 실패로 표시됩니다. Actions 탭의 `Run workflow`로 바로 돌릴 수도 있습니다. 나무위키 한국어 표기(`namuKo.json`)와 GameWith 챔피언스 미팅 추천(`cmPicks.json`)은 사람이 고른 자료라 자동으로 갱신하지 않습니다.
 
 검증은 `npm run typecheck`와 `npm test`로 수행합니다. 테스트는 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 사료 계획·일일 초기화, 가챠 추첨, 출시 상태와 카페 공지 파싱을 다룹니다. 프로덕션 빌드는 `npm run build`로 확인합니다.
 
