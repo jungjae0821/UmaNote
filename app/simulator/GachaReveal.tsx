@@ -28,7 +28,8 @@ function timeline(cards: PoolCard[], lane: Lane) {
   });
 }
 
-export type RevealRun = { key: string | number; cards: PoolCard[] };
+/** instant: 연출을 끈 경우. 결과 화면은 띄우되 문·카드를 처음부터 다 열어 둔다 */
+export type RevealRun = { key: string | number; cards: PoolCard[]; instant?: boolean };
 
 /** 뽑기 연출을 켤지. 기본은 켜짐이고, 기기의 '동작 줄이기'가 켜져 있으면 연출하지 않는다 */
 export function useRevealFx() {
@@ -70,7 +71,7 @@ export function GachaReveal({
   /** 결과 화면에서 바로 한 번 더 뽑기. 더 뽑을 수 없으면 null */
   retry: { label: string; onClick: () => void } | null;
 }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(run.instant ?? false);
   const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const n = run.cards.length;

@@ -87,12 +87,10 @@ const num = (n: number) => n.toLocaleString("ko-KR");
 export function Simulator({ lane, banner, pool, today: serverToday }: { lane: Lane; banner: ViewBanner; pool: PoolCard[]; today: number }) {
   const today = useToday(serverToday);
   const [store, setStore] = useState<Store>({});
-  const [results, setResults] = useState<{ card: PoolCard; key: number }[]>([]);
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
   const closeReveal = useCallback(() => setReveal(null), []);
   const [round, setRound] = useState(0);
-  const [show, setShow] = useState<number[]>([3, 2, 1]);
 
   useEffect(() => setStore(load()), []);
 
@@ -125,8 +123,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
       return { ...r, pulls: r.pulls + times, points: r.points + times, counts, got, log };
     });
     setRound(nextRound);
-    setResults(cards.map((card, i) => ({ card, key: nextRound * 10 + i })));
-    if (fx.shouldPlay()) setReveal({ key: nextRound, cards });
+    setReveal({ key: nextRound, cards, instant: !fx.shouldPlay() });
   }
 
   function exchange(card: PoolCard) {
@@ -141,112 +138,59 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
       persist(next);
       return next;
     });
-    setResults([]);
   }
 
   const pickupGot = pickups.reduce((n, c) => n + (rec.got[c.id] ?? 0), 0);
   const topRate = rec.pulls > 0 ? `${((rec.counts[2] / rec.pulls) * 100).toFixed(2)}%` : "–";
-  const shown = results.filter((r) => show.includes(r.card.rarity));
   const filled = Math.min(rec.points, CEILING) / CEILING;
   const ready = rec.points >= CEILING && pickups.length > 0;
   const status = relative(banner.start, banner.end, today);
 
   return (
     <div className="sim">
-      <div className="sim-main stack">
-        <section className="sim-banner panel glass">
-          {banner.art ? <img src={banner.art} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} src={c.art} alt="" />)}</span>}
-          <div>
-            <div className="sim-b-top">
-              <span className="sim-period">
-                {formatMdTime(banner.startTs)} ~ {formatMdTime(banner.endTs)}
-              </span>
-              {status.state !== "ended" && (
-                <span className={`chip${status.urgent ? " urgent" : ""}`}>{status.text}</span>
-              )}
-            </div>
-            <ul className="sim-picks">
-              {pickups.map((c) => (
-                <li key={c.id}>
-                  <img src={c.art} alt="" loading="lazy" />
-                  <span>
-                    <small>{c.title}</small>
-                    <b>
-                      <SupportTypeIcon type={c.supportType} />
-                      {c.name}
-                    </b>
-                  </span>
-                  <span className="tag">{formatRate(c.weight)}</span>
-                </li>
-              ))}
-              {pickups.length === 0 && <li className="sim-none">픽업 대상이 없는 배너입니다.</li>}
-            </ul>
+      <section className="sim-banner panel glass">
+        {banner.art ? <img src={banner.art} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} src={c.art} alt="" />)}</span>}
+        <div>
+          <div className="sim-b-top">
+            <span className="sim-period">
+              {formatMdTime(banner.startTs)} ~ {formatMdTime(banner.endTs)}
+            </span>
+            {status.state !== "ended" && <span className={`chip${status.urgent ? " urgent" : ""}`}>{status.text}</span>}
           </div>
-        </section>
+          <ul className="sim-picks">
+            {pickups.map((c) => (
+              <li key={c.id}>
+                <img src={c.art} alt="" loading="lazy" />
+                <span>
+                  <small>{c.title}</small>
+                  <b>
+                    <SupportTypeIcon type={c.supportType} />
+                    {c.name}
+                  </b>
+                </span>
+                <span className="tag">{formatRate(c.weight)}</span>
+              </li>
+            ))}
+            {pickups.length === 0 && <li className="sim-none">픽업 대상이 없는 배너입니다.</li>}
+          </ul>
+        </div>
+      </section>
 
-        <section className="sim-pull panel glass" aria-label="뽑기">
-          <div className="sim-actions">
-            <button type="button" className="pull-btn" onClick={() => pull(1)} disabled={pool.length === 0}>
-              단차
-              <small>{num(JEWELS_PER_PULL)} 쥬얼</small>
-            </button>
-            <button type="button" className="pull-btn ten" onClick={() => pull(10)} disabled={pool.length === 0}>
-              10연차
-              <small>
-                {num(JEWELS_PER_PULL * 10)} 쥬얼 · 10번째 {names[2]} 이상
-              </small>
-            </button>
-          </div>
-          <div className="sim-opts">
-            <button type="button" className="filter-chip" aria-pressed={fx.on} onClick={fx.toggle}>
-              뽑기 연출
-            </button>
-          </div>
-          {results.length > 0 && (
-            <div className="sim-filter" role="group" aria-label="결과 등급">
-              {[3, 2, 1].map((r) => (
-                <button
-                  key={r}
-                  type="button"
-                  className="filter-chip"
-                  aria-pressed={show.includes(r)}
-                  onClick={() => setShow((s) => (s.includes(r) ? s.filter((x) => x !== r) : [...s, r]))}
-                >
-                  {names[r]}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="sim-results" aria-live="polite">
-            {pool.length === 0 ? (
-              <p className="empty">이 배너의 카드 목록을 불러오지 못해 뽑을 수 없습니다.</p>
-            ) : results.length === 0 ? (
-              <p className="empty">단차나 10연차를 누르면 나온 {lane === "train" ? "우마무스메" : "카드"}가 여기에 나옵니다.</p>
-            ) : shown.length === 0 ? (
-              <p className="empty">고른 등급의 결과가 없습니다.</p>
-            ) : (
-              <ol className="rc-list">
-                {shown.map(({ card, key }, i) => (
-                  <li key={key} className={`rc r${card.rarity}`} style={{ animationDelay: `${i * 40}ms` }}>
-                    <span className="rc-art">
-                      <img src={card.art} alt="" />
-                      <span className="rc-rarity">{names[card.rarity]}</span>
-                      {card.pickup && <span className="rc-pick">픽업</span>}
-                    </span>
-                    <b title={`${card.name} ${card.title}`}>
-                      <SupportTypeIcon type={card.supportType} />
-                      {card.name}
-                    </b>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </section>
-      </div>
-
-      <aside className="sim-side stack">
-        <section className="panel glass" aria-labelledby="ceil-title">
+      <section className="sim-pull panel glass" aria-label="뽑기">
+        <div className="sim-actions">
+          <button type="button" className="pull-btn" onClick={() => pull(1)} disabled={pool.length === 0}>
+            단차
+            <small>{num(JEWELS_PER_PULL)} 쥬얼</small>
+          </button>
+          <button type="button" className="pull-btn ten" onClick={() => pull(10)} disabled={pool.length === 0}>
+            10연차
+            <small>
+              {num(JEWELS_PER_PULL * 10)} 쥬얼 · 10번째 {names[2]} 이상
+            </small>
+          </button>
+        </div>
+        {pool.length === 0 && <p className="empty">이 배너의 카드 목록을 불러오지 못해 뽑을 수 없습니다.</p>}
+        <div className="sim-ceil" role="group" aria-labelledby="ceil-title">
           <div className="side-head">
             <h2 id="ceil-title">천장</h2>
             <p>
@@ -256,87 +200,94 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
           <div className="ceil-track" role="progressbar" aria-valuemin={0} aria-valuemax={CEILING} aria-valuenow={Math.min(rec.points, CEILING)} aria-label="천장 포인트">
             <span style={{ width: `${filled * 100}%` }} />
           </div>
-          {ready ? (
-            <div className="ceil-swap">
-              <p>픽업 하나와 바꿀 수 있습니다.</p>
-              {pickups.map((c) => (
-                <button key={c.id} type="button" className="btn primary" onClick={() => exchange(c)}>
-                  <SupportTypeIcon type={c.supportType} />
-                  {c.name} 교환
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="ceil-left">{pickups.length === 0 ? "픽업이 없어 교환할 수 없는 배너입니다." : `교환까지 ${num(CEILING - rec.points)}회`}</p>
-          )}
-        </section>
+          <div className="sim-ceil-foot">
+            {ready ? (
+              <div className="ceil-swap">
+                {pickups.map((c) => (
+                  <button key={c.id} type="button" className="btn primary" onClick={() => exchange(c)}>
+                    <SupportTypeIcon type={c.supportType} />
+                    {c.name} 교환
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="ceil-left">{pickups.length === 0 ? "픽업이 없어 교환할 수 없는 배너입니다." : `교환까지 ${num(CEILING - rec.points)}회`}</p>
+            )}
+            <button type="button" className="filter-chip" aria-pressed={fx.on} onClick={fx.toggle}>
+              뽑기 연출
+            </button>
+          </div>
+        </div>
+      </section>
 
-        <section className="panel glass" aria-labelledby="stat-title">
-          <div className="side-head">
-            <h2 id="stat-title">이 배너 기록</h2>
-            {rec.pulls > 0 && (
-              <button type="button" className="btn" onClick={reset}>
-                <Icon name="reset" />
-                초기화
-              </button>
+      <section className="sim-record panel glass" aria-labelledby="stat-title">
+        <div className="side-head">
+          <h2 id="stat-title">이 배너 기록</h2>
+          {rec.pulls > 0 && (
+            <button type="button" className="btn" onClick={reset}>
+              <Icon name="reset" />
+              초기화
+            </button>
+          )}
+        </div>
+        <dl className="stats">
+          <div>
+            <dt>총 횟수</dt>
+            <dd>{num(rec.pulls)}회</dd>
+          </div>
+          <div>
+            <dt>쓴 쥬얼</dt>
+            <dd>{num(rec.pulls * JEWELS_PER_PULL)}</dd>
+          </div>
+          <div>
+            <dt>{names[3]}</dt>
+            <dd>
+              {num(rec.counts[2])} <small>{topRate}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>픽업 획득</dt>
+            <dd>{num(pickupGot + Object.values(rec.exchanged).reduce((a, b) => a + b, 0))}</dd>
+          </div>
+        </dl>
+        {(pickups.length > 0 || rec.log.length > 0) && (
+          <div className="sim-record-body">
+            {pickups.length > 0 && (
+              <ul className="sim-pick-got" aria-label="픽업별 획득">
+                {pickups.map((c) => {
+                  const pulled = rec.got[c.id] ?? 0;
+                  const swapped = rec.exchanged[c.id] ?? 0;
+                  return (
+                    <li key={c.id} className={pulled + swapped === 0 ? "none" : undefined}>
+                      <img src={c.art} alt="" loading="lazy" />
+                      <b title={`${c.name} ${c.title}`}>
+                        <SupportTypeIcon type={c.supportType} />
+                        {c.name}
+                      </b>
+                      <span>
+                        {swapped > 0 && <small>교환 {num(swapped)}</small>}
+                        {num(pulled + swapped)}장
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {rec.log.length > 0 && (
+              <ol className="sim-log" aria-label="뽑기 기록">
+                {rec.log.map((l) => (
+                  <li key={l.round}>
+                    <span>
+                      {l.round}번째 · {l.times === 10 ? "10연차" : "단차"}
+                    </span>
+                    <b>{l.top.length ? l.top.join(", ") : `${names[3]} 없음`}</b>
+                  </li>
+                ))}
+              </ol>
             )}
           </div>
-          <dl className="stats">
-            <div>
-              <dt>총 횟수</dt>
-              <dd>{num(rec.pulls)}회</dd>
-            </div>
-            <div>
-              <dt>쓴 쥬얼</dt>
-              <dd>{num(rec.pulls * JEWELS_PER_PULL)}</dd>
-            </div>
-            <div>
-              <dt>{names[3]}</dt>
-              <dd>
-                {num(rec.counts[2])} <small>{topRate}</small>
-              </dd>
-            </div>
-            <div>
-              <dt>픽업 획득</dt>
-              <dd>{num(pickupGot + Object.values(rec.exchanged).reduce((a, b) => a + b, 0))}</dd>
-            </div>
-          </dl>
-          {pickups.length > 0 && (
-            <ul className="sim-pick-got" aria-label="픽업별 획득">
-              {pickups.map((c) => {
-                const pulled = rec.got[c.id] ?? 0;
-                const swapped = rec.exchanged[c.id] ?? 0;
-                return (
-                  <li key={c.id} className={pulled + swapped === 0 ? "none" : undefined}>
-                    <img src={c.art} alt="" loading="lazy" />
-                    <b title={`${c.name} ${c.title}`}>
-                      <SupportTypeIcon type={c.supportType} />
-                      {c.name}
-                    </b>
-                    <span>
-                      {swapped > 0 && <small>교환 {num(swapped)}</small>}
-                      {num(pulled + swapped)}장
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {rec.log.length > 0 && (
-            <ol className="sim-log">
-              {rec.log.map((l) => (
-                <li key={l.round}>
-                  <span>
-                    {l.round}번째 · {l.times === 10 ? "10연차" : "단차"}
-                  </span>
-                  <b>{l.top.length ? l.top.join(", ") : `${names[3]} 없음`}</b>
-                </li>
-              ))}
-            </ol>
-          )}
-        </section>
-
-      </aside>
+        )}
+      </section>
       {reveal && <GachaReveal key={reveal.key} run={reveal} lane={lane} names={names} tagOf={(c) => (c.pickup ? "픽업" : null)} onClose={closeReveal} retry={reveal.cards.length === 10 ? { label: "10연차 다시", onClick: () => pull(10) } : { label: "단차 다시", onClick: () => pull(1) }} />}
     </div>
   );

@@ -1,9 +1,4 @@
 /* 뽑기 연출: 문·카드가 한번에 깔리고 한 장씩 열린다 */
-.sim-opts {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 8px;
-}
 .gr {
   position: fixed;
   inset: 0;
@@ -29,7 +24,7 @@
   right: 16px;
   z-index: 3;
   padding: 7px 14px;
-  border-radius: 999px;
+  border-radius: 10px;
   font-family: var(--title);
   font-size: 13px;
   background: rgba(255, 255, 255, 0.1);

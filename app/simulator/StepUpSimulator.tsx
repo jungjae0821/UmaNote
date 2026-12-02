@@ -109,7 +109,6 @@ export function StepUpSimulator({
   const ids = useMemo(() => new Set(candidates.map((c) => c.id)), [candidates]);
   const byId = useMemo(() => new Map(candidates.map((c) => [c.id, c])), [candidates]);
   const [rec, setRec] = useState<Record_>(empty);
-  const [results, setResults] = useState<{ card: PoolCard; key: string }[]>([]);
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
   const closeReveal = useCallback(() => setReveal(null), []);
@@ -168,15 +167,13 @@ export function StepUpSimulator({
         log: [{ lap: lapNo + 1, step: stepNo + 1, top: cards.filter((c) => c.rarity === 3).map((c) => c.name) }, ...r.log].slice(0, 30),
       };
     });
-    setResults(cards.map((card, i) => ({ card, key: `${lapNo}-${stepNo}-${i}` })));
-    if (fx.shouldPlay()) setReveal({ key: `${lapNo}-${stepNo}`, cards });
+    setReveal({ key: `${lapNo}-${stepNo}`, cards, instant: !fx.shouldPlay() });
   }
 
   function reset() {
     if (!window.confirm("이 스텝업의 뽑기 기록과 고른 카드를 지울까요?")) return;
     saveOne(banner.id, null);
     setRec(empty());
-    setResults([]);
   }
 
   const q = query.trim().toLowerCase();
@@ -188,185 +185,100 @@ export function StepUpSimulator({
 
   return (
     <div className="sim">
-      <div className="sim-main stack">
-        <section className="sim-banner panel glass">
-          {banner.art ? <img src={banner.art} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden />}
-          <div>
-            <div className="sim-b-top">
-              <span className="sim-period">
-                {formatFull(banner.startKr)} ~ {formatFull(banner.endKr)}
-              </span>
-              {showEstimate(true, banner.startKr) && <span className="tag">날짜 예상</span>}
-              {status.state !== "ended" && <span className={`chip${status.urgent ? " urgent" : ""}`}>{status.text}</span>}
-            </div>
-            <p className="su-desc">
-              {topName} {STEP_UP_PICKS}종을 직접 고르면 그 {STEP_UP_PICKS}종만 {topName}로 나옵니다. 유료 쥬얼 전용, 1인 {banner.laps}바퀴 · 1바퀴 {num(lapCost)}개.
-            </p>
+      <section className="sim-banner panel glass">
+        {banner.art ? <img src={banner.art} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden />}
+        <div>
+          <div className="sim-b-top">
+            <span className="sim-period">
+              {formatFull(banner.startKr)} ~ {formatFull(banner.endKr)}
+            </span>
+            {showEstimate(true, banner.startKr) && <span className="tag">날짜 예상</span>}
+            {status.state !== "ended" && <span className={`chip${status.urgent ? " urgent" : ""}`}>{status.text}</span>}
           </div>
-        </section>
+          <p className="su-desc">
+            {topName} {STEP_UP_PICKS}종을 직접 고르면 그 {STEP_UP_PICKS}종만 {topName}로 나옵니다. 유료 쥬얼 전용, 1인 {banner.laps}바퀴 · 1바퀴 {num(lapCost)}개.
+          </p>
+        </div>
+      </section>
 
-        <section className="panel glass" aria-labelledby="su-steps-title">
-          <div className="side-head">
-            <h2 id="su-steps-title">단계</h2>
-            <p>
-              {finished ? (
-                <b>모두 뽑음</b>
-              ) : (
-                <>
-                  <b>{rec.lap + 1}</b> / {banner.laps}바퀴
-                </>
-              )}
-            </p>
-          </div>
-          <ol className="su-steps">
-            {banner.steps.map((s, i) => (
-              <li key={i} className={!finished && i === rec.step ? "now" : !finished && i < rec.step ? "done" : undefined}>
-                <b>STEP {i + 1}</b>
-                <span>{num(s.cost)}</span>
-                <small>{bonusLabel(s.bonus, banner.lane)}</small>
-              </li>
-            ))}
-          </ol>
-          <div className="sim-actions su-actions">
-            <button type="button" className="pull-btn ten" onClick={pull} disabled={!ready || finished || mid.length === 0 || low.length === 0}>
-              {finished ? "모든 바퀴를 뽑았습니다" : `STEP ${rec.step + 1} 10연차`}
-              {!finished && (
-                <small>
-                  유료 쥬얼 {num(current.cost)} · 10번째 {bonusLabel(current.bonus, banner.lane)}
-                </small>
-              )}
-            </button>
-          </div>
-          <div className="sim-opts">
-            <button type="button" className="filter-chip" aria-pressed={fx.on} onClick={fx.toggle}>
-              뽑기 연출
-            </button>
-          </div>
-          {!ready && !finished && (
+      <section className="panel glass" aria-labelledby="su-steps-title">
+        <div className="side-head">
+          <h2 id="su-steps-title">단계</h2>
+          <p>
+            {finished ? (
+              <b>모두 뽑음</b>
+            ) : (
+              <>
+                <b>{rec.lap + 1}</b> / {banner.laps}바퀴
+              </>
+            )}
+          </p>
+        </div>
+        <ol className="su-steps">
+          {banner.steps.map((s, i) => (
+            <li key={i} className={!finished && i === rec.step ? "now" : !finished && i < rec.step ? "done" : undefined}>
+              <b>STEP {i + 1}</b>
+              <span>{num(s.cost)}</span>
+              <small>{bonusLabel(s.bonus, banner.lane)}</small>
+            </li>
+          ))}
+        </ol>
+        <div className="sim-actions su-actions">
+          <button type="button" className="pull-btn ten" onClick={pull} disabled={!ready || finished || mid.length === 0 || low.length === 0}>
+            {finished ? "모든 바퀴를 뽑았습니다" : `STEP ${rec.step + 1} 10연차`}
+            {!finished && (
+              <small>
+                유료 쥬얼 {num(current.cost)} · 10번째 {bonusLabel(current.bonus, banner.lane)}
+              </small>
+            )}
+          </button>
+        </div>
+        <div className="sim-ceil-foot">
+          {!ready && !finished ? (
             <p className="su-hint">
               아래에서 {topName} {STEP_UP_PICKS}종을 고르고, 그중 STEP 5에서 확정으로 받을 카드를 정하면 뽑을 수 있습니다. ({rec.chosen.length}/{STEP_UP_PICKS})
             </p>
+          ) : (
+            <span />
           )}
-          <div className="sim-results" aria-live="polite">
-            {results.length === 0 ? (
-              <p className="empty">단계를 뽑으면 나온 {banner.lane === "train" ? "우마무스메" : "카드"}가 여기에 나옵니다.</p>
-            ) : (
-              <ol className="rc-list">
-                {results.map(({ card, key }, i) => (
-                  <li key={key} className={`rc r${card.rarity}`} style={{ animationDelay: `${i * 40}ms` }}>
-                    <span className="rc-art">
-                      <img src={card.art} alt="" />
-                      <span className="rc-rarity">{names[card.rarity]}</span>
-                      {card.id === rec.target && <span className="rc-pick">확정 카드</span>}
-                    </span>
-                    <b title={`${card.name} ${card.title}`}>
-                      <SupportTypeIcon type={card.supportType} />
-                      {card.name}
-                    </b>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        </section>
+          <button type="button" className="filter-chip" aria-pressed={fx.on} onClick={fx.toggle}>
+            뽑기 연출
+          </button>
+        </div>
+      </section>
 
-        <section className="panel glass" aria-labelledby="su-pick-title">
-          <div className="side-head">
-            <h2 id="su-pick-title">
-              {topName} {STEP_UP_PICKS}종 고르기
-            </h2>
-            <p>
-              <b>{rec.chosen.length}</b> / {STEP_UP_PICKS}
-            </p>
-          </div>
-          {locked && <p className="su-hint">이번 바퀴를 다 뽑을 때까지는 고른 카드를 바꿀 수 없습니다.</p>}
-          {chosenCards.length > 0 && (
-            <ul className="su-chosen" aria-label="고른 카드">
-              {chosenCards.map((c) => (
-                <li key={c.id}>
-                  <img src={c.art} alt="" loading="lazy" />
-                  <b title={`${c.name} ${c.title}`}>
-                    <SupportTypeIcon type={c.supportType} />
-                    {c.name}
-                  </b>
-                  <button
-                    type="button"
-                    className="filter-chip"
-                    aria-pressed={rec.target === c.id}
-                    disabled={finished}
-                    onClick={() => update((r) => ({ ...r, target: c.id }))}
-                    title="STEP 5에서 확정으로 받을 카드"
-                  >
-                    {rec.target === c.id ? "확정 카드" : "확정으로"}
-                  </button>
-                  {!locked && (
-                    <button type="button" className="icon-btn su-remove" onClick={() => toggle(c.id)} aria-label={`${c.name} 빼기`}>
-                      <Icon name="close" />
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
+      <section className="sim-record panel glass" aria-labelledby="su-stat-title">
+        <div className="side-head">
+          <h2 id="su-stat-title">이 스텝업 기록</h2>
+          {(rec.pulls > 0 || rec.chosen.length > 0) && (
+            <button type="button" className="btn" onClick={reset}>
+              <Icon name="reset" />
+              초기화
+            </button>
           )}
-          <label className="field su-search">
-            <span>
-              {formatFull(banner.topCutoffJp + SERVER_GAP_DAYS)}까지 가챠로 출시된 {topName} {num(candidates.length)}종
-            </span>
-            <input className="input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="이름·의상으로 찾기" />
-          </label>
-          {excluded.length > 0 && <p className="su-hint">공지에서 뺀 카드: {excluded.join(", ")}</p>}
-          <ul className="su-cands">
-            {shown.map((c) => {
-              const on = rec.chosen.includes(c.id);
-              return (
-                <li key={c.id}>
-                  <button type="button" aria-pressed={on} disabled={locked || finished || (!on && rec.chosen.length >= STEP_UP_PICKS)} onClick={() => toggle(c.id)} title={`${c.name} ${c.title}`}>
-                    <img src={c.art} alt="" loading="lazy" />
-                    <span>
-                      <SupportTypeIcon type={c.supportType} />
-                      {c.name}
-                    </span>
-                    <small>{c.title}</small>
-                  </button>
-                </li>
-              );
-            })}
-            {shown.length === 0 && <li className="empty">찾는 카드가 없습니다.</li>}
-          </ul>
-        </section>
-      </div>
-
-      <aside className="sim-side stack">
-        <section className="panel glass" aria-labelledby="su-stat-title">
-          <div className="side-head">
-            <h2 id="su-stat-title">이 스텝업 기록</h2>
-            {(rec.pulls > 0 || rec.chosen.length > 0) && (
-              <button type="button" className="btn" onClick={reset}>
-                <Icon name="reset" />
-                초기화
-              </button>
-            )}
+        </div>
+        <dl className="stats">
+          <div>
+            <dt>총 횟수</dt>
+            <dd>{num(rec.pulls)}회</dd>
           </div>
-          <dl className="stats">
-            <div>
-              <dt>총 횟수</dt>
-              <dd>{num(rec.pulls)}회</dd>
-            </div>
-            <div>
-              <dt>쓴 유료 쥬얼</dt>
-              <dd>{num(rec.spent)}</dd>
-            </div>
-            <div>
-              <dt>{names[3]}</dt>
-              <dd>
-                {num(rec.counts[2])} <small>{topRate}</small>
-              </dd>
-            </div>
-            <div>
-              <dt>확정 카드 획득</dt>
-              <dd>{num(targetGot)}</dd>
-            </div>
-          </dl>
+          <div>
+            <dt>쓴 유료 쥬얼</dt>
+            <dd>{num(rec.spent)}</dd>
+          </div>
+          <div>
+            <dt>{names[3]}</dt>
+            <dd>
+              {num(rec.counts[2])} <small>{topRate}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>확정 카드 획득</dt>
+            <dd>{num(targetGot)}</dd>
+          </div>
+        </dl>
+        {((chosenCards.length > 0 && rec.pulls > 0) || rec.log.length > 0) && (
+          <div className="sim-record-body">
           {chosenCards.length > 0 && rec.pulls > 0 && (
             <ul className="sim-pick-got" aria-label="고른 카드별 획득">
               {chosenCards.map((c) => (
@@ -393,11 +305,78 @@ export function StepUpSimulator({
               ))}
             </ol>
           )}
-        </section>
+          </div>
+        )}
         <p className="su-note">
-          공지에 제공 비율이 없어 일반 가챠와 같은 {names[3]} 3% · {names[2]} 18% · {names[1]} 79%로 계산하고, 같은 등급 안에서는 똑같이 나눴습니다. 천장 포인트는 쌓이지 않습니다.
+        공지에 제공 비율이 없어 일반 가챠와 같은 {names[3]} 3% · {names[2]} 18% · {names[1]} 79%로 계산하고, 같은 등급 안에서는 똑같이 나눴습니다. 천장 포인트는 쌓이지 않습니다.
         </p>
-      </aside>
+      </section>
+
+      <section className="panel glass" aria-labelledby="su-pick-title">
+        <div className="side-head">
+          <h2 id="su-pick-title">
+            {topName} {STEP_UP_PICKS}종 고르기
+          </h2>
+          <p>
+            <b>{rec.chosen.length}</b> / {STEP_UP_PICKS}
+          </p>
+        </div>
+        {locked && <p className="su-hint">이번 바퀴를 다 뽑을 때까지는 고른 카드를 바꿀 수 없습니다.</p>}
+        {chosenCards.length > 0 && (
+          <ul className="su-chosen" aria-label="고른 카드">
+            {chosenCards.map((c) => (
+              <li key={c.id}>
+                <img src={c.art} alt="" loading="lazy" />
+                <b title={`${c.name} ${c.title}`}>
+                  <SupportTypeIcon type={c.supportType} />
+                  {c.name}
+                </b>
+                <button
+                  type="button"
+                  className="filter-chip"
+                  aria-pressed={rec.target === c.id}
+                  disabled={finished}
+                  onClick={() => update((r) => ({ ...r, target: c.id }))}
+                  title="STEP 5에서 확정으로 받을 카드"
+                >
+                  {rec.target === c.id ? "확정 카드" : "확정으로"}
+                </button>
+                {!locked && (
+                  <button type="button" className="icon-btn su-remove" onClick={() => toggle(c.id)} aria-label={`${c.name} 빼기`}>
+                    <Icon name="close" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        <label className="field su-search">
+          <span>
+            {formatFull(banner.topCutoffJp + SERVER_GAP_DAYS)}까지 가챠로 출시된 {topName} {num(candidates.length)}종
+          </span>
+          <input className="input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="이름·의상으로 찾기" />
+        </label>
+        {excluded.length > 0 && <p className="su-hint">공지에서 뺀 카드: {excluded.join(", ")}</p>}
+        <ul className="su-cands">
+          {shown.map((c) => {
+            const on = rec.chosen.includes(c.id);
+            return (
+              <li key={c.id}>
+                <button type="button" aria-pressed={on} disabled={locked || finished || (!on && rec.chosen.length >= STEP_UP_PICKS)} onClick={() => toggle(c.id)} title={`${c.name} ${c.title}`}>
+                  <img src={c.art} alt="" loading="lazy" />
+                  <span>
+                    <SupportTypeIcon type={c.supportType} />
+                    {c.name}
+                  </span>
+                  <small>{c.title}</small>
+                </button>
+              </li>
+            );
+          })}
+          {shown.length === 0 && <li className="empty">찾는 카드가 없습니다.</li>}
+        </ul>
+      </section>
+
       {reveal && <GachaReveal key={reveal.key} run={reveal} lane={banner.lane} names={names} tagOf={(c) => (c.id === rec.target ? "확정 카드" : null)} onClose={closeReveal} retry={finished ? null : { label: `STEP ${rec.step + 1} 뽑기`, onClick: pull }} />}
     </div>
   );
