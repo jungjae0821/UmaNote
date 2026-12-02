@@ -34,7 +34,7 @@ export function LegendRivals({ rivals, today }: { rivals: LegendRival[]; today: 
                   {formatMdTime(r.startTs)} ~ {formatMdTime(r.endTs)}
                 </span>
               </div>
-              <Live start={r.start} end={r.end} today={today} />
+              <Live start={r.start} end={r.end} today={today} startTs={r.startTs} endTs={r.endTs} />
             </div>
             {r.stats.length === 5 && (
               <dl className="evd-boss">

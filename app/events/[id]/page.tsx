@@ -104,7 +104,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           <div className="panel glass">
             <div className="ev-card-top">
               <span className={`ev-kind k-${e.kind}`}>{EVENT_KIND_NAME[e.kind]}</span>
-              <Live start={e.start} end={e.end} today={today} />
+              <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
             </div>
             <p className="evd-period">
               {formatFull(e.start)} {timeOf(e.startTs)} ~ {formatFull(e.end)} {timeOf(e.endTs)}

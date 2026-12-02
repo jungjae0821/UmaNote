@@ -95,7 +95,11 @@ export function relative(
   startDay: number,
   endDay: number,
   today: number,
+  /** 시작·종료 시각과 지금 시각(유닉스 초)을 주면, 날짜 중간에 끝나거나 시작하는 것도 시각으로 판정한다 */
+  at?: { now: number; startTs?: number; endTs?: number },
 ): { state: "live" | "soon" | "ended"; text: string; urgent: boolean } {
+  if (at?.endTs !== undefined && at.now > at.endTs) return { state: "ended", text: "종료", urgent: false };
+  if (at?.startTs !== undefined && at.now < at.startTs && today >= startDay) return { state: "soon", text: "오늘 시작", urgent: false };
   if (today < startDay) {
     const n = startDay - today;
     return { state: "soon", text: n === 1 ? "내일 시작" : `${n}일 후 시작`, urgent: false };

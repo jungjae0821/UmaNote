@@ -15,7 +15,8 @@ import "./home.css";
 // 홈은 1시간마다 다시 그린다 (최근 영상도 1시간마다 새로 받음)
 export const revalidate = 3600;
 
-const isLive = (b: { start: number; end: number }, today: number) => b.start <= today && today <= b.end;
+// 이벤트는 날짜 중간(예: 04:59)에 끝나기도 해서 시각으로 판정한다
+const isLive = (e: { startTs: number; endTs: number }, now: number) => e.startTs <= now && now <= e.endTs;
 
 export default async function Home() {
   const today = todayKr();
@@ -39,10 +40,10 @@ export default async function Home() {
   const pickupEnd = Math.min(...liveBanners.map((b) => b.end));
 
   const story = events.filter((e) => e.kind === "story");
-  const liveStory = story.find((e) => isLive(e, today));
-  const nextStory = story.find((e) => e.start > today);
+  const liveStory = story.find((e) => isLive(e, now));
+  const nextStory = story.find((e) => e.startTs > now);
   const races = events
-    .filter((e) => (e.kind === "cm" || e.kind === "loh" || e.kind === "legend") && e.end >= today && e.start <= today + 45)
+    .filter((e) => (e.kind === "cm" || e.kind === "loh" || e.kind === "legend") && e.endTs >= now && e.start <= today + 45)
     .slice(0, 4);
   const birthdays = upcomingBirthdays(characters, today, 5);
   // 히어로 바탕은 보너스 캐릭터의 대표색으로
@@ -53,7 +54,7 @@ export default async function Home() {
   };
   // 진행 중인 스토리 이벤트와 배너가 있는 다른 이벤트를 돌려 보여준다. 하나도 없으면 다음 스토리 이벤트
   const liveOthers = events
-    .filter((e) => e.kind !== "story" && e.banner && isLive(e, today))
+    .filter((e) => e.kind !== "story" && e.banner && isLive(e, now))
     .sort((a, b) => a.end - b.end);
   const liveHero = [...(liveStory ? [liveStory] : []), ...liveOthers];
   const heroEvents = liveHero.length ? liveHero : nextStory ? [nextStory] : [];
@@ -63,6 +64,8 @@ export default async function Home() {
     name: e.name,
     start: e.start,
     end: e.end,
+    startTs: e.startTs,
+    endTs: e.endTs,
     art: e.kind === "story" ? e.art : undefined,
     banner: e.banner,
     background: e.kind === "story" ? storyBackground(e) : undefined,
@@ -207,7 +210,7 @@ export default async function Home() {
                           ))}
                         </span>
                       )}
-                      <Live start={e.start} end={e.end} today={today} />
+                      <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
                     </Link>
                   ))}
                 </div>
@@ -233,7 +236,7 @@ export default async function Home() {
                     </p>
                     <p className="row-sub">{liveStory.name} 보상</p>
                   </div>
-                  <Live start={liveStory.start} end={liveStory.end} today={today} />
+                  <Live start={liveStory.start} end={liveStory.end} today={today} startTs={liveStory.startTs} endTs={liveStory.endTs} />
                 </div>
               )}
               {nextStory && (
@@ -245,7 +248,7 @@ export default async function Home() {
                       {EVENT_KIND_NAME.story} · {formatMd(nextStory.start)} ~ {formatMd(nextStory.end)}
                     </p>
                   </div>
-                  <Live start={nextStory.start} end={nextStory.end} today={today} />
+                  <Live start={nextStory.start} end={nextStory.end} today={today} startTs={nextStory.startTs} endTs={nextStory.endTs} />
                 </div>
               )}
             </div>

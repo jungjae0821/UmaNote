@@ -24,3 +24,18 @@ export function useToday(serverToday: number): number {
   }, [serverToday]);
   return today;
 }
+
+/**
+ * 지금 시각(유닉스 초). 첫 화면은 서버 HTML과 맞추려고 null로 그리고, 마운트한 뒤 브라우저 시계로 채운다.
+ * 이벤트처럼 날짜 중간(예: 04:59)에 끝나는 것을 시각으로 판정할 때 쓴다. 1분마다 다시 읽는다
+ */
+export function useNow(): number | null {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    const tick = () => setNow(Math.floor(Date.now() / 1000));
+    tick();
+    const timer = window.setInterval(tick, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}

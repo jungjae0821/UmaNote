@@ -11,6 +11,8 @@ export type HeroSlide = {
   name: string;
   start: number;
   end: number;
+  startTs: number;
+  endTs: number;
   /** 스토리 이벤트 일러스트(박스를 꽉 채운다) */
   art?: string;
   /** 공지 배너(936×228). 흐린 배경 위 가운데에 놓는다 */
@@ -82,7 +84,7 @@ export function HeroCarousel({ slides, today: serverToday }: { slides: HeroSlide
             <div className="hero-over">
               <div>
                 <p className="hero-kind">
-                  {s.kindName} · {formatMd(s.start)} ~ {formatMd(s.end)} · <Live start={s.start} end={s.end} today={today} dark />
+                  {s.kindName} · {formatMd(s.start)} ~ {formatMd(s.end)} · <Live start={s.start} end={s.end} today={today} startTs={s.startTs} endTs={s.endTs} dark />
                 </p>
                 <h3 className="hero-name">{s.name}</h3>
               </div>
