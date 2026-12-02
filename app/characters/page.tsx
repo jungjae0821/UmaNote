@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { todayKr } from "@/lib/dates";
 import { getBanners, getCards, getPendingCards } from "@/lib/gametora";
 import { krRelease } from "@/lib/release";
 import { CharactersView, type ListCard } from "./CharactersView";
@@ -9,7 +8,6 @@ export const metadata: Metadata = { title: "도감" };
 export const revalidate = 43200;
 
 export default async function CharactersPage() {
-  const today = todayKr();
   const all = await getCards();
   const [banners, pending] = await Promise.all([getBanners(all), getPendingCards(all)]);
   const cards: ListCard[] = all.map((c) => {
@@ -22,6 +20,7 @@ export default async function CharactersPage() {
       rarity: c.rarity,
       art: c.art,
       releaseKr: kr.day,
+      releaseAt: kr.releaseAt,
       newUntil: kr.newUntil,
       obtained: c.obtained,
       supportType: c.supportType,
@@ -38,6 +37,7 @@ export default async function CharactersPage() {
       rarity: p.rarity,
       art: p.art,
       releaseKr: p.start,
+      releaseAt: p.startTs,
       newUntil: p.endTs,
       obtained: "gacha",
       href: p.href,
@@ -49,7 +49,7 @@ export default async function CharactersPage() {
       <div className="page-head">
         <h1>도감</h1>
       </div>
-      <CharactersView cards={cards} today={today} serverNow={Math.floor(Date.now() / 1000)} />
+      <CharactersView cards={cards} serverNow={Math.floor(Date.now() / 1000)} />
     </>
   );
 }

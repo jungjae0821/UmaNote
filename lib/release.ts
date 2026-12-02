@@ -8,6 +8,8 @@ const NEW_DAYS_WITHOUT_BANNER = 14;
 export type KrRelease = {
   /** 한국서버 출시일(확정 또는 가챠 일정). 모르면 null */
   day: number | null;
+  /** 이 시각(유닉스 초)부터 출시로 본다. 첫 픽업이 열리는 시각(보통 시작일 12:00), 픽업이 없으면 출시일 0시 */
+  releaseAt: number | null;
   /** 이 시각(유닉스 초)까지 신규로 표시. 첫 픽업 배너가 닫히는 시각(종료일 11:59:59) */
   newUntil: number | null;
   /** 날짜가 gametora 추정 배너에서 온 것 */
@@ -18,18 +20,21 @@ export type KrRelease = {
 export function krRelease(card: Card, banners: Banner[]): KrRelease {
   const first = banners.find((b) => b.lane === card.lane && b.pickups.some((p) => p.card.id === card.id));
   const day = card.releaseKr ?? first?.start ?? null;
-  if (day === null) return { day: null, newUntil: null, estimated: false };
+  if (day === null) return { day: null, releaseAt: null, newUntil: null, estimated: false };
   const sameTime = first && first.start <= day + 1 && first.end >= day;
+  const midnight = noonTimestamp(day) - 12 * 3600;
   return {
     day,
+    // 픽업은 시작일 정오에 열리므로 그때 '예정'을 떼고 '신규'를 붙인다
+    releaseAt: sameTime ? Math.max(first.startTs, midnight) : midnight,
     // 픽업은 종료일 정오에 닫히므로 날짜가 아니라 시각으로 끊는다. 픽업 없는 카드는 기간 마지막 날 자정 직전까지
     newUntil: sameTime ? first.endTs : noonTimestamp(day + NEW_DAYS_WITHOUT_BANNER) - 12 * 3600 - 1,
     estimated: card.releaseKr === null && !!first?.estimated,
   };
 }
 
-/** 위 결과를 오늘·지금(유닉스 초) 기준 상태로: 예정 · 신규 · 출시 */
-export function releaseState(r: KrRelease, today: number, now: number): "upcoming" | "new" | "released" {
-  if (r.day === null || r.day > today) return "upcoming";
+/** 위 결과를 지금(유닉스 초) 기준 상태로: 예정 · 신규 · 출시 */
+export function releaseState(r: KrRelease, now: number): "upcoming" | "new" | "released" {
+  if (r.releaseAt === null || now < r.releaseAt) return "upcoming";
   return r.newUntil !== null && now <= r.newUntil ? "new" : "released";
 }

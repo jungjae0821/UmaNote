@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { Lane, SupportType } from "@/lib/gametora";
 import "./characters.css";
-import { useNow, useToday } from "@/lib/useToday";
+import { useNow } from "@/lib/useToday";
 
 export type ListCard = {
   id: number;
@@ -18,6 +18,8 @@ export type ListCard = {
   art: string | null;
   /** 한국서버 출시일(확정 또는 가챠 일정) */
   releaseKr: number | null;
+  /** 이 시각(유닉스 초)부터 출시. 첫 픽업이 열리는 시작일 12:00 */
+  releaseAt: number | null;
   /** 이 시각(유닉스 초)까지 신규 표시. 첫 픽업이 닫히는 종료일 11:59:59 */
   newUntil: number | null;
   obtained: string;
@@ -102,9 +104,8 @@ function Group({ title, children, defaultOpen = false }: { title: string; childr
   );
 }
 
-export function CharactersView({ cards, today: serverToday, serverNow }: { cards: ListCard[]; today: number; serverNow: number }) {
-  const today = useToday(serverToday);
-  // 첫 화면은 서버가 그린 시각으로 맞추고, 마운트 뒤 브라우저 시계로 바꿔 정오에 픽업이 닫히면 바로 딱지를 뗀다
+export function CharactersView({ cards, serverNow }: { cards: ListCard[]; serverNow: number }) {
+  // 첫 화면은 서버가 그린 시각으로 맞추고, 마운트 뒤 브라우저 시계로 바꿔 정오에 픽업이 열리고 닫힐 때 바로 딱지를 바꾼다
   const now = useNow() ?? serverNow;
   const [restore] = useState(() => (poppedBack ? saved : null));
   const [f, setF] = useState<Filters>(restore?.f ?? EMPTY);
@@ -129,7 +130,7 @@ export function CharactersView({ cards, today: serverToday, serverNow }: { cards
   }, []);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const isUpcoming = (c: ListCard) => c.releaseKr === null || c.releaseKr > today;
+  const isUpcoming = (c: ListCard) => c.releaseAt === null || now < c.releaseAt;
   const isNew = (c: ListCard) => !isUpcoming(c) && c.newUntil !== null && now <= c.newUntil;
 
   const list = useMemo(() => {
@@ -153,7 +154,7 @@ export function CharactersView({ cards, today: serverToday, serverNow }: { cards
           (isUpcoming(b) ? -Infinity : (b.releaseKr as number)) - (isUpcoming(a) ? -Infinity : (a.releaseKr as number)) ||
             b.id - a.id,
     );
-  }, [cards, f, query, sort, today]);
+  }, [cards, f, query, sort, now]);
 
   const RARITY_LABEL = f.lane === "support" ? ["", "R", "SR", "SSR"] : f.lane === "train" ? ["", "★1", "★2", "★3"] : ["", "★1·R", "★2·SR", "★3·SSR"];
   const active = JSON.stringify(f) !== JSON.stringify(EMPTY);
