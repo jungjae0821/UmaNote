@@ -18,21 +18,6 @@
     opacity: 0;
   }
 }
-.gr-skip {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 3;
-  padding: 7px 14px;
-  border-radius: 10px;
-  font-family: var(--title);
-  font-size: 13px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-.gr-skip:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
 
 /* ── 게임 게이트 문 (public/gacha/character.webp: 무지개 왼쪽·무지개 오른쪽·금색 왼쪽·은색 오른쪽 4칸) ── */
 .gr-door {
@@ -180,23 +165,68 @@
 .gr-back {
   position: absolute;
   inset: 0;
+  border-radius: 6%/4.5%;
+  transform: rotateY(180deg);
+}
+.gr-bw {
+  position: absolute;
+  inset: 0;
   display: grid;
   place-items: center;
   border-radius: 6%/4.5%;
-  transform: rotateY(180deg);
   background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px), linear-gradient(160deg, #3b4872, #1b2137);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), inset 0 0 0 7px #1b2137, inset 0 0 0 8px rgba(255, 255, 255, 0.12);
 }
-.gr-back::after {
+.gr-bw::after {
   content: "★";
   font-size: 26px;
   color: rgba(255, 255, 255, 0.3);
 }
-.gr-card.r2 .gr-back {
-  box-shadow: inset 0 0 0 2px #ffd25e, inset 0 0 0 7px #1b2137, inset 0 0 0 8px rgba(255, 210, 94, 0.4);
+/* 뒷면 테두리도 게임 프레임: R에서 시작해 등급만큼 SR·SSR로 바뀐다 */
+.gr-bw img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
 }
-.gr-card.r3 .gr-back {
-  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 7px #1b2137, inset 0 0 0 8px rgba(255, 255, 255, 0.5), 0 0 18px rgba(255, 210, 94, 0.6);
+.gr-bw .sr,
+.gr-bw .ssr {
+  opacity: 0;
+}
+.support .gr-card.r2 .gr-bw,
+.support .gr-card.r3 .gr-bw {
+  animation: gr-squeeze var(--sq) var(--u1) ease-in-out;
+}
+.support .gr-card.r3 .gr-bw {
+  animation: gr-squeeze var(--sq) var(--u1) ease-in-out, gr-squeeze2 var(--sq) var(--u2) ease-in-out;
+}
+.support .gr-card.r2 .gr-bw .sr,
+.support .gr-card.r3 .gr-bw .sr {
+  animation: gr-step 0.01s calc(var(--u1) + var(--sq) / 2) both;
+}
+.support .gr-card.r3 .gr-bw .ssr {
+  animation: gr-step 0.01s calc(var(--u2) + var(--sq) / 2) both;
+}
+.support .gr-card::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: -12%;
+  right: -12%;
+  top: -8%;
+  aspect-ratio: 3 / 4;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95), rgba(255, 236, 170, 0.5) 40%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+}
+.support .gr-card.r2::before {
+  animation: gr-pop var(--sq) var(--u1) ease-out;
+}
+.support .gr-card.r3::before {
+  animation: gr-pop var(--sq) var(--u1) ease-out, gr-pop2 var(--sq) var(--u2) ease-out;
+}
+.support .gr-card.r3 {
+  animation: gr-card-in 0.3s var(--ease) both, gr-jump var(--sq) var(--u2) ease-out;
 }
 
 /* 육성 우마무스메: 카드마다 작은 게이트가 등급 색으로 닫혀 있다가 열린다 */

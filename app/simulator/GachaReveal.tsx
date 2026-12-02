@@ -15,11 +15,11 @@ const FLIP_DUR = 0.45;
 /** 육성 게이트가 한 단계(은→금, 금→무지개) 바뀌는 데 쓰는 시간 */
 const STAGE = 0.42;
 
-/** 카드마다 문 색이 바뀌는 시각(u1, u2)과 열리는 시각(t). 육성은 앞 카드의 변화가 끝나야 다음 문이 움직인다 */
-function timeline(cards: PoolCard[], lane: Lane) {
+/** 카드마다 문·뒷면 색이 바뀌는 시각(u1, u2)과 열리는 시각(t). 앞 카드의 변화가 끝나야 다음 카드가 움직인다 */
+function timeline(cards: PoolCard[]) {
   let cursor = FLIP_START;
   return cards.map((c) => {
-    const ups = lane === "train" ? c.rarity - 1 : 0;
+    const ups = c.rarity - 1;
     const u1 = cursor;
     const u2 = cursor + STAGE;
     const t = cursor + ups * STAGE;
@@ -75,7 +75,7 @@ export function GachaReveal({
   const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const n = run.cards.length;
-  const times = timeline(run.cards, lane);
+  const times = timeline(run.cards);
   const lastFlip = times[n - 1].t + FLIP_DUR;
 
   useEffect(() => {
@@ -119,16 +119,6 @@ export function GachaReveal({
       tabIndex={-1}
       onClick={advance}
     >
-      <button
-        type="button"
-        className="gr-skip"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
-      >
-        건너뛰기
-      </button>
 
       <ol className="gr-cards">
         {run.cards.map((card, i) => {
@@ -143,7 +133,13 @@ export function GachaReveal({
                   {tag && <span className="gr-tag">{tag}</span>}
                 </span>
                 {lane === "support" ? (
-                  <span className="gr-back" aria-hidden />
+                  <span className="gr-back" aria-hidden>
+                  <span className="gr-bw">
+                    <img className="r" src="/gacha/card-r.webp" alt="" />
+                    <img className="sr" src="/gacha/card-sr.webp" alt="" />
+                    <img className="ssr" src="/gacha/card-ssr.webp" alt="" />
+                  </span>
+                </span>
                 ) : (
                   <span className="gr-mini" aria-hidden>
                     <GateDoors />
