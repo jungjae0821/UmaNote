@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { Lane, SupportType } from "@/lib/gametora";
 import "./characters.css";
-import { useToday } from "@/lib/useToday";
+import { useNow, useToday } from "@/lib/useToday";
 
 export type ListCard = {
   id: number;
@@ -18,7 +18,7 @@ export type ListCard = {
   art: string | null;
   /** 한국서버 출시일(확정 또는 가챠 일정) */
   releaseKr: number | null;
-  /** 이 날까지 신규 표시 */
+  /** 이 시각(유닉스 초)까지 신규 표시. 첫 픽업이 닫히는 종료일 11:59:59 */
   newUntil: number | null;
   obtained: string;
   supportType?: SupportType;
@@ -102,8 +102,10 @@ function Group({ title, children, defaultOpen = false }: { title: string; childr
   );
 }
 
-export function CharactersView({ cards, today: serverToday }: { cards: ListCard[]; today: number }) {
+export function CharactersView({ cards, today: serverToday, serverNow }: { cards: ListCard[]; today: number; serverNow: number }) {
   const today = useToday(serverToday);
+  // 첫 화면은 서버가 그린 시각으로 맞추고, 마운트 뒤 브라우저 시계로 바꿔 정오에 픽업이 닫히면 바로 딱지를 뗀다
+  const now = useNow() ?? serverNow;
   const [restore] = useState(() => (poppedBack ? saved : null));
   const [f, setF] = useState<Filters>(restore?.f ?? EMPTY);
   const [query, setQuery] = useState(restore?.query ?? "");
@@ -128,7 +130,7 @@ export function CharactersView({ cards, today: serverToday }: { cards: ListCard[
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const isUpcoming = (c: ListCard) => c.releaseKr === null || c.releaseKr > today;
-  const isNew = (c: ListCard) => !isUpcoming(c) && c.newUntil !== null && today <= c.newUntil;
+  const isNew = (c: ListCard) => !isUpcoming(c) && c.newUntil !== null && now <= c.newUntil;
 
   const list = useMemo(() => {
     const q = query.trim().replace(/\s/g, "");

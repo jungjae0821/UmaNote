@@ -280,7 +280,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
   const limited = card.lane === "train" && !!debut?.star3Up;
   const character = characters.find((c) => c.charId === card.charId);
   const kr = krRelease(card, banners);
-  const state = releaseState(kr, today);
+  const state = releaseState(kr, today, Math.floor(Date.now() / 1000));
   // 출시일이 오면 '예정'을 떼고 첫 픽업이 끝날 때까지 '신규'. 일정이 없으면 gametora 예상일(일본서버 +476일, 나무위키와 같은 방식).
   // 예상일이 지났는데 한국 일정이 없으면 믿을 수 없어서 버린다
   const predictedDay = predicted.get(`${card.lane}:${card.id}`);

@@ -38,7 +38,7 @@ export default async function CharactersPage() {
       rarity: p.rarity,
       art: p.art,
       releaseKr: p.start,
-      newUntil: p.end,
+      newUntil: p.endTs,
       obtained: "gacha",
       href: p.href,
       pending: true,
@@ -49,7 +49,7 @@ export default async function CharactersPage() {
       <div className="page-head">
         <h1>도감</h1>
       </div>
-      <CharactersView cards={cards} today={today} />
+      <CharactersView cards={cards} today={today} serverNow={Math.floor(Date.now() / 1000)} />
     </>
   );
 }
