@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { ViewBanner } from "@/lib/bannerView";
@@ -9,6 +9,7 @@ import { buildOdds, draw } from "@/lib/gachaDraw";
 import { formatRate, type PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { useToday } from "@/lib/useToday";
+import { GachaReveal, useRevealFx, type RevealRun } from "./GachaReveal";
 
 const STORAGE_KEY = "umanote:sim:v2";
 const JEWELS_PER_PULL = 150;
@@ -87,6 +88,9 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
   const today = useToday(serverToday);
   const [store, setStore] = useState<Store>({});
   const [results, setResults] = useState<{ card: PoolCard; key: number }[]>([]);
+  const [reveal, setReveal] = useState<RevealRun | null>(null);
+  const fx = useRevealFx();
+  const closeReveal = useCallback(() => setReveal(null), []);
   const [round, setRound] = useState(0);
   const [show, setShow] = useState<number[]>([3, 2, 1]);
 
@@ -122,6 +126,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
     });
     setRound(nextRound);
     setResults(cards.map((card, i) => ({ card, key: nextRound * 10 + i })));
+    if (fx.shouldPlay()) setReveal({ key: nextRound, cards });
   }
 
   function exchange(card: PoolCard) {
@@ -190,6 +195,11 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
               <small>
                 {num(JEWELS_PER_PULL * 10)} 쥬얼 · 10번째 {names[2]} 이상
               </small>
+            </button>
+          </div>
+          <div className="sim-opts">
+            <button type="button" className="filter-chip" aria-pressed={fx.on} onClick={fx.toggle}>
+              뽑기 연출
             </button>
           </div>
           {results.length > 0 && (
@@ -327,6 +337,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
         </section>
 
       </aside>
+      {reveal && <GachaReveal key={reveal.key} run={reveal} lane={lane} names={names} tagOf={(c) => (c.pickup ? "픽업" : null)} onClose={closeReveal} retry={reveal.cards.length === 10 ? { label: "10연차 다시", onClick: () => pull(10) } : { label: "단차 다시", onClick: () => pull(1) }} />}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { formatFull, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
@@ -8,6 +8,7 @@ import type { PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, buildStepOdds, pullStep, STEP_UP_PICKS, type StepBonus } from "@/lib/stepUp";
 import { useToday } from "@/lib/useToday";
+import { GachaReveal, useRevealFx, type RevealRun } from "./GachaReveal";
 
 const STORAGE_KEY = "umanote:stepup:v1";
 const RARITY_NAME: Record<Lane, string[]> = { train: ["", "★1", "★2", "★3"], support: ["", "R", "SR", "SSR"] };
@@ -109,6 +110,9 @@ export function StepUpSimulator({
   const byId = useMemo(() => new Map(candidates.map((c) => [c.id, c])), [candidates]);
   const [rec, setRec] = useState<Record_>(empty);
   const [results, setResults] = useState<{ card: PoolCard; key: string }[]>([]);
+  const [reveal, setReveal] = useState<RevealRun | null>(null);
+  const fx = useRevealFx();
+  const closeReveal = useCallback(() => setReveal(null), []);
   const [query, setQuery] = useState("");
   const names = RARITY_NAME[banner.lane];
 
@@ -165,6 +169,7 @@ export function StepUpSimulator({
       };
     });
     setResults(cards.map((card, i) => ({ card, key: `${lapNo}-${stepNo}-${i}` })));
+    if (fx.shouldPlay()) setReveal({ key: `${lapNo}-${stepNo}`, cards });
   }
 
   function reset() {
@@ -230,6 +235,11 @@ export function StepUpSimulator({
                   유료 쥬얼 {num(current.cost)} · 10번째 {bonusLabel(current.bonus, banner.lane)}
                 </small>
               )}
+            </button>
+          </div>
+          <div className="sim-opts">
+            <button type="button" className="filter-chip" aria-pressed={fx.on} onClick={fx.toggle}>
+              뽑기 연출
             </button>
           </div>
           {!ready && !finished && (
@@ -388,6 +398,7 @@ export function StepUpSimulator({
           공지에 제공 비율이 없어 일반 가챠와 같은 {names[3]} 3% · {names[2]} 18% · {names[1]} 79%로 계산하고, 같은 등급 안에서는 똑같이 나눴습니다. 천장 포인트는 쌓이지 않습니다.
         </p>
       </aside>
+      {reveal && <GachaReveal key={reveal.key} run={reveal} lane={banner.lane} names={names} tagOf={(c) => (c.id === rec.target ? "확정 카드" : null)} onClose={closeReveal} retry={finished ? null : { label: `STEP ${rec.step + 1} 뽑기`, onClick: pull }} />}
     </div>
   );
 }

@@ -1,0 +1,471 @@
+/* 뽑기 연출: 문·카드가 한번에 깔리고 한 장씩 열린다 */
+.sim-opts {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.gr {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  background: radial-gradient(ellipse at 50% 55%, rgba(30, 37, 60, 0.97), rgba(5, 7, 12, 0.99));
+  animation: gr-in 0.25s var(--ease) both;
+}
+@keyframes gr-in {
+  from {
+    opacity: 0;
+  }
+}
+.gr-skip {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--title);
+  font-size: 13px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.gr-skip:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ── 게임 게이트 문 (public/gacha/character.webp: 무지개 왼쪽·무지개 오른쪽·금색 왼쪽·은색 오른쪽 4칸) ── */
+.gr-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+}
+.gr-door.l {
+  left: 0;
+  transform-origin: left center;
+}
+.gr-door.r {
+  right: 0;
+  transform-origin: right center;
+}
+.gr-door i {
+  position: absolute;
+  inset: 0;
+  background: url(/gacha/character.webp) no-repeat;
+  background-size: 400% 133.334%;
+  background-position-y: 100%;
+  transform: scaleX(var(--m, 1));
+}
+/* 좌우 반전이 필요한 칸은 --m으로 뒤집는다 (전환 애니메이션이 transform을 덮어써도 유지되도록) */
+.gr-door.l .silver {
+  --m: -1;
+  background-position-x: 100%;
+}
+.gr-door.r .silver {
+  background-position-x: 100%;
+}
+.gr-door.l .gold {
+  background-position-x: 66.667%;
+}
+.gr-door.r .gold {
+  --m: -1;
+  background-position-x: 66.667%;
+}
+.gr-door.l .rainbow {
+  background-position-x: 0%;
+}
+.gr-door.r .rainbow {
+  background-position-x: 33.333%;
+}
+.gr-door .gold,
+.gr-door .rainbow {
+  opacity: 0;
+}
+
+@keyframes gr-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gr-open-l {
+  to {
+    transform: perspective(800px) rotateY(-100deg);
+    opacity: 0;
+  }
+}
+@keyframes gr-open-r {
+  to {
+    transform: perspective(800px) rotateY(100deg);
+    opacity: 0;
+  }
+}
+
+/* ── 카드 공개 ── */
+.gr-cards {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 120px));
+  justify-content: center;
+  gap: 18px 14px;
+  width: min(760px, 100vw);
+  padding: 0 24px;
+}
+.single .gr-cards {
+  grid-template-columns: minmax(0, 200px);
+}
+.gr-card {
+  --fd: 0.45s;
+  --sq: 0.3s;
+  position: relative;
+  perspective: 900px;
+  animation: gr-card-in 0.3s var(--ease) both;
+}
+/* 누르면 남은 카드를 한 번에 공개한다 */
+.gr.all .gr-card {
+  --t: 0s;
+  --u1: 0s;
+  --u2: 0s;
+  --fd: 0.01s;
+  --sq: 0.01s;
+}
+.gr-flip {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+}
+.train .gr-flip {
+  aspect-ratio: 2 / 3;
+}
+.gr-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--solid);
+}
+.gr-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.gr-face .gr-frame {
+  position: absolute;
+  inset: 0;
+  object-fit: fill;
+  pointer-events: none;
+}
+.gr-card.r1 .gr-face > img:first-child {
+  opacity: 0.85;
+}
+
+/* 서포트 카드: 뒷면에서 앞면으로 뒤집히고, 게임 프레임이 등급을 보여준다 */
+.support .gr-flip {
+  transform-style: preserve-3d;
+  animation: gr-flip var(--fd) var(--t) cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.support .gr-face,
+.gr-back {
+  backface-visibility: hidden;
+}
+.support .gr-face {
+  border-radius: 6%/4.5%;
+}
+.gr-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6%/4.5%;
+  transform: rotateY(180deg);
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0 6px, transparent 6px 12px), linear-gradient(160deg, #3b4872, #1b2137);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.18), inset 0 0 0 7px #1b2137, inset 0 0 0 8px rgba(255, 255, 255, 0.12);
+}
+.gr-back::after {
+  content: "★";
+  font-size: 26px;
+  color: rgba(255, 255, 255, 0.3);
+}
+.gr-card.r2 .gr-back {
+  box-shadow: inset 0 0 0 2px #ffd25e, inset 0 0 0 7px #1b2137, inset 0 0 0 8px rgba(255, 210, 94, 0.4);
+}
+.gr-card.r3 .gr-back {
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 7px #1b2137, inset 0 0 0 8px rgba(255, 255, 255, 0.5), 0 0 18px rgba(255, 210, 94, 0.6);
+}
+
+/* 육성 우마무스메: 카드마다 작은 게이트가 등급 색으로 닫혀 있다가 열린다 */
+/* 문 위쪽 모서리가 비어 있어 그림과 등급이 미리 비치지 않게, 문이 열릴 때 앞면을 드러낸다 */
+.train .gr-face {
+  animation: gr-show 0.15s calc(var(--t) + var(--fd) * 0.35) both;
+}
+.gr-mini {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+.gr-mini::before {
+  content: "";
+  position: absolute;
+  inset: 3% 4% 0;
+  border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+  background: radial-gradient(circle at 50% 60%, #fff, #c9d6e8 40%, #3a4566);
+  animation: gr-hide 0.2s calc(var(--t) + var(--fd) * 0.4) both;
+}
+/* 등급이 오를 때마다 문 앞이 번쩍인다 */
+.gr-mini::after {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95), rgba(255, 236, 170, 0.5) 40%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0;
+}
+.gr-card.r2 .gr-mini::after {
+  animation: gr-pop var(--sq) var(--u1) ease-out;
+}
+.gr-card.r3 .gr-mini::after {
+  animation: gr-pop var(--sq) var(--u1) ease-out, gr-pop2 var(--sq) var(--u2) ease-out;
+}
+/* 은색 → 금색 → 무지개: 문짝이 홱 뒤집히는 순간 위층 색으로 바뀐다 */
+.gr-card.r2 .gr-mini i,
+.gr-card.r3 .gr-mini i {
+  animation: gr-squeeze var(--sq) var(--u1) ease-in-out;
+}
+.gr-card.r3 .gr-mini i {
+  animation: gr-squeeze var(--sq) var(--u1) ease-in-out, gr-squeeze2 var(--sq) var(--u2) ease-in-out;
+}
+.gr-card.r2 .gr-mini .gold,
+.gr-card.r3 .gr-mini .gold {
+  animation: gr-squeeze var(--sq) var(--u1) ease-in-out, gr-step 0.01s calc(var(--u1) + var(--sq) / 2) both;
+}
+.gr-card.r3 .gr-mini .rainbow {
+  animation: gr-squeeze var(--sq) var(--u1) ease-in-out, gr-squeeze2 var(--sq) var(--u2) ease-in-out, gr-step 0.01s calc(var(--u2) + var(--sq) / 2) both;
+}
+.gr-card.r3 .gr-mini {
+  animation: gr-jump var(--sq) var(--u2) ease-out;
+}
+.gr-mini .gr-door.l {
+  animation: gr-open-l var(--fd) var(--t) cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+.gr-mini .gr-door.r {
+  animation: gr-open-r var(--fd) var(--t) cubic-bezier(0.6, 0, 0.3, 1) forwards;
+}
+@keyframes gr-squeeze {
+  50% {
+    transform: scaleX(calc(var(--m, 1) * 0.08));
+    filter: brightness(1.8);
+  }
+}
+@keyframes gr-squeeze2 {
+  50% {
+    transform: scaleX(calc(var(--m, 1) * 0.08));
+    filter: brightness(2.2);
+  }
+}
+@keyframes gr-step {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes gr-pop {
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes gr-pop2 {
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes gr-jump {
+  40% {
+    transform: translateY(-8%) scale(1.04);
+  }
+}
+@keyframes gr-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+.gr-rarity,
+.gr-tag {
+  position: absolute;
+  top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--title);
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+}
+.support .gr-rarity,
+.support .gr-tag {
+  top: 7%;
+}
+.gr-rarity {
+  left: 6px;
+}
+.support .gr-rarity {
+  left: 9%;
+}
+.gr-card.r2 .gr-rarity {
+  color: #ffd25e;
+}
+.gr-card.r3 .gr-rarity {
+  color: #ffb900;
+}
+.gr-tag {
+  right: 6px;
+  color: #ff8a8c;
+}
+.support .gr-tag {
+  right: 9%;
+}
+.train .gr-card.r3 .gr-flip {
+  animation: gr-glow 1.6s calc(var(--t) + var(--fd)) ease-in-out infinite;
+}
+.support .gr-card.r3 .gr-flip {
+  animation: gr-flip var(--fd) var(--t) cubic-bezier(0.3, 0.1, 0.2, 1) both, gr-glow-soft 1.6s calc(var(--t) + var(--fd)) ease-in-out infinite;
+}
+/* 공개되고 나면 빛줄기가 한 번 지나간다 */
+.gr-card.r3 .gr-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.75) 48%, transparent 62%);
+  transform: translateX(-120%);
+  animation: gr-shine 0.7s calc(var(--t) + var(--fd)) ease-out both;
+}
+.gr-card.r3::after {
+  content: "";
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  top: -10%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(circle at 12% 18%, #fff 0 2px, transparent 3px), radial-gradient(circle at 86% 12%, #fff6c8 0 3px, transparent 4px),
+    radial-gradient(circle at 92% 60%, #fff 0 2px, transparent 3px), radial-gradient(circle at 6% 70%, #fff6c8 0 3px, transparent 4px),
+    radial-gradient(circle at 50% 2%, #fff 0 2px, transparent 3px);
+  opacity: 0;
+  animation: gr-sparkle 0.9s calc(var(--t) + var(--fd)) ease-out both;
+}
+.gr-card b {
+  display: block;
+  margin-top: 7px;
+  text-align: center;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 13px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: gr-card-in 0.3s calc(var(--t) + var(--fd)) var(--ease) both;
+}
+@keyframes gr-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+@keyframes gr-flip {
+  from {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes gr-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px #ffd25e, 0 0 18px 2px rgba(255, 185, 0, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 2px #fff3c2, 0 0 30px 6px rgba(255, 140, 190, 0.6);
+  }
+}
+@keyframes gr-glow-soft {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgba(255, 185, 0, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 18px rgba(255, 140, 190, 0.65));
+  }
+}
+@keyframes gr-shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+@keyframes gr-sparkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+.gr-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease);
+}
+.gr-actions .btn {
+  min-width: 120px;
+  justify-content: center;
+}
+.gr-actions.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 767px) {
+  .gr-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px 6px;
+    padding: 0 10px;
+  }
+  .single .gr-cards {
+    grid-template-columns: minmax(0, 170px);
+  }
+  .gr-card b {
+    font-size: 11px;
+  }
+  .gr-rarity,
+  .gr-tag {
+    top: 3px;
+    padding: 1px 5px;
+    font-size: 9px;
+  }
+  .gr-rarity {
+    left: 3px;
+  }
+  .gr-tag {
+    right: 3px;
+  }
+}
