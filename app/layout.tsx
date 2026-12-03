@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { NavProgress } from "@/components/NavProgress";
 import { Sidebar } from "@/components/Sidebar";
-import { todayKr } from "@/lib/dates";
-import { getLiveTrainArt } from "@/lib/gametora";
+import { Wash } from "@/components/Wash";
+import { getTrainWashes } from "@/lib/gametora";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,9 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const today = todayKr();
-  const liveArt = await getLiveTrainArt(today);
-  const washStyle = liveArt ? ({ "--wash-img": `url(${liveArt})` } as React.CSSProperties) : undefined;
+  const now = Math.floor(Date.now() / 1000);
+  const washes = await getTrainWashes(now);
 
   return (
     <html lang="ko">
@@ -23,7 +22,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Suspense>
           <NavProgress />
         </Suspense>
-        <div className="wash" style={washStyle} aria-hidden />
+        <Wash candidates={washes} serverNow={now} />
         <div className="app">
           <Sidebar />
           <main className="page">

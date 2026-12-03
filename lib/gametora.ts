@@ -379,10 +379,15 @@ export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean 
 /** 한 요청 안에서 레이아웃과 페이지가 같은 목록을 두 번 읽지 않게 한다 */
 const bannerList = cache((jpProjection: boolean) => safe("gametora 가챠 배너", () => bannerCore(jpProjection), [] as CachedBanner[]));
 
-/** 오늘 진행 중인 육성 픽업 배너 이미지 (레이아웃 배경). 카드 목록은 읽지 않는다 */
-export async function getLiveTrainArt(today: number): Promise<string | null> {
-  const live = (await bannerList(false)).find((b) => b.lane === "train" && !b.paidOnly && b.start <= today && today <= b.end);
-  return live?.art ?? null;
+/**
+ * 레이아웃 배경 후보: 끝나지 않은 일반 육성 픽업의 배너 이미지와 기간 (시작 순).
+ * 픽업은 시작일 12:00에 바뀌므로 어느 것을 깔지는 화면에서 서버 시각으로 고른다. 카드 목록은 읽지 않는다
+ */
+export async function getTrainWashes(now: number, max = 4): Promise<{ art: string; startTs: number; endTs: number }[]> {
+  return (await bannerList(false))
+    .filter((b) => b.lane === "train" && !b.paidOnly && b.art && b.endTs >= now)
+    .slice(0, max)
+    .map((b) => ({ art: b.art!, startTs: b.startTs, endTs: b.endTs }));
 }
 
 /** 시뮬레이터용 제공 비율 목록. 이 배너가 든 원본 파일만 읽는다 */
