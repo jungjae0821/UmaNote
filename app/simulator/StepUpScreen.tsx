@@ -1,4 +1,4 @@
-import { formatFull, todayKr, showEstimate } from "@/lib/dates";
+import { formatFull, noonTimestamp, todayKr, showEstimate } from "@/lib/dates";
 import type { PoolCard } from "@/lib/gachaPool";
 import { getCards, type Card } from "@/lib/gametora";
 import { getShopData } from "@/lib/shop.server";
@@ -10,14 +10,20 @@ import "./simulator.css";
 const toPool = (c: Card): PoolCard => ({ id: c.id, name: c.name, title: c.title, rarity: c.rarity, weight: 0, pickup: false, art: c.art, supportType: c.supportType });
 const laneName = (lane: string) => (lane === "train" ? "★3" : "SSR");
 
-/** bannerId가 없으면 진행 중 → 가장 가까운 예정 → 가장 최근 스텝업 순으로 고른다 */
+/**
+ * bannerId가 없으면 진행 중 → 가장 가까운 예정 → 가장 최근 스텝업 순으로 고른다.
+ * 미래시와 같이 시작일 12:00에 열리고 종료일 11:59에 닫히는 것으로 보고 시각으로 판정한다
+ */
 export async function StepUpScreen({ bannerId }: { bannerId: number | null }) {
   const today = todayKr();
+  const now = Math.floor(Date.now() / 1000);
+  const opens = (s: { startKr: number }) => noonTimestamp(s.startKr);
+  const closes = (s: { endKr: number }) => noonTimestamp(s.endKr) - 60;
   const newest = (await getShopData()).stepUps.slice().sort((a, b) => b.startKr - a.startKr || a.lane.localeCompare(b.lane));
   const selected =
     newest.find((s) => s.id === bannerId) ??
-    newest.find((s) => s.startKr <= today && today <= s.endKr) ??
-    newest.filter((s) => s.startKr > today).at(-1) ??
+    newest.find((s) => opens(s) <= now && now <= closes(s)) ??
+    newest.filter((s) => opens(s) > now).at(-1) ??
     newest[0];
 
   const all = selected ? (await getCards()).filter((c) => c.lane === selected.lane) : [];

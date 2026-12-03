@@ -31,17 +31,21 @@ export function SimulatorHead({ current }: { current: Lane | "stepup" }) {
   );
 }
 
-/** bannerId가 없거나 맞는 배너가 없으면 진행 중인 배너를 고른다 */
+/**
+ * bannerId가 없거나 맞는 배너가 없으면 진행 중인 배너를 고른다.
+ * 픽업은 시작일 12:00에 바뀌므로 날짜가 아니라 시각으로 판정한다 (페이지는 0시·12시에 다시 그려진다)
+ */
 export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId: number | null }) {
   const today = todayKr();
+  const now = Math.floor(Date.now() / 1000);
   const cards = await getCards();
   const idx = cardIndex(cards);
   const banners = (await getBanners(cards, { jpProjection: true })).filter((b) => b.lane === lane && isSimulatable(b));
   const newest = banners.slice().reverse();
   const selected =
     newest.find((b) => b.id === bannerId) ??
-    newest.find((b) => b.start <= today && today <= b.end) ??
-    newest.find((b) => b.start <= today) ??
+    newest.find((b) => b.startTs <= now && now <= b.endTs) ??
+    newest.find((b) => b.startTs <= now) ??
     newest[0];
   const lineup = selected ? await getBannerLineup(selected) : {};
 
