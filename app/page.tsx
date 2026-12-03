@@ -1,26 +1,28 @@
-import { Fragment } from "react";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { HomeJewels } from "@/components/HomeJewels";
-import { Live } from "@/components/Live";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
-import { SupportTypeIcon } from "@/components/SupportTypeIcon";
+import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
+import { getFreePulls } from "@/lib/freePulls.server";
 import { charIcon } from "@/lib/art";
-import { formatMd, formatMdTime, todayKr, untilText } from "@/lib/dates";
+import { formatMdTime, todayKr, untilText } from "@/lib/dates";
 import { getUmaVideos, UMA_CHANNEL_URL } from "@/lib/youtube";
-import { EVENT_KIND_NAME, getBanners, getCards, getCharacters, getEvents, type GameEvent } from "@/lib/gametora";
+import { EVENT_KIND_NAME, getBanners, getCards, getCharacters, getEvents, hasEventDetail, type GameEvent } from "@/lib/gametora";
 import { upcomingBirthdays } from "@/lib/birthdays";
 import "./home.css";
 
 // 홈은 1시간마다 다시 그린다 (최근 영상도 1시간마다 새로 받음)
 export const revalidate = 3600;
 
-// 이벤트는 날짜 중간(예: 04:59)에 끝나기도 해서 시각으로 판정한다
-const isLive = (e: { startTs: number; endTs: number }, now: number) => e.startTs <= now && now <= e.endTs;
-
 export default async function Home() {
   const today = todayKr();
   const cards = await getCards();
-  const [banners, events, characters, videos] = await Promise.all([getBanners(cards), getEvents(cards), getCharacters(), getUmaVideos()]);
+  const [banners, events, characters, videos, freePulls] = await Promise.all([
+    getBanners(cards),
+    getEvents(cards),
+    getCharacters(),
+    getUmaVideos(),
+    getFreePulls(),
+  ]);
 
   // 진행 중·다음 판정은 화면에서 서버 시각으로 1분마다 다시 한다 (캐시된 페이지라도 끝난 것이 남지 않게).
   // 여기서는 아직 끝나지 않은 후보만 넘긴다
@@ -32,9 +34,48 @@ export default async function Home() {
     ...regular.filter((b) => b.lane === "support").slice(0, PER_LANE),
   ].sort((a, b) => a.startTs - b.startTs);
 
-  const story = events.filter((e) => e.kind === "story");
-  const liveStory = story.find((e) => isLive(e, now));
-  const nextStory = story.find((e) => e.startTs > now);
+  const stories: HomeStory[] = events
+    .filter((e) => e.kind === "story" && e.endTs >= now)
+    .slice(0, 4)
+    .map((e) => ({
+      id: e.id,
+      name: e.name,
+      kindName: EVENT_KIND_NAME.story,
+      start: e.start,
+      end: e.end,
+      startTs: e.startTs,
+      endTs: e.endTs,
+      faces: (e.bonusCards ?? []).slice(0, 3).map((c) => c.art),
+      rewardSupports: (e.rewardSupports ?? []).map((c) => ({ id: c.id, name: c.name, supportType: c.supportType })),
+    }));
+  // 경기·스토리가 아닌 이벤트 (마스터즈 챌린지·인자연구·트레이너 기능시험)
+  const others: HomeOtherEvent[] = events
+    .filter((e) => (e.kind === "masters" || e.kind === "research" || e.kind === "exam") && e.endTs >= now)
+    .slice(0, 8)
+    .map((e) => ({
+      id: e.id,
+      kindName: EVENT_KIND_NAME[e.kind],
+      name: e.name,
+      href: hasEventDetail(e.kind) ? `/events/${e.id}` : `/events#${e.id}`,
+      start: e.start,
+      end: e.end,
+      startTs: e.startTs,
+      endTs: e.endTs,
+    }));
+  const freePullRows: HomeFreePull[] = regular
+    .filter((b) => (freePulls[b.id] ?? 0) > 0)
+    .slice(0, 6)
+    .map((b) => ({
+      id: b.id,
+      lane: b.lane,
+      names: [...new Set(b.pickups.map((p) => p.card.name))].join(", ") || "픽업 정보 없음",
+      faces: b.pickups.slice(0, 3).map((p) => p.card.art),
+      total: freePulls[b.id],
+      start: b.start,
+      end: b.end,
+      startTs: b.startTs,
+      endTs: b.endTs,
+    }));
   const races: HomeRace[] = events
     .filter((e) => (e.kind === "cm" || e.kind === "loh" || e.kind === "legend") && e.endTs >= now)
     .slice(0, 8)
@@ -141,41 +182,7 @@ export default async function Home() {
         <div className="home-main stack">
           <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
 
-          <section className="home-other">
-            <h2 className="section-title">그 외 컨텐츠</h2>
-            <div className="panel glass rows">
-              {liveStory && (liveStory.rewardSupports ?? []).length > 0 && (
-                <div className="row">
-                  <b className="row-label">이벤트 보상</b>
-                  <div>
-                    <p className="row-name">
-                      {liveStory.rewardSupports!.map((c, i) => (
-                        <Fragment key={c.id}>
-                          {i > 0 && ", "}
-                          <SupportTypeIcon type={c.supportType} />
-                          {c.name} (서포트 카드)
-                        </Fragment>
-                      ))}
-                    </p>
-                    <p className="row-sub">{liveStory.name} 보상</p>
-                  </div>
-                  <Live start={liveStory.start} end={liveStory.end} today={today} startTs={liveStory.startTs} endTs={liveStory.endTs} />
-                </div>
-              )}
-              {nextStory && (
-                <div className="row">
-                  <b className="row-label">다음 이벤트</b>
-                  <div>
-                    <p className="row-name">{nextStory.name}</p>
-                    <p className="row-sub">
-                      {EVENT_KIND_NAME.story} · {formatMd(nextStory.start)} ~ {formatMd(nextStory.end)}
-                    </p>
-                  </div>
-                  <Live start={nextStory.start} end={nextStory.end} today={today} startTs={nextStory.startTs} endTs={nextStory.endTs} />
-                </div>
-              )}
-            </div>
-          </section>
+          <HomeOther stories={stories} others={others} freePulls={freePullRows} today={today} serverNow={now} />
         </div>
       </div>
     </>
