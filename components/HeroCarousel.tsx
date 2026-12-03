@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatMd } from "@/lib/dates";
 import { Live } from "./Live";
-import { useToday } from "@/lib/useToday";
+import { useNow, useToday } from "@/lib/useToday";
 
 export type HeroSlide = {
   id: string;
@@ -18,19 +18,49 @@ export type HeroSlide = {
   /** 공지 배너(936×228). 흐린 배경 위 가운데에 놓는다 */
   banner?: string;
   background?: string;
+  /** 스토리 이벤트. 진행 중인 것끼리는 맨 앞에 둔다 */
+  story: boolean;
 };
 
 const INTERVAL = 3000;
+/** 진행 중인 이벤트가 이보다 적으면 다음 예정 이벤트로 채운다 */
+const MIN_SLIDES = 3;
 
-/** 홈 이벤트 박스. 여러 개면 가로로 넘기고, 3초마다 다음 장으로 간다 */
-export function HeroCarousel({ slides, today: serverToday }: { slides: HeroSlide[]; today: number }) {
+/**
+ * 지금 시각에 보여 줄 장. 끝난 이벤트는 빼고, 진행 중인 것(스토리 먼저, 일찍 끝나는 순) 뒤에
+ * 모자란 만큼 시작이 가까운 예정 이벤트를 붙인다
+ */
+function pickSlides(candidates: HeroSlide[], now: number): HeroSlide[] {
+  const live = candidates.filter((s) => s.startTs <= now && now <= s.endTs).sort((a, b) => Number(b.story) - Number(a.story) || a.endTs - b.endTs);
+  if (live.length >= MIN_SLIDES) return live;
+  const upcoming = candidates.filter((s) => s.startTs > now).sort((a, b) => a.startTs - b.startTs);
+  return [...live, ...upcoming.slice(0, MIN_SLIDES - live.length)];
+}
+
+/**
+ * 홈 이벤트 박스. 여러 개면 가로로 넘기고, 3초마다 다음 장으로 간다.
+ * 캐시된 페이지에서도 끝난 이벤트가 남지 않게, 서버 시각으로 1분마다 다시 고른다
+ */
+export function HeroCarousel({
+  candidates,
+  today: serverToday,
+  serverNow,
+}: {
+  candidates: HeroSlide[];
+  today: number;
+  /** 페이지를 그린 시각(초). 서버 시각을 받기 전 첫 화면은 이 시각으로 골라 hydration을 맞춘다 */
+  serverNow: number;
+}) {
   const today = useToday(serverToday);
+  const now = useNow() ?? serverNow;
+  const slides = pickSlides(candidates, now);
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const indexRef = useRef(0);
   indexRef.current = index;
   const many = slides.length > 1;
+  const slideKey = slides.map((s) => s.id).join(",");
 
   const go = (i: number) => {
     const el = track.current;
@@ -45,66 +75,72 @@ export function HeroCarousel({ slides, today: serverToday }: { slides: HeroSlide
     return () => window.clearInterval(timer);
   }, [many, paused, slides.length]);
 
+  // 이벤트가 끝나 장이 바뀌면 첫 장으로 돌아간다
+  useEffect(() => {
+    track.current?.scrollTo({ left: 0 });
+    setIndex(0);
+  }, [slideKey]);
+
+  if (slides.length === 0) return null;
+
   return (
-    <div
-      className="hero-carousel"
-      aria-roledescription={many ? "carousel" : undefined}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onTouchStart={() => setPaused(true)}
-      onTouchEnd={() => setPaused(false)}
-    >
+    <section className="home-hero">
+      <h2 className="section-title">이벤트</h2>
       <div
-        ref={track}
-        className="hero-track"
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          setIndex(Math.round(el.scrollLeft / el.clientWidth));
-        }}
+        className="hero-carousel"
+        aria-roledescription={many ? "carousel" : undefined}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
       >
-        {slides.map((s, i) => (
-          <article
-            key={s.id}
-            className={`hero${s.banner ? " is-banner" : s.art ? " is-art" : ""}`}
-            style={s.background ? { background: s.background } : undefined}
-            aria-roledescription={many ? "slide" : undefined}
-            aria-label={many ? `${i + 1} / ${slides.length}` : undefined}
-          >
-            {s.art && (
-              <img className="hero-art" src={s.art} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
-            )}
-            {s.banner && (
-              <>
-                <img className="hero-bg" src={s.banner} alt="" aria-hidden loading={i === 0 ? undefined : "lazy"} />
-                <img className="hero-banner" src={s.banner} alt={s.name} loading={i === 0 ? undefined : "lazy"} />
-              </>
-            )}
-            <div className="hero-over">
-              <div>
-                <p className="hero-kind">
-                  {s.kindName} · {formatMd(s.start)} ~ {formatMd(s.end)} · <Live start={s.start} end={s.end} today={today} startTs={s.startTs} endTs={s.endTs} dark />
-                </p>
-                <h3 className="hero-name">{s.name}</h3>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      {many && (
-        <div className="hero-dots">
+        <div
+          ref={track}
+          className="hero-track"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setIndex(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+        >
           {slides.map((s, i) => (
-            <button
+            <article
               key={s.id}
-              type="button"
-              aria-label={`${s.kindName} 보기`}
-              aria-current={i === index ? "true" : undefined}
-              onClick={() => go(i)}
-            />
+              className={`hero${s.banner ? " is-banner" : s.art ? " is-art" : ""}`}
+              style={s.background ? { background: s.background } : undefined}
+              aria-roledescription={many ? "slide" : undefined}
+              aria-label={many ? `${i + 1} / ${slides.length}` : undefined}
+            >
+              {s.art && (
+                <img className="hero-art" src={s.art} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+              )}
+              {s.banner && (
+                <>
+                  <img className="hero-bg" src={s.banner} alt="" aria-hidden loading={i === 0 ? undefined : "lazy"} />
+                  <img className="hero-banner" src={s.banner} alt={s.name} loading={i === 0 ? undefined : "lazy"} />
+                </>
+              )}
+              <div className="hero-over">
+                <div>
+                  <p className="hero-kind">
+                    {s.kindName} · {formatMd(s.start)} ~ {formatMd(s.end)} ·{" "}
+                    <Live start={s.start} end={s.end} today={today} startTs={s.startTs} endTs={s.endTs} dark />
+                  </p>
+                  <h3 className="hero-name">{s.name}</h3>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
-      )}
-    </div>
+        {many && (
+          <div className="hero-dots">
+            {slides.map((s, i) => (
+              <button key={s.id} type="button" aria-label={`${s.kindName} 보기`} aria-current={i === index ? "true" : undefined} onClick={() => go(i)} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
