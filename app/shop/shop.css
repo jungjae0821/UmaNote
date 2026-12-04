@@ -53,7 +53,7 @@
   border-radius: 12px;
   text-align: left;
   color: inherit;
-  transition: background 0.12s var(--ease);
+  transition: background var(--dur-fast) var(--ease);
 }
 .shop-item:hover {
   background: var(--glass-strong);
@@ -228,7 +228,7 @@
   padding: 6px;
   border-radius: 12px;
   text-align: center;
-  transition: background 0.12s var(--ease);
+  transition: background var(--dur-fast) var(--ease);
 }
 .sd-cards a:hover {
   background: var(--glass-strong);

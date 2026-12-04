@@ -320,7 +320,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                 {limited && <span className="tag limited">한정</span>}
                 {/* 스토리 이벤트·메인 스토리 보상처럼 가챠 밖에서 얻는 카드 */}
                 {card.obtained !== "gacha" && <span className="tag">배포</span>}
-                {state === "new" && <span className="tag fresh">신규</span>}
+                {state === "new" && <span className="tag fresh shine">신규</span>}
               </div>
             </section>
             <div className={video ? "cd-info has-video" : "cd-info"}>
@@ -462,7 +462,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
               <div className="tags-row cd-tags">
                 <span className={`tag ${p.lane}`}>{p.lane === "train" ? "육성 우마무스메" : "서포트 카드"}</span>
                 <span className="tag">{rarity}</span>
-                {p.isNew && <span className="tag fresh">신규</span>}
+                {p.isNew && <span className="tag fresh shine">신규</span>}
                 <span className="tag">정보 준비 중</span>
               </div>
             </section>

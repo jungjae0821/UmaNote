@@ -92,7 +92,7 @@
   font-size: 18px;
   background: var(--glass-strong);
   color: var(--ink);
-  transition: transform 0.12s var(--ease), background 0.12s var(--ease);
+  transition: transform var(--dur-spring) var(--ease-spring), background var(--dur-fast) var(--ease);
 }
 .pull-btn small {
   font-family: var(--body);
@@ -109,6 +109,8 @@
 }
 .pull-btn:active:not(:disabled) {
   transform: scale(0.98);
+  transition-duration: 0.06s;
+  transition-timing-function: var(--ease);
 }
 .pull-btn:disabled {
   opacity: 0.4;
@@ -434,7 +436,7 @@
   padding: 6px;
   border-radius: 12px;
   text-align: center;
-  transition: background 0.12s var(--ease), opacity 0.12s var(--ease);
+  transition: background var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
 }
 .su-cands button:hover:not(:disabled) {
   background: var(--glass-strong);
