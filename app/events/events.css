@@ -75,6 +75,7 @@
   margin-bottom: 8px;
 }
 .ev-list {
+  container: ev-list / inline-size;
   padding-top: 2px;
   padding-bottom: 2px;
 }
@@ -135,8 +136,9 @@
   margin-top: 32px;
 }
 
-/* 폰에서는 진행 중 카드와 같은 순서로: 종류·남은 기간 → 이름·기간 → 태그 */
-@media (max-width: 767px) {
+/* 목록 칸이 좁으면(폰, 또는 사이드바 때문에 본문이 좁은 창) 진행 중 카드와 같은 순서로: 종류·남은 기간 → 이름·기간 → 태그.
+   화면 폭이 아니라 목록 폭으로 정해야 네 칸 줄에서 태그 칸이 몇 px로 눌려 글자가 세로로 늘어지지 않는다 */
+@container ev-list (max-width: 639px) {
   .ev-item {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 12px;
@@ -154,12 +156,6 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
-  .ev-main b {
-    font-size: 16px;
-  }
-  .ev-period {
-    font-size: 13px;
-  }
   .ev-extra {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -168,6 +164,15 @@
   }
   .ev-extra:empty {
     display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .ev-main b {
+    font-size: 16px;
+  }
+  .ev-period {
+    font-size: 13px;
   }
   /* 종류 필터는 한 줄로 두고 옆으로 넘긴다 */
   .ev-filter {

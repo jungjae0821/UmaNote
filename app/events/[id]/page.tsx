@@ -11,10 +11,12 @@ import {
   getEvents,
   getLegendRivals,
   hasEventDetail,
+  type Course,
   type GameEvent,
 } from "@/lib/gametora";
-import { CONDITION, CourseSection, RaceSection, WEATHER } from "./CourseView";
+import { CONDITION, CourseSection, RacePanel, WEATHER } from "./CourseView";
 import { CmPicks, cmPicksOf } from "./CmPicks";
+import { Hisoka } from "./Hisoka";
 import { LegendRivals } from "./LegendRivals";
 import { MastersRaces, mastersEdition } from "./MastersRaces";
 import "../events.css";
@@ -40,18 +42,17 @@ const timeOf = (ts: number) => formatMdTime(ts).split(" ")[1];
 const numId = (e: GameEvent) => Number(e.id.split("-")[1]);
 
 /** 챔미·리오히: 경기 조건, 코스 구조, 같은 코스를 쓴 다른 이벤트 */
-async function RaceEventBody({ e }: { e: GameEvent }) {
+async function RaceEventBody({ e, course }: { e: GameEvent; course?: Course }) {
   const race = e.race;
-  const course = race?.courseSet ? await getCourse(race.courseSet) : undefined;
   const sameCourse = race?.courseSet
     ? (await getEvents()).filter((x) => x.id !== e.id && x.race?.courseSet === race.courseSet && (x.kind === "cm" || x.kind === "loh"))
     : [];
   const picks = e.kind === "cm" ? cmPicksOf(numId(e)) : undefined;
   return (
     <>
-      {race && <RaceSection race={race} course={course} />}
       {picks && <CmPicks entry={picks} train={cardIndex(await getCards()).train} />}
       {course && <CourseSection c={course} />}
+      {e.kind === "loh" && <Hisoka />}
       {sameCourse.length > 0 && (
         <section>
           <h2 className="section-title">같은 코스의 다른 이벤트</h2>
@@ -92,6 +93,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
   const e = await findEvent((await params).id);
   if (!e) notFound();
   const today = todayKr();
+  const isRace = e.kind === "cm" || e.kind === "loh";
+  const course = isRace && e.race?.courseSet ? await getCourse(e.race.courseSet) : undefined;
 
   return (
     <>
@@ -101,19 +104,29 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
       <div className="stack">
         <section className="evd-top">
           {e.banner && <img className="evd-banner" src={e.banner} alt="" />}
-          <div className="panel glass">
-            <div className="ev-card-top">
-              <span className={`ev-kind k-${e.kind}`}>{EVENT_KIND_NAME[e.kind]}</span>
-              <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
+          <div className={isRace && e.race ? "evd-boxes evd-pair" : "evd-boxes"}>
+            <div className="panel glass evd-box">
+              <div className="ev-card-top">
+                <span className={`ev-kind k-${e.kind}`}>{EVENT_KIND_NAME[e.kind]}</span>
+                <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
+              </div>
+              <p className="evd-period">
+                <span>
+                  {formatFull(e.start)} {timeOf(e.startTs)}
+                </span>
+                <span className="evd-tilde">~</span>
+                <span className="evd-end-label">종료</span>
+                <span>
+                  {formatFull(e.end)} {timeOf(e.endTs)}
+                </span>
+                {showEstimate(!!e.estimated, e.start) && <span className="tag">날짜 예상</span>}
+              </p>
             </div>
-            <p className="evd-period">
-              {formatFull(e.start)} {timeOf(e.startTs)} ~ {formatFull(e.end)} {timeOf(e.endTs)}
-              {showEstimate(!!e.estimated, e.start) && <span className="tag">날짜 예상</span>}
-            </p>
+            {isRace && e.race && <RacePanel race={e.race} course={course} />}
           </div>
         </section>
 
-        {(e.kind === "cm" || e.kind === "loh") && <RaceEventBody e={e} />}
+        {isRace && <RaceEventBody e={e} course={course} />}
         {e.kind === "legend" && <LegendBody e={e} today={today} />}
         {e.kind === "masters" && <MastersBody e={e} />}
       </div>

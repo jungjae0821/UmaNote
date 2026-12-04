@@ -148,8 +148,8 @@ export function CourseSection({ c }: { c: Course }) {
   );
 }
 
-/** 경기장·코스·방향·계절·날씨·마장 상태. weather·condition이 0이면 "고정 없음" */
-export function RaceSection({
+/** 경기 조건 박스: 경기장·코스·방향·계절·날씨·마장 상태. weather·condition이 0이면 "고정 없음" */
+export function RacePanel({
   race,
   course,
 }: {
@@ -158,22 +158,19 @@ export function RaceSection({
 }) {
   const fixed = race.weather !== undefined;
   return (
-    <section>
-      <h2 className="section-title">경기 조건</h2>
-      <div className="panel glass">
-        <Facts
-          items={[
-            ["경기장", race.track],
-            ["코스", `${race.ground} ${race.distance}m`],
-            ["거리 구분", course ? DISTANCE[course.distance] : undefined],
-            ["방향", course ? [TURN[course.turn], INOUT[course.inout]].filter(Boolean).join(" · ") : undefined],
-            ["계절", race.season ? SEASON[race.season] : undefined],
-            ["날씨", fixed ? WEATHER[race.weather ?? 0] || "고정 없음" : undefined],
-            ["마장 상태", fixed ? CONDITION[race.condition ?? 0] || "고정 없음" : undefined],
-            ["시간대", race.time ? TIME[race.time] : undefined],
-          ]}
-        />
-      </div>
-    </section>
+    <div className="panel glass evd-box evd-race" aria-label="경기 조건">
+      <Facts
+        items={[
+          ["경기장", race.track],
+          ["코스", `${race.ground} ${race.distance}m`],
+          ["거리 구분", course ? DISTANCE[course.distance] : undefined],
+          ["방향", course ? [TURN[course.turn], INOUT[course.inout]].filter(Boolean).join(" · ") : undefined],
+          ["계절", race.season ? SEASON[race.season] : undefined],
+          ["날씨", fixed ? WEATHER[race.weather ?? 0] || "고정 없음" : undefined],
+          ["마장 상태", fixed ? CONDITION[race.condition ?? 0] || "고정 없음" : undefined],
+          ["시간대", race.time ? TIME[race.time] : undefined],
+        ]}
+      />
+    </div>
   );
 }

@@ -21,6 +21,91 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+/* 개최 기간·경기 조건 박스. 칸 나누기는 모두 .evd-top 폭 하나로 정한다.
+   개최 기간 칸을 336px로 고정해, 경기 조건 칸 폭(= 전체 - 348px)을 이 폭으로 셈할 수 있게 한다.
+   1180px 이상: 나란히, 경기 조건 한 줄, 개최 기간 한 줄
+   860~1179px: 나란히, 경기 조건 4칸 두 줄, 개최 기간 시작·종료 두 줄(줄마다 경기 조건과 맞춤)
+   860px 미만: 위아래로 쌓고, 경기 조건 4칸(496px 미만은 2칸) */
+.evd-top {
+  container: evd-top / inline-size;
+}
+.evd-boxes {
+  display: grid;
+  gap: 12px;
+}
+.evd-pair {
+  grid-template-columns: 336px minmax(0, 1fr);
+}
+/* 두 박스의 라벨 줄과 값 줄이 같은 높이에 오도록 글자 크기·줄 높이를 맞춘다 */
+.evd-box .ev-card-top,
+.evd-box .evd-facts dt {
+  line-height: 18px;
+}
+.evd-box .evd-period,
+.evd-box .evd-facts dd {
+  margin-top: 0;
+  font-size: 17px;
+  line-height: 24px;
+}
+.evd-period > .evd-end-label {
+  display: none;
+}
+.evd-race .evd-facts {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  grid-template-columns: none;
+}
+@container evd-top (max-width: 1179px) {
+  .evd-race .evd-facts {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* 시작은 종류 줄 아래, 종료는 경기 조건 둘째 줄과 같은 높이 (dl 줄 간격 12px) */
+  .evd-pair .evd-period {
+    display: block;
+  }
+  .evd-pair .evd-period > span {
+    display: block;
+  }
+  .evd-pair .evd-period > .evd-tilde {
+    display: none;
+  }
+  .evd-pair .evd-period > .evd-end-label {
+    display: block;
+    margin-top: 12px;
+    font-family: var(--body);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--sub);
+  }
+  .evd-pair .evd-period > .tag {
+    display: inline-block;
+    margin-top: 4px;
+  }
+}
+@container evd-top (max-width: 859px) {
+  .evd-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evd-pair .evd-period {
+    display: flex;
+  }
+  .evd-pair .evd-period > span,
+  .evd-pair .evd-period > .evd-tilde {
+    display: inline;
+  }
+  .evd-pair .evd-period > .evd-end-label {
+    display: none;
+  }
+}
+@container evd-top (max-width: 495px) {
+  .evd-race .evd-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.evd-facts dd {
+  white-space: nowrap;
+}
 .evd-facts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -64,6 +149,16 @@
   border-radius: 8px;
   background: var(--glass-strong);
   overflow: hidden;
+  container-type: inline-size;
+}
+/* 폰처럼 막대가 좁으면 짧은 구간 이름이 잘리지 않게 글자를 줄이고 칸 안에서 두 줄로 나눈다 */
+@container (max-width: 359px) {
+  .evd-bar .evd-seg {
+    font-size: 10px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
+  }
 }
 .evd-seg {
   position: absolute;
@@ -499,4 +594,49 @@
   .mc-apt-row {
     align-items: flex-start;
   }
+}
+
+/* 히소카 전략 */
+.evd-hisoka {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.evd-hisoka h3 {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.evd-hisoka ul {
+  padding-left: 18px;
+  list-style: disc;
+}
+.evd-hisoka li + li {
+  margin-top: 2px;
+}
+.evd-hisoka .evd-plan {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.evd-plan span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: var(--glass-strong);
+  font-size: 12px;
+  color: var(--sub);
+}
+.evd-plan b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--ink);
 }
