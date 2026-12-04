@@ -5,7 +5,7 @@
 - 로그인 없이 누구나 모든 기능을 쓸 수 있습니다.
 - 사용자 입력(사료계산기 값, 뽑기 기록, 필터 등)은 그 브라우저에만 저장되며 서버 DB는 없습니다.
 
-현재 구현 기준: 2026-12-03. 아래 내용은 저장소의 코드와 `lib/data` 스냅샷을 기준으로 하며, 실제 배포 상태와 외부 데이터의 최신성은 별도로 확인해야 합니다.
+현재 구현 기준: 2026-12-04. 아래 내용은 저장소의 코드와 `lib/data` 스냅샷을 기준으로 하며, 실제 배포 상태와 외부 데이터의 최신성은 별도로 확인해야 합니다.
 
 ## 목차
 
@@ -48,13 +48,21 @@
 
 ### 홈 `/`
 
-- **이벤트**: 진행 중인 이벤트 배너 캐러셀.
-- **픽업 가챠 · 경기**: 진행 중·다음 픽업(육성 / 서포트)과 진행 중·다가오는 경기. 경기가 없으면 제목이 "픽업 가챠"로 바뀝니다.
-- **그 외 컨텐츠**: 진행 중 스토리 이벤트의 보상 서포트 카드, 다음 스토리 이벤트 일정.
+- **이벤트**: 진행 중인 이벤트의 일본 공식 공지 배너(936×228) 캐러셀. 여러 장이면 3초마다 넘어가며, 진행 중인 것이 3개보다 적으면 다음 예정 이벤트로 최소 3장을 채웁니다.
+- **픽업 가챠 · 경기**: 진행 중·다음 픽업(육성 / 서포트)과 진행 중·다가오는 경기(45일 안에 시작하는 것, 최대 4개, 경기장·거리·상대 표시). 경기가 없으면 제목이 "픽업 가챠"로 바뀝니다. 개최 기간이 끝나면 다음 예정된 픽업·경기가 저절로 올라옵니다(`components/HomePickups.tsx`).
+- **그 외 컨텐츠** (`components/HomeOther.tsx`)
+  - **이벤트 보상**: 진행 중 스토리 이벤트의 보상 서포트 카드.
+  - **다음 이벤트**: 다음 스토리 이벤트 일정과 보너스 캐릭터 얼굴(최대 3명), 보상 서포트 카드.
+  - **경기가 아닌 이벤트**: 마스터즈 챌린지·인자연구·트레이너 기능시험 중 45일 안에 시작하는 것 최대 3개. 누르면 이벤트 상세로 갑니다.
+  - **무료 뽑기**: 매일 무료 뽑기가 붙은 픽업 중 45일 안에 시작하는 것 최대 2개(최대 무료 횟수 표시). 누르면 미래시의 해당 배너로 갑니다.
 - **다가오는 생일**: 가까운 생일 캐릭터.
 - **공식 유튜브 최근 영상**: 일본 공식 채널 RSS의 최근 영상 4개. 불러오지 못하면 이 칸만 빠집니다.
 - **내 쥬얼**: 사료계산기에 저장한 보유 쥬얼에 지난 데일리 미션과 서클 월간 보상을 추정 가산한 값. 홈에서는 보상 시트 전체를 불러오지 않습니다.
-- 진행 중 여부(Live 칩)는 시작·종료 **시각**으로 판정하고, 화면을 연 뒤 [서버 시계](#화면-시계)로 한 번 더 판정합니다. 04:59에 끝난 이벤트가 자정까지 "오늘 종료"로 남지 않습니다.
+- 진행 중 여부(Live 칩)와 배너·픽업·경기·그 외 컨텐츠의 선택은 시작·종료 **시각**으로 판정하고, 화면을 연 뒤 [서버 시계](#화면-시계)로 1분마다 다시 고릅니다. 캐시된 페이지에서도 끝난 항목이 남지 않으며, 04:59에 끝난 이벤트가 자정까지 "오늘 종료"로 남지 않습니다.
+
+### 공통 배경
+
+- 모든 화면 뒤에 진행 중인 육성 픽업 배너를 흐리게 깝니다(`components/Wash.tsx`). 픽업은 시작일 12:00에 바뀌므로 날짜가 아니라 서버 시각으로 고르고, 1분마다 다시 골라 캐시된 페이지에서도 픽업 교체를 따라갑니다.
 
 ### 미래시 `/futures`
 
@@ -66,13 +74,16 @@
 
 ### 이벤트 `/events`, `/events/[id]`
 
-목록에는 아래 7종을 표시합니다. 종류별 필터와 진행 중 카드·월별 예정·지난 일정 구분을 제공합니다.
+목록에는 아래 7종을 표시합니다. 종류별 필터와 진행 중 카드·월별 예정·지난 일정 구분을 제공합니다. 카드의 줄 배치는 화면 폭이 아니라 목록 폭으로 정해 태그 글자가 세로로 늘어지지 않습니다.
 
 레전드 레이스, 챔피언스 미팅, 리그 오브 히어로즈, 스토리 이벤트, 인자연구, 트레이너 기능시험, 마스터즈 챌린지
 
 - 목록 카드에 경기 조건·상대·보너스·보상 카드를 표시합니다.
-- **챔피언스 미팅·리그 오브 히어로즈 상세**: 경기 조건, 코스 도식과 구간, 같은 코스를 쓴 다른 이벤트. 챔미는 자료가 있는 개최에 GameWith 추천 우마무스메와 출처 링크(`lib/data/cmPicks.json`).
-- **리그 오브 히어로즈 상세**: 코스 구조 아래에 히소카 전략(날짜별 티켓 사용 예, 주의할 점).
+- **상세 상단**: 배너 아래에 종류·Live 칩·개최 기간(시작·종료 시각, 날짜 예상 표시) 박스를 둡니다. 챔미·리오히는 개최 기간과 경기 조건을 한 줄에 두 박스로 나란히 놓고 라벨·값 줄을 맞춥니다. 경기 조건이 두 줄로 접히는 폭에서는 개최 기간을 시작·종료 두 줄로 나누고, 경기 조건 칸이 좁으면 2칸 배치로 바꿔 긴 글자가 넘치지 않게 합니다.
+- **챔피언스 미팅·리그 오브 히어로즈 상세**: 경기 조건(경기장·거리·방향·날씨·바 상태), 코스 도식과 구간, 같은 코스를 쓴 다른 이벤트. 폰에서는 좁은 구간 이름을 두 줄로 나눠 잘리지 않게 합니다. 챔미는 자료가 있는 개최에 GameWith 추천 우마무스메와 출처 링크(`lib/data/cmPicks.json`).
+- **리그 오브 히어로즈 상세**: 코스 구조 아래에 **히소카 전략**(티켓을 아꼈다가 막판에 몰아 쓰는 전략) 칸(`app/events/[id]/Hisoka.tsx`).
+  - 날짜별 티켓 사용 예: 메인 스테이지 6일 동안 30장(3·3·4·5·5·10장).
+  - 주의할 점: 히소카끼리 만나면 점수가 깎이는 점, 마지막 날 아이템이 떨어진 뒤의 위험, 동점이면 먼저 달성한 사람이 앞서는 점, 꼭 필요한 경우가 아니면 할 필요가 없다는 점.
 - **레전드 레이스 상세**: 상대별 개최 기간과 경기 조건·코스 정보.
 - **마스터즈 챌린지 상세**: 자료가 있는 회차의 경기·레벨별 상대, 능력치·스킬, 첫 클리어 보상(`lib/data/mastersChallenge.json`).
 - 계산기가 수집하는 보상 종류와 이벤트 화면에 표시하는 종류는 범위가 다릅니다.
@@ -113,6 +124,7 @@
 
 - **탭**: 육성(`train`), 서포트(`support`), 셀렉트 스텝업(`stepup`).
 - **배치**: 배너 선택 → 뽑기(천장 포함) → 배너 기록 순으로 한 줄에 놓습니다.
+- **기본 배너**: 주소에 배너가 없으면(`latest`) 지금 진행 중인 배너를 시작·종료 **시각**으로 골라, 픽업이 바뀌는 날 12:00 전에는 이전 배너가 선택됩니다. 셀렉트 스텝업도 시작일 12:00에 열리고 종료일 11:59에 닫히는 것으로 판정합니다.
 - **일반 배너**: 실제 배너와 제공 비율로 단차 / 10연차. 천장 포인트 200으로 픽업 카드 교환. 배너별 뽑기 기록·통계와 픽업별 획득 수.
 - **셀렉트 스텝업**: ★3·SSR 10종을 고른 뒤 STEP 1~5 단계별로 뽑습니다. 천장 포인트는 쌓이지 않습니다.
 - **공개 연출**
@@ -215,7 +227,7 @@
 
 ### 수집 원본과 보완 자료
 
-- `lib/data/rewards.json`: 1,655개 보상 레코드. 기간 한정 미션·특별 로그인, 스토리 이벤트 포인트·열람·빙고, 신규 캐릭터 스토리 1~4화, 이벤트 한정 교환소·흥행·먼슬리 매치 β와 운영팀 별도 지급을 포함합니다. 상시 월간 교환소, 일반 성장·업적·캐릭터 스토리 5화 이후 보상은 제외합니다(`lib/rewardScope.ts`를 수집·서버 로딩·최종 계산에 공통 적용).
+- `lib/data/rewards.json`: 1,662개 보상 레코드(출처 3곳). 기간 한정 미션·특별 로그인, 스토리 이벤트 포인트·열람·빙고, 신규 캐릭터 스토리 1~4화, 이벤트 한정 교환소·흥행·먼슬리 매치 β와 운영팀 별도 지급을 포함합니다. 상시 월간 교환소, 일반 성장·업적·캐릭터 스토리 5화 이후 보상은 제외합니다(`lib/rewardScope.ts`를 수집·서버 로딩·최종 계산에 공통 적용).
 - `lib/rewardSupplement.ts`: 인자연구 총 26회, 기능시험 총 14회, 팀 스카우트 8회, 레이싱 카니발 7회, 마스터즈 챌린지 9회, 쇼타임, 우마 산책, 주년 협동 이벤트(Beyond Memories 등), 기념 한정 교환소. 개최별 수량·출처·수령 조건을 보존합니다.
 - `lib/jewelSources.ts`: 로그인 보너스, 팀 경기장, 챔피언스 미팅 등 고정 보상표.
 - `lib/data/eventMaster.json`: 공개 일본 마스터 데이터의 이벤트 보상표. `node scripts/extract-event-rewards.mjs <master.mdb 경로>`로 추출합니다.
@@ -376,6 +388,7 @@ npm run dev
 7. `sync:videos` (`krIntroVideos.json`, `victoryShorts.json`)
 
 - 순서가 중요합니다: 시트·마스터 DB·운영 공지 → 보상 → 패키지.
+- GitHub Actions는 Node.js 24와 Python 3(`-I` 격리 모드)로 실행합니다.
 - 날짜(`checkedAt`)·엑셀 해시(`workbookSha256`)만 바뀐 파일은 되돌립니다.
 - 바뀐 내용이 있으면 테스트·타입 검사를 통과한 뒤 main에 커밋하고, Vercel이 새로 배포합니다.
 - 단계 하나가 실패해도 나머지는 계속 돌리고, 마지막에 작업을 실패로 표시해 알립니다.
@@ -385,26 +398,78 @@ npm run dev
 
 ```
 app/
-  page.tsx              홈
-  futures/              미래시
-  events/               이벤트 목록, [id] 상세 (코스·레전드 상대·마스터즈·챔미 추천)
-  characters/           도감 목록, [id] 카드 상세
-  shop/                 패키지
-  birthdays/            생일달력
-  calculator/           사료계산기
-  simulator/            뽑기 시뮬레이터 ([lane]/[banner] 경로, 공개 연출, 셀렉트 스텝업)
-  notices/              공지사항
-  api/revalidate/       0시·12시 캐시 비우기
+  layout.tsx            공통 레이아웃 (사이드바, 진행 표시줄, 픽업 배경)
+  template.tsx          페이지 전환 시 본문이 떠오르며 나타나는 효과
+  page.tsx, home.css    홈
+  error.tsx             오류 화면
+  not-found.tsx         404 화면
+  manifest.ts           PWA 매니페스트
+  icon.png, apple-icon.png  사이트 아이콘
+  globals.css           공통 스타일·디자인 토큰
+  futures/              미래시 (FuturesView, ?banner= 주소 처리 FuturesFromUrl)
+  events/               이벤트 목록 EventsView, [id] 상세
+    [id]/CourseView.tsx   경기 조건 박스·코스 도식
+    [id]/Hisoka.tsx       리그 오브 히어로즈 히소카 전략
+    [id]/LegendRivals.tsx 레전드 레이스 상대별 일정
+    [id]/MastersRaces.tsx 마스터즈 챌린지 경기·상대
+    [id]/CmPicks.tsx      챔미 GameWith 추천
+  characters/           도감 목록 CharactersView, [id] 카드 상세·없는 카드 화면
+  shop/                 패키지 ShopView
+  birthdays/            생일달력 BirthdaysView
+  calculator/           사료계산기 Calculator
+  simulator/            뽑기 시뮬레이터
+    SimulatorScreen.tsx   일반 배너 화면 (기본 배너 시각 판정)
+    Simulator.tsx         단차·10연차·천장·기록
+    StepUpScreen.tsx, StepUpSimulator.tsx  셀렉트 스텝업
+    BannerSelect.tsx      배너 선택
+    GachaReveal.tsx, reveal.css  공개 연출
+    [lane]/[banner]/      rewrite된 주소별 캐시 경로
+  notices/              공지사항 NoticesView
+  api/revalidate/       0시·12시 캐시 비우기 (CRON_SECRET 인증)
   api/search/           통합 검색
   api/notices/latest/   공지 NEW 표시
-  api/now/              서버 시각 (화면 시계 맞추기)
-components/             사이드바, 통합 검색, 히어로 캐러셀, 픽업·스킬 카드, 소개 영상, Live 칩 등
-lib/                    데이터 호출과 계산 (날짜, 가챠·쥬얼·보상·생일·이벤트·카드·공지·패키지·영상)
-lib/data/               보상·이벤트·패키지·영상·한국어 표기 등 출처를 보존한 스냅샷
-scripts/                스냅샷 수집, 시트 가져오기, 마스터 데이터 추출
-public/                 아이콘, 가챠 게이트·카드 프레임(gacha/), 이벤트 이미지
-tests/                  단위 테스트
+  api/now/              서버 시각 (화면 시계 맞추기, 캐시 안 함)
+components/
+  Sidebar               사이드바 메뉴·NEW 표시·모바일 메뉴
+  SearchModal           통합 검색 창
+  HeroCarousel          홈 이벤트 배너 캐러셀 (최소 3장)
+  HomePickups           홈 픽업 가챠 · 경기
+  HomeOther             홈 그 외 컨텐츠
+  HomeJewels            홈 내 쥬얼
+  Wash                  진행 중 육성 픽업 흐린 배경
+  PickupCard, SkillCard, SupportTypeIcon, Icon  카드·스킬·아이콘
+  IntroVideo            소개 영상·승리 포즈 쇼츠 (클릭 시 플레이어 로드)
+  Live                  진행 중·남은 시간 칩
+  NavProgress           페이지 이동 진행 표시줄
+lib/
+  dates.ts, dailyReset.ts, serverClock.ts, useToday.ts  날짜(일 번호, UTC+9)·05:00 초기화·서버 시계
+  gametora.ts, umapyoi.ts, art.ts, cardDetail.ts, bannerView.ts  카드·배너·이벤트·프로필·일러스트
+  jpGacha.ts, jpGacha.server.ts  일본서버 가챠 일정 병합과 캐시
+  release.ts            한국 출시 상태 (예정·신규·출시)
+  koName.ts, namuKo.ts  한국어 표기 보정·나무위키 보완
+  gachaDraw.ts, gachaPool.ts, stepUp.ts  뽑기 추첨·확률표·셀렉트 스텝업
+  jewelPlan.ts, jewelIncome.ts, jewelSources.ts, jewels.ts, calcOptions.ts  사료계산기 계산·수입·고정 보상표·저장값·선택지
+  rewards.ts, rewardCatalog.ts, rewardScope.ts, rewardSupplement.ts  보상 레코드·범위·보완 자료
+  sheetRewards.ts, additionalSheetRewards.ts, futureCampaignRewards.ts  보상 시트·추가 탭·신규 시나리오
+  g1Campaign.ts         봄·가을 GⅠ 캠페인 일정
+  operatorNews.ts, incomeIdentity.ts  운영팀 지급 공지 해석·중복 판정
+  plannerSource.ts, plannerEventSchedule.ts  uma.guide 모듈 읽기 (데이터 리터럴만)
+  freePulls.ts, freePulls.server.ts  픽업 무료 뽑기
+  shop.ts, shop.server.ts, shopBuild.ts, shopScope.ts  패키지 스냅샷·자동 갱신·생성 규칙·카드 범위
+  cafeNotices.ts, cafeNotices.server.ts, noticeSeen.ts  카페 공지 파싱·열람 기록
+  youtube.ts, youtubeFeed.ts, victoryShorts.ts  유튜브 RSS·쇼츠 짝짓기
+  birthdays.ts, search.ts, fetchJson.ts, cacheTags.ts  생일·검색·캐시 호출·캐시 태그
+lib/data/               출처를 보존한 스냅샷
+  rewards.json, eventMaster.json, operatorRewards.json, sheetRewards.json  보상
+  shop.json             패키지 159개·셀렉트 스텝업 9개
+  eventBanners.json, cmPicks.json, mastersChallenge.json  이벤트
+  krIntroVideos.json, victoryShorts.json  영상
+  namuKo.json, freePulls.json  한국어 표기·무료 뽑기 대체본
+scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs)
+public/                 아이콘, 가챠 게이트·카드 프레임(gacha/), 이벤트 이미지(images/events/)
+tests/                  단위 테스트 17개 파일
 .github/workflows/      스냅샷 자동 갱신
+.claude/launch.json     로컬 미리보기 서버 설정
 DESIGN.md               디자인 시스템
 PRODUCT.md              제품 정의
 ```
