@@ -1,14 +1,5 @@
 /* 값과 이유는 DESIGN.md 참고 */
-@font-face {
-  font-family: "경기천년제목";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff") format("woff");
-  font-display: swap;
-}
-@font-face {
-  font-family: "경기천년바탕";
-  src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiBatang.woff") format("woff");
-  font-display: swap;
-}
+/* 경기천년제목·경기천년바탕 @font-face는 app/fonts.css (scripts/subset-fonts.py가 만든다) */
 
 :root {
   --title: "경기천년제목", "Pretendard", system-ui, sans-serif;
