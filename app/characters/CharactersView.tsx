@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { Lane, SupportType } from "@/lib/gametora";
 import "./characters.css";
+import { shineDelay } from "@/lib/shine";
 import { useNow } from "@/lib/useToday";
 
 export type ListCard = {
@@ -267,7 +268,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
           <p className="panel glass empty">조건에 맞는 카드가 없습니다. 필터를 줄여 보세요.</p>
         ) : (
           <ul className="chars-grid">
-            {list.map((c) => (
+            {list.map((c, i) => (
               <li key={c.href ?? `${c.lane}${c.id}`}>
                 <Link href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
                   <span className="art">
@@ -278,7 +279,11 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
                         {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}
                       </span>
                     )}
-                    {isUpcoming(c) ? <span className="badge">예정</span> : isNew(c) && <span className="badge fresh">신규</span>}
+                    {isUpcoming(c) ? <span className="badge">예정</span> : isNew(c) && (
+                        <span className="badge fresh shine" style={shineDelay(i)}>
+                          신규
+                        </span>
+                      )}
                   </span>
                   <b>
                     <SupportTypeIcon type={c.supportType} />

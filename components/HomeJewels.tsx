@@ -21,7 +21,19 @@ export function HomeJewels({ today: serverToday }: { today: number }) {
     setState({ jewels: saved && currentJewels(saved, calc), calc, summary: readSummary() });
   }, []);
 
-  if (!state) return <div className="panel glass jw" aria-busy="true" style={{ minHeight: 180 }} />;
+  if (!state)
+    return (
+      <div className="panel glass jw" aria-busy="true" aria-label="내 쥬얼 불러오는 중">
+        <dl aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i}>
+              <span className="skel jw-skel-label" />
+              <span className="skel jw-skel-value" />
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
 
   if (!state.jewels) {
     return (

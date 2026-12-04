@@ -68,6 +68,64 @@
   border-radius: 14px;
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
+/* 12월 한정 눈. 홈 화면 전체를 덮는다. 눈송이 하나는 바깥(아래로 떨어짐)과 안쪽(좌우로 흔들림) 두 겹이고,
+   두 주기 길이가 서로 달라서 같은 움직임이 반복돼 보이지 않는다 */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+.snow-flake {
+  position: absolute;
+  top: -8px;
+  animation: snowfall linear infinite;
+}
+.snow-flake > span {
+  display: block;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+  animation: snow-sway ease-in-out infinite alternate;
+}
+@keyframes snowfall {
+  to {
+    transform: translateY(calc(100cqh + 16px));
+  }
+}
+@keyframes snow-sway {
+  from {
+    transform: translateX(calc(-1 * var(--drift)));
+  }
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+/* 화면이 좁을수록 눈송이를 줄여 어느 크기에서나 밀도를 비슷하게 둔다. 숨긴 눈송이는 애니메이션도 멈춘다
+   폰 25 / 태블릿 40 / 데스크톱 60 / 1600px 이상 80 */
+@media (max-width: 1599px) {
+  .snow-flake:nth-child(n + 61) {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .snow-flake:nth-child(n + 41) {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .snow-flake:nth-child(n + 26) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}
+
 .hero-dots {
   display: flex;
   justify-content: center;
@@ -91,7 +149,7 @@
   border-radius: 999px;
   background: var(--sub);
   opacity: 0.4;
-  transition: width 0.25s, opacity 0.25s;
+  transition: width 0.25s var(--ease), opacity 0.25s var(--ease);
 }
 .hero-dots button[aria-current="true"]::before {
   width: 18px;
@@ -459,6 +517,17 @@
 }
 .jw .goal dd {
   font-size: 24px;
+}
+/* 브라우저 저장값을 읽기 전 자리. 실제 dt(12px)·dd(18px) 줄 높이에 맞춘다 */
+.jw-skel-label {
+  width: 56px;
+  height: 12px;
+  margin: 3px 0 5px;
+}
+.jw-skel-value {
+  width: 72px;
+  height: 18px;
+  margin: 4px 0;
 }
 .jw-empty {
   color: var(--text);

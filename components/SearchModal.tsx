@@ -97,7 +97,19 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
       </div>
       <div className="search-results" id="search-results" role="listbox">
         {failed && <p className="empty">검색 목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>}
-        {!failed && !items && <p className="empty">검색 목록을 불러오는 중</p>}
+        {!failed && !items && (
+          <div aria-busy="true" aria-label="검색 목록 불러오는 중">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div key={i} className="sr-row" aria-hidden="true">
+                <span className="skel sr-skel-thumb" />
+                <span>
+                  <span className="skel sr-skel-title" style={{ width: `${[52, 38, 60, 44, 34][i]}%` }} />
+                  <span className="skel sr-skel-sub" />
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
         {items && query && results.length === 0 && <p className="empty">&lsquo;{query}&rsquo;와 맞는 이름이 없습니다.</p>}
         {SEARCH_GROUPS.map((g) => {
           const rows = results.filter((r) => r.group === g);

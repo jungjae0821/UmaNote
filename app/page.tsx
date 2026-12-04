@@ -1,4 +1,5 @@
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
+import { Snow } from "@/components/Snow";
 import { HomeJewels } from "@/components/HomeJewels";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
@@ -124,6 +125,7 @@ export default async function Home() {
 
   return (
     <>
+      <Snow today={today} />
       <div className="page-head">
         <h1>진행 중인 컨텐츠</h1>
       </div>

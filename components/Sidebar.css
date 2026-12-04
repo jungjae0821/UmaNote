@@ -38,7 +38,9 @@
   height: 36px;
   border-radius: 999px;
   color: var(--text);
-  transition: background 0.12s var(--ease);
+  transition:
+    background var(--dur-fast) var(--ease),
+    transform var(--dur-spring) var(--ease-spring);
 }
 .icon-btn:hover {
   background: var(--glass-strong);
@@ -93,7 +95,7 @@
   color: var(--text);
   padding: 8px 10px;
   border-radius: 8px;
-  transition: background 0.12s var(--ease);
+  transition: background var(--dur-fast) var(--ease);
 }
 .nav-link:hover {
   background: var(--glass-strong);

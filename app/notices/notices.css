@@ -15,7 +15,7 @@
   gap: 12px;
   padding: 13px 16px;
   color: var(--text);
-  transition: background 0.12s var(--ease);
+  transition: background var(--dur-fast) var(--ease);
 }
 .nt-list a:hover {
   background: var(--glass-strong);

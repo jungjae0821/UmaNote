@@ -70,6 +70,24 @@
   background: var(--glass-strong);
   flex: none;
 }
+.sr-skel-thumb {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+.sr-row > span:has(.sr-skel-title) {
+  flex: 1;
+}
+.sr-skel-title {
+  height: 14px;
+  margin: 3px 0 5px;
+}
+.sr-skel-sub {
+  width: 28%;
+  height: 12px;
+  margin: 2px 0;
+}
 .sr-row b {
   display: block;
   font-family: var(--title);

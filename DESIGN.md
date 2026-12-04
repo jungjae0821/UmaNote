@@ -55,6 +55,9 @@ layout:
   gutter: "32px"
 motion:
   fast: "120ms cubic-bezier(0.2, 0, 0, 1)"
+  spring: "260ms cubic-bezier(0.34, 1.7, 0.64, 1)"
+  shine: "4.5s ease-in-out, 앞 55% 정지"
+  skeleton: "1.4s linear"
 glass:
   blur: "saturate(180%) blur(24px)"
 components:
