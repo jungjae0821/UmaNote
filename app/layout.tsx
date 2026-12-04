@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import { NavProgress } from "@/components/NavProgress";
 import { Sidebar } from "@/components/Sidebar";
 import { Wash } from "@/components/Wash";
 import { getTrainWashes } from "@/lib/gametora";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./fonts.css";
 import "./globals.css";
 
@@ -16,9 +18,24 @@ const PRELOAD_FONTS = [
 ];
 
 export const metadata: Metadata = {
-  title: { default: "우마노트", template: "%s | 우마노트" },
-  description: "우마무스메 한국서버 픽업·이벤트 일정, 뽑기 시뮬레이터, 사료계산기",
-  appleWebApp: { title: "우마노트" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: ["우마무스메", "우마무스메 한섭", "미래시", "픽업 일정", "사료계산기", "뽑기 시뮬레이터", "우마노트"],
+  appleWebApp: { title: SITE_NAME },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "ko_KR",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    images: [OG_IMAGE],
+  },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
+  // 구글 서치 콘솔 소유 확인. Vercel 환경 변수 GOOGLE_SITE_VERIFICATION에 HTML 태그의 content 값을 넣는다
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -46,6 +63,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </footer>
           </main>
         </div>
+        {/* 방문 통계. Vercel 대시보드에서 Analytics를 켜야 모인다 (쿠키 없음) */}
+        <Analytics />
       </body>
     </html>
   );

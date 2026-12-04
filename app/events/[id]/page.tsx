@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Live } from "@/components/Live";
@@ -34,8 +35,12 @@ async function findEvent(id: string): Promise<GameEvent | undefined> {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const e = await findEvent((await params).id);
-  return { title: e ? e.name : "이벤트" };
+  const id = (await params).id;
+  const e = await findEvent(id);
+  if (!e) return { title: "이벤트" };
+  const when = `${formatFull(e.start)} ~ ${formatFull(e.end)}${e.estimated ? " (한국서버 예상)" : ""}`;
+  const race = e.race ? ` ${e.race.ground} ${e.race.distance}m${e.race.track ? `(${e.race.track})` : ""}.` : "";
+  return pageMeta(e.name, `우마무스메 한국서버 ${EVENT_KIND_NAME[e.kind]} 「${e.name}」 ${when}.${race}`, `/events/${id}`);
 }
 
 const timeOf = (ts: number) => formatMdTime(ts).split(" ")[1];

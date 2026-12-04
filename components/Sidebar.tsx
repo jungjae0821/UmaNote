@@ -6,6 +6,7 @@ import horseshoe from "@/app/icon.png";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./Icon";
+import { InstallButton } from "./InstallButton";
 import { SearchModal } from "./SearchModal";
 import { hasUnseen, type LatestIds } from "@/lib/cafeNotices";
 import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
@@ -153,6 +154,7 @@ export function Sidebar() {
             </div>
           );
         })}
+        <InstallButton />
       </nav>
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />

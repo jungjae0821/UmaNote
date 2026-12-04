@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { toViewBanner } from "@/lib/bannerView";
 import { SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
 import { getFreePulls } from "@/lib/freePulls.server";
@@ -7,7 +8,7 @@ import { competitionSchedule, getJewelIncomes } from "@/lib/jewelIncome";
 import { Calculator } from "./Calculator";
 import "./calculator.css";
 
-export const metadata: Metadata = { title: "사료계산기" };
+export const metadata: Metadata = pageMeta("사료계산기", "우마무스메 한국서버 목표 픽업까지 모일 쥬얼과 뽑기 횟수를 계산합니다. 데일리·이벤트·서클 보상까지 반영합니다.", "/calculator");
 // 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
 export const revalidate = 43200;
 

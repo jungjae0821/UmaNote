@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { todayKr } from "@/lib/dates";
 import { getCards } from "@/lib/gametora";
 import { getShopData } from "@/lib/shop.server";
@@ -6,7 +7,7 @@ import type { ScopeCard } from "@/lib/shopScope";
 import { ShopView } from "./ShopView";
 import "./shop.css";
 
-export const metadata: Metadata = { title: "패키지" };
+export const metadata: Metadata = pageMeta("패키지", "우마무스메 한국서버 유료 선택권 팩과 확정 가챠 패키지 목록입니다.", "/shop");
 // 날짜가 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다
 export const revalidate = 43200;
 

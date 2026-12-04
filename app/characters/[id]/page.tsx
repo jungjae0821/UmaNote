@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/Icon";
@@ -36,11 +37,30 @@ async function findPending(id: string, cards?: Card[]): Promise<PendingCard | un
   return (await getPendingCards(cards)).find((p) => p.href === `/characters/${id}`);
 }
 
+// card.aptitude 순서 (등급 문자열 배열)
+const APTITUDE_NAMES = ["잔디", "더트", "단거리", "마일", "중거리", "장거리", "도주", "선행", "선입", "추입"];
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const card = (await findCard(id)) ?? (await findPending(id));
+  const found = await findCard(id);
+  const pending = found ? undefined : await findPending(id);
+  const card = found ?? pending;
   // 탭에는 "이름 | 우마노트"로 보인다 (뒷부분은 layout의 title.template)
-  return { title: card ? card.name : "도감" };
+  if (!card) return { title: "도감" };
+  const kind = card.lane === "train" ? "육성 우마무스메" : "서포트 카드";
+  const outfit = card.title ? ` [${card.title}]` : "";
+  let detail = "";
+  if (found) {
+    const parts: string[] = [];
+    if (found.supportType) parts.push(`${SUPPORT_TYPE_LABEL[found.supportType]} 서포트`);
+    const strong = (found.aptitude ?? []).flatMap((g, i) => (g === "A" || g === "S" ? [APTITUDE_NAMES[i]] : []));
+    if (strong.length) parts.push(`A 적성 ${strong.join("·")}`);
+    parts.push(found.releaseKr !== null ? `한국서버 ${formatFull(found.releaseKr)} 출시` : "한국서버 출시 예상일");
+    detail = ` ${parts.join(", ")}.`;
+  } else if (pending) {
+    detail = ` 한국서버 픽업 예상 ${formatFull(pending.start)}.`;
+  }
+  return pageMeta(card.name, `우마무스메 ${kind} ${card.name}${outfit}의 ${card.lane === "train" ? "스킬·적성" : "효과·스킬"} 정보.${detail}`, `/characters/${id}`);
 }
 
 /** 육성 카드 ID는 캐릭터 ID × 100 + 의상 순번. 순번 01이 원본 의상, 02부터 이격 */
