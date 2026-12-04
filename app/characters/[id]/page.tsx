@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -315,6 +316,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "도감", path: "/characters" }, { name: card.name, path: `/characters/${id}` }]} />
       <div className="page-head">
         <Link href="/characters" className="aside-link">
           <Icon name="chevronLeft" />
@@ -463,6 +465,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
   const sections = p.lane === "train" ? ["기본 능력치", "적성", "스킬"] : ["서포트 효과", "주는 스킬"];
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "도감", path: "/characters" }, { name: p.name, path: p.href }]} />
       <div className="page-head">
         <Link href="/characters" className="aside-link">
           <Icon name="chevronLeft" />

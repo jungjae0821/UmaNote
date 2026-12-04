@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WebSiteJsonLd } from "@/components/JsonLd";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { Snow } from "@/components/Snow";
 import { HomeJewels } from "@/components/HomeJewels";
@@ -133,6 +134,7 @@ export default async function Home() {
 
   return (
     <>
+      <WebSiteJsonLd />
       <Snow today={today} />
       <div className="page-head">
         <h1>진행 중인 컨텐츠</h1>
