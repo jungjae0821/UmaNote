@@ -4,7 +4,16 @@ import { NavProgress } from "@/components/NavProgress";
 import { Sidebar } from "@/components/Sidebar";
 import { Wash } from "@/components/Wash";
 import { getTrainWashes } from "@/lib/gametora";
+import "./fonts.css";
 import "./globals.css";
+
+// 모든 페이지가 쓰는 조각(기본 글자 + 자주 쓰는 한글 2,350자)은 CSS를 읽기 전에 미리 받기 시작한다
+const PRELOAD_FONTS = [
+  "/fonts/gyeonggi-title/v1/base.woff2",
+  "/fonts/gyeonggi-title/v1/ko.woff2",
+  "/fonts/gyeonggi-batang/v1/base.woff2",
+  "/fonts/gyeonggi-batang/v1/ko.woff2",
+];
 
 export const metadata: Metadata = {
   title: { default: "우마노트", template: "%s | 우마노트" },
@@ -18,6 +27,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="ko">
+      <head>
+        {PRELOAD_FONTS.map((href) => (
+          <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />
+        ))}
+      </head>
       <body>
         <Suspense>
           <NavProgress />
