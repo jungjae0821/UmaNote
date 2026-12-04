@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -103,6 +104,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "이벤트", path: "/events" }, { name: e.name, path: `/events/${e.id}` }]} />
       <div className="page-head">
         <h1>{e.name}</h1>
       </div>
