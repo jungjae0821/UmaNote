@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { charIcon } from "@/lib/art";
 import { todayKr } from "@/lib/dates";
 import { getCards, getCharacters } from "@/lib/gametora";
 import { BirthdaysView, type BdChar } from "./BirthdaysView";
 
-export const metadata: Metadata = { title: "생일달력" };
+export const metadata: Metadata = pageMeta("생일달력", "우마무스메 캐릭터 생일을 달력으로 모아 보고 다가오는 생일을 확인합니다.", "/birthdays");
 // 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
 export const revalidate = 43200;
 

@@ -113,6 +113,23 @@
   width: 14px;
   height: 14px;
 }
+.nav-install {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.nav-install .nav-link {
+  width: 100%;
+  color: var(--sub);
+}
+.nav-install .nav-link:hover {
+  color: var(--text);
+}
+.nav-install-hint {
+  margin: 4px 10px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--sub);
+}
 .topbar {
   display: none;
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { Snow } from "@/components/Snow";
 import { HomeJewels } from "@/components/HomeJewels";
@@ -9,9 +10,16 @@ import { formatMdTime, todayKr, untilText } from "@/lib/dates";
 import { getUmaVideos, UMA_CHANNEL_URL } from "@/lib/youtube";
 import { EVENT_KIND_NAME, getBanners, getCards, getCharacters, getEvents, hasEventDetail, type GameEvent } from "@/lib/gametora";
 import { upcomingBirthdays } from "@/lib/birthdays";
+import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./home.css";
 
 // 홈은 1시간마다 다시 그린다 (최근 영상도 1시간마다 새로 받음)
+export const metadata: Metadata = {
+  title: { absolute: `${SITE_NAME} - 우마무스메 한국서버 미래시·사료계산기` },
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "ko_KR", title: SITE_NAME, description: SITE_DESCRIPTION, url: "/", images: [OG_IMAGE] },
+};
+
 export const revalidate = 3600;
 
 export default async function Home() {
