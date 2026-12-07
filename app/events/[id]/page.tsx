@@ -18,6 +18,7 @@ import {
 } from "@/lib/gametora";
 import { CONDITION, CourseSection, RacePanel, WEATHER } from "./CourseView";
 import { CmPicks, cmPicksOf } from "./CmPicks";
+import { EventAbout } from "./EventAbout";
 import { Hisoka } from "./Hisoka";
 import { LegendRivals } from "./LegendRivals";
 import { MastersRaces, mastersEdition } from "./MastersRaces";
@@ -83,14 +84,7 @@ async function RaceEventBody({ e, course }: { e: GameEvent; course?: Course }) {
   );
 }
 
-async function LegendBody({ e, today }: { e: GameEvent; today: number }) {
-  const rivals = await getLegendRivals(numId(e));
-  return rivals ? <LegendRivals rivals={rivals} today={today} /> : null;
-}
-
-async function MastersBody({ e }: { e: GameEvent }) {
-  const edition = mastersEdition(numId(e));
-  if (!edition) return null;
+async function MastersBody({ edition }: { edition: NonNullable<ReturnType<typeof mastersEdition>> }) {
   const train = (await getCards()).filter((c) => c.lane === "train");
   return <MastersRaces edition={edition} train={train} />;
 }
@@ -101,6 +95,8 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
   const today = todayKr();
   const isRace = e.kind === "cm" || e.kind === "loh";
   const course = isRace && e.race?.courseSet ? await getCourse(e.race.courseSet) : undefined;
+  const rivals = e.kind === "legend" ? await getLegendRivals(numId(e)) : undefined;
+  const edition = e.kind === "masters" ? mastersEdition(numId(e)) : undefined;
 
   return (
     <>
@@ -134,8 +130,9 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
         </section>
 
         {isRace && <RaceEventBody e={e} course={course} />}
-        {e.kind === "legend" && <LegendBody e={e} today={today} />}
-        {e.kind === "masters" && <MastersBody e={e} />}
+        {rivals && <LegendRivals rivals={rivals} today={today} />}
+        {edition && <MastersBody edition={edition} />}
+        <EventAbout e={e} all={await getEvents()} today={today} course={course} rivals={rivals} edition={edition} />
       </div>
     </>
   );
