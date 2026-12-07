@@ -71,7 +71,7 @@ function mastersText(ed: Edition): string[] {
   ].filter(Boolean);
 }
 
-/** 이벤트 상세 아래쪽 설명 글과 같은 종류의 이전·다음 회차 링크 */
+/** 이벤트 상세 아래쪽 설명 글(기본으로 접힘)과 같은 종류의 이전·다음 회차 링크 */
 export function EventAbout({
   e,
   all,
@@ -102,8 +102,10 @@ export function EventAbout({
   ].filter(Boolean);
 
   return (
-    <section>
-      <h2 className="section-title">이벤트 정보</h2>
+    <details className="evd-about-wrap">
+      <summary>
+        <h2 className="section-title">이벤트 정보</h2>
+      </summary>
       <div className="panel glass evd-about">
         {paragraphs.map((p) => (
           <p key={p}>{p}</p>
@@ -127,6 +129,6 @@ export function EventAbout({
           </nav>
         )}
       </div>
-    </section>
+    </details>
   );
 }
