@@ -37,7 +37,7 @@
 | 게임 정보 | 패키지 | `/shop` | 유료 선택권 팩·확정 가챠 목록 |
 | 게임 정보 | 생일달력 | `/birthdays` | 1월~6월 캐릭터 생일 |
 | 플래너·계산기 | 사료계산기 | `/calculator` | 목표 픽업까지 모일 쥬얼·뽑기 횟수 계산 |
-| 플래너·계산기 | 뽑기 시뮬레이터 | `/simulator` | 실제 배너·제공 비율로 뽑기 |
+| 플래너·계산기 | 가챠 시뮬레이터 | `/simulator` | 실제 배너·제공 비율로 뽑기 |
 | 놀거리 | 슈엔증권 | 외부 링크 | [syuenasset.xyz](https://syuenasset.xyz/) (새 창) |
 
 - 사이드바 상단의 **통합 검색**에서 캐릭터·서포트 카드·픽업·이벤트를 찾아 관련 화면으로 이동합니다(`/api/search`).
@@ -70,7 +70,7 @@
 - 월별 픽업 목록과 배너 상세. 달 이동, 육성 / 서포트 필터(아무것도 고르지 않으면 전체, 고른 종류만 표시).
 - 유료 전용·확률 업·날짜 예상 여부를 표시합니다.
 - 셀렉트 스텝업 가챠는 STEP별 단계표로 보여 줍니다.
-- 카드를 누르면 도감 상세로, 배너에서 뽑기 시뮬레이터로 바로 이동합니다.
+- 카드를 누르면 도감 상세로, 배너에서 가챠 시뮬레이터로 바로 이동합니다.
 - 필터 상태는 브라우저에 저장되며, `/futures?banner=<배너 ID>`로 특정 배너를 바로 열 수 있습니다.
 - **찜하기**: 목록 카드 그림 왼쪽 위 별 버튼이나 배너 상세의 **찜하기** 버튼으로 찜합니다(최대 30개, 넘으면 가장 먼저 끝나는 것부터 밀어냄). 홈 "찜한 픽업"이 배너 목록을 따로 받지 않도록 찜할 때 이름·일정·얼굴을 함께 저장하고, 미래시를 열 때마다 최신 일정으로 고쳐 씁니다(`lib/wishlist.ts`).
 - 배너 상세의 **사료계산기로 계산**은 그 픽업을 사료계산기 계획에 넣고 결과를 엽니다. 계산기 목표로 고를 수 있는 픽업(유료 전용·스텝업이 아니고, 앞으로 시작하며, 일본서버 진행 중인 픽업까지)에만 나옵니다.
@@ -125,7 +125,7 @@
 - **픽업이 나올 확률**: 결과에 ★3·SSR 픽업마다 계획한 횟수(쥬얼이 모자라면 돌릴 수 있는 횟수, 0회면 모을 수 있는 횟수)로 1장 이상 나올 확률과 평균 장수를 보여 줍니다(`lib/pullOdds.ts`). 10번째 칸 보정은 ★1만 ★2로 옮기므로 ★3·SSR 확률은 매 칸 같습니다. 천장 200회마다 1장을 교환할 수 있어 그만큼은 확정으로 보고, 픽업이 여럿이면 천장 교환을 포함해 모두 얻을 확률도 셉니다(한 번에 한 장만 나오므로 포함·배제로 계산). 제공 비율이 아직 없는 픽업은 계산하지 않습니다.
 - 자세한 규칙은 [사료계산기 계산 방식](#사료계산기-계산-방식)을 보세요.
 
-### 뽑기 시뮬레이터 `/simulator`
+### 가챠 시뮬레이터 `/simulator`
 
 - **탭**: 육성(`train`), 서포트(`support`), 셀렉트 스텝업(`stepup`).
 - **배치**: 배너 선택 → 뽑기(천장 포함) → 배너 기록 순으로 한 줄에 놓습니다.
@@ -134,10 +134,10 @@
 - **셀렉트 스텝업**: ★3·SSR 10종을 고른 뒤 STEP 1~5 단계별로 뽑습니다. 천장 포인트는 쌓이지 않습니다.
 - **공개 연출**
   - 육성: 은색 문이 한꺼번에 깔리고, 등급에 따라 은색 → 금색 → 무지개로 단계별로 바뀐 뒤 차례로 열립니다.
-  - 서포트: 카드 뒷면이 R 프레임으로 깔리고, 등급만큼 SR·SSR 프레임으로 단계별로 바뀐 뒤 뒤집힙니다. 뒷면 테두리로 등급이 미리 드러나지 않습니다.
+  - 서포트: 카드 뒷면이 은색(R) 테두리로 깔리고, 등급만큼 금색(SR)·무지개(SSR) 테두리로 단계별로 바뀐 뒤 뒤집힙니다. 뒷면 테두리로 등급이 미리 드러나지 않습니다.
   - 화면을 누르면 전부 공개합니다. 결과 창은 확인·Esc로 닫고, **다시 뽑기** 버튼으로 바로 이어 뽑습니다.
   - 연출 켜기/끄기 스위치가 있습니다. 끄거나 기기의 "동작 줄이기"가 켜져 있으면 연출 없이 다 열린 결과 화면을 띄웁니다.
-  - 게이트·카드 프레임 이미지는 `public/gacha`에 있습니다.
+  - 게이트 문과 등급 테두리(은색·금색·무지개, gametora `icons/border_*`) 이미지는 `public/gacha`에 있습니다. 결과 카드 앞면과 서포트 카드 뒷면에 9칸 자르기(`border-image`)로 카드 크기 그대로 겹쳐 그립니다.
 - **주소**: `/simulator?lane=support&banner=<ID>` 같은 쿼리 주소는 `next.config.ts`의 rewrite로 `/simulator/[lane]/[banner]` 경로로 바뀌어 주소별로 캐시됩니다. 배너를 생략하면 `latest`입니다.
 - 셀렉트 픽업과 제공 비율을 모르는 배너는 시뮬레이터에서 뺍니다.
 
@@ -300,7 +300,7 @@
 | `umanote:jewels:v*` | 보유 쥬얼과 입력 기준 시각 |
 | `umanote:futures:v*` | 미래시 필터 |
 | `umanote:shop:v*` | 패키지 화면 선택 상태 |
-| `umanote:sim:v*` | 뽑기 시뮬레이터 기록 |
+| `umanote:sim:v*` | 가챠 시뮬레이터 기록 |
 | `umanote:stepup:v*` | 셀렉트 스텝업 고른 카드·기록 |
 | `umanote:sim:fx` | 뽑기 연출 켜기/끄기 |
 | `umanote:notices-seen` | 공지 열람 기록(NEW 표시) |
@@ -325,7 +325,7 @@
 | GameWith | 챔피언스 미팅 추천 우마무스메(`lib/data/cmPicks.json`, 원문 출처 보존, 수동) |
 | [VIPでウマ娘 Wiki](https://wikiwiki.jp/vip_umamusu/) | [결정 조각 배포 이력](https://wikiwiki.jp/vip_umamusu/虹の結晶片（仮), [상점 교환](https://wikiwiki.jp/vip_umamusu/ショップ) 교차 확인 |
 | [Game8](https://game8.jp/umamusume/419913) | 사이트 아이콘: 무지개 편자 이미지에서 테두리·배경을 지운 투명 PNG(`app/icon.png`, 게임 이미지 저작권: Cygames, Inc.) |
-| [gametora.com](https://gametora.com/umamusume) · [uma.guide](https://uma.guide/) | 사이드바 메뉴 아이콘(`public/nav/`): gametora의 아이콘·아이템 그림과 uma.guide의 쥬얼·선택권 그림을 72px webp로 줄여 저장. 생일달력 컵케이크는 테두리·배경을 지운 것, 뽑기 시뮬레이터는 `public/gacha/character.webp`의 무지개 문(게임 이미지 저작권: Cygames, Inc.). 슈엔증권은 [그 사이트](https://syuenasset.xyz/) 로고 |
+| [gametora.com](https://gametora.com/umamusume) · [uma.guide](https://uma.guide/) | 사이드바 메뉴 아이콘(`public/nav/`): gametora의 아이콘·아이템 그림과 uma.guide의 쥬얼·선택권 그림을 72px webp로 줄여 저장. 생일달력 컵케이크는 테두리·배경을 지운 것, 가챠 시뮬레이터는 `public/gacha/character.webp`의 무지개 문(게임 이미지 저작권: Cygames, Inc.). 슈엔증권은 [그 사이트](https://syuenasset.xyz/) 로고 |
 
 ## 캐시와 갱신 주기
 
@@ -426,7 +426,7 @@ app/
   shop/                 패키지 ShopView
   birthdays/            생일달력 BirthdaysView
   calculator/           사료계산기 Calculator
-  simulator/            뽑기 시뮬레이터
+  simulator/            가챠 시뮬레이터
     SimulatorScreen.tsx   일반 배너 화면 (기본 배너 시각 판정)
     Simulator.tsx         단차·10연차·천장·기록
     StepUpScreen.tsx, StepUpSimulator.tsx  셀렉트 스텝업
@@ -475,7 +475,7 @@ lib/data/               출처를 보존한 스냅샷
   krIntroVideos.json, victoryShorts.json  영상
   namuKo.json, freePulls.json  한국어 표기·무료 뽑기 대체본
 scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs)
-public/                 아이콘, 사이드바 메뉴 그림(nav/), 가챠 게이트·카드 프레임(gacha/), 이벤트 이미지(images/events/)
+public/                 아이콘, 사이드바 메뉴 그림(nav/), 가챠 게이트·등급 테두리(gacha/), 이벤트 이미지(images/events/)
 tests/                  단위 테스트 17개 파일
 .github/workflows/      스냅샷 자동 갱신
 .claude/launch.json     로컬 미리보기 서버 설정

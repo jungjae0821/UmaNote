@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: ["우마무스메", "우마무스메 한섭", "미래시", "픽업 일정", "사료계산기", "뽑기 시뮬레이터", "우마노트"],
+  keywords: ["우마무스메", "우마무스메 한섭", "미래시", "픽업 일정", "사료계산기", "가챠 시뮬레이터", "우마노트"],
   appleWebApp: { title: SITE_NAME },
   openGraph: {
     type: "website",

@@ -18,7 +18,7 @@ export function SimulatorHead({ current }: { current: Lane | "stepup" }) {
   return (
     <>
       <div className="page-head">
-        <h1>뽑기 시뮬레이터</h1>
+        <h1>가챠 시뮬레이터</h1>
       </div>
       <nav className="seg sim-tabs" aria-label="가챠 종류">
         {TABS.map((t) => (

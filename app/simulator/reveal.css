@@ -140,17 +140,34 @@
   object-fit: cover;
   object-position: top;
 }
-.gr-face .gr-frame {
+/* 게임 등급 테두리 (public/gacha/border-*.png, 128px 정사각형). 카드 크기는 그대로 두고 위에 겹친다.
+   세로로 긴 카드에서 모서리가 찌그러지지 않게 9칸으로 잘라(border-image) 붙이고,
+   두께는 카드 폭에 비례한다(cqw). ★1·R 은색, ★2·SR 금색, ★3·SSR 무지개 */
+.gr-face,
+.gr-bw {
+  container-type: inline-size;
+}
+.gr-border,
+.gr-bw i {
   position: absolute;
   inset: 0;
-  object-fit: fill;
   pointer-events: none;
+  border: 10cqw solid transparent;
+  border-image: url(/gacha/border-silver.png) 24 stretch;
+}
+.gr-card.r2 .gr-border,
+.gr-bw .sr {
+  border-image-source: url(/gacha/border-gold.png);
+}
+.gr-card.r3 .gr-border,
+.gr-bw .ssr {
+  border-image-source: url(/gacha/border-rainbow.png);
 }
 .gr-card.r1 .gr-face > img:first-child {
   opacity: 0.85;
 }
 
-/* 서포트 카드: 뒷면에서 앞면으로 뒤집히고, 게임 프레임이 등급을 보여준다 */
+/* 서포트 카드: 뒷면에서 앞면으로 뒤집히고, 게임 테두리가 등급을 보여준다 */
 .support .gr-flip {
   transform-style: preserve-3d;
   animation: gr-flip var(--fd) var(--t) cubic-bezier(0.3, 0.1, 0.2, 1) both;
@@ -181,14 +198,7 @@
   font-size: 26px;
   color: rgba(255, 255, 255, 0.3);
 }
-/* 뒷면 테두리도 게임 프레임: R에서 시작해 등급만큼 SR·SSR로 바뀐다 (이미 지난 단계는 지연이 음수라 처음부터 바뀐 채로 깔린다) */
-.gr-bw img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-}
+/* 뒷면 테두리도 게임 테두리: R(은색)에서 시작해 등급만큼 SR·SSR로 바뀐다 (이미 지난 단계는 지연이 음수라 처음부터 바뀐 채로 깔린다) */
 .gr-bw .sr,
 .gr-bw .ssr {
   opacity: 0;

@@ -14,7 +14,7 @@ const pages = [
   ["/shop", "패키지"],
   ["/birthdays", "생일달력"],
   ["/calculator", "사료계산기"],
-  ["/simulator", "뽑기 시뮬레이터"],
+  ["/simulator", "가챠 시뮬레이터"],
 ];
 
 const ERROR_MARKERS = ["Application error", "Unhandled Runtime Error", "Internal Server Error"];
