@@ -13,26 +13,27 @@ import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
 import "./Sidebar.css";
 
-type Item = { href: string; label: string; icon: IconName; external?: boolean; newBadge?: boolean };
+// img: public/nav/의 게임 그림(저작권: Cygames, Inc.). 없으면 선 아이콘을 쓴다
+type Item = { href: string; label: string; icon: IconName; img?: string; external?: boolean; newBadge?: boolean };
 
 const GROUPS: { title: string | null; items: Item[] }[] = [
   { title: null, items: [{ href: "/", label: "홈", icon: "home" }] },
   {
     title: "게임 정보",
     items: [
-      { href: "/notices", label: "공지사항", icon: "megaphone", newBadge: true },
-      { href: "/futures", label: "미래시", icon: "calendar" },
-      { href: "/events", label: "이벤트", icon: "flag" },
-      { href: "/characters", label: "도감", icon: "person" },
-      { href: "/shop", label: "패키지", icon: "ticket" },
-      { href: "/birthdays", label: "생일달력", icon: "cake" },
+      { href: "/notices", label: "공지사항", icon: "megaphone", img: "/nav/notices.webp", newBadge: true },
+      { href: "/futures", label: "미래시", icon: "calendar", img: "/nav/futures.webp" },
+      { href: "/events", label: "이벤트", icon: "flag", img: "/nav/events.webp" },
+      { href: "/characters", label: "도감", icon: "person", img: "/nav/characters.webp" },
+      { href: "/shop", label: "패키지", icon: "ticket", img: "/nav/shop.svg" },
+      { href: "/birthdays", label: "생일달력", icon: "cake", img: "/nav/birthdays.webp" },
     ],
   },
   {
     title: "플래너·계산기",
     items: [
-      { href: "/calculator", label: "사료계산기", icon: "calc" },
-      { href: "/simulator", label: "뽑기 시뮬레이터", icon: "cards" },
+      { href: "/calculator", label: "사료계산기", icon: "calc", img: "/nav/calculator.webp" },
+      { href: "/simulator", label: "뽑기 시뮬레이터", icon: "cards", img: "/nav/simulator.webp" },
     ],
   },
   {
@@ -40,6 +41,11 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
     items: [{ href: "https://syuenasset.xyz/", label: "슈엔증권", icon: "chart", external: true }],
   },
 ];
+
+function NavIcon({ it }: { it: Item }) {
+  if (!it.img) return <Icon name={it.icon} />;
+  return <Image src={it.img} alt="" width={24} height={24} className="nav-img" unoptimized />;
+}
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -161,7 +167,7 @@ export function Sidebar() {
                 g.items.map((it) =>
                   it.external ? (
                     <a key={it.href} href={it.href} className="nav-link" target="_blank" rel="noopener noreferrer" title={it.label}>
-                      <Icon name={it.icon} />
+                      <NavIcon it={it} />
                       <span className="nav-label">{it.label}</span>
                       <span className="nav-ext">
                         <Icon name="external" label="새 창" />
@@ -175,7 +181,7 @@ export function Sidebar() {
                       aria-current={isActive(it.href) ? "page" : undefined}
                       title={it.label}
                     >
-                      <Icon name={it.icon} />
+                      <NavIcon it={it} />
                       <span className="nav-label">{it.label}</span>
                       {it.newBadge && unseen && <span className="nav-new">NEW!</span>}
                     </Link>

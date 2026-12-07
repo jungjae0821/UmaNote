@@ -102,6 +102,14 @@
   white-space: nowrap;
   transition: background var(--dur-fast) var(--ease);
 }
+/* 게임 그림은 선 아이콘(16px)보다 크게 그리되, 음수 여백으로 16px 자리만 차지해 글자 줄을 맞춘다 */
+.nav-img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -4px;
+  object-fit: contain;
+}
 .nav-link:hover {
   background: var(--glass-strong);
 }
