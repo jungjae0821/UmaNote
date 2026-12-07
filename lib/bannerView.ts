@@ -3,6 +3,7 @@ import { noonTimestamp } from "./dates";
 import type { Banner, Lane, PickupName, SupportType } from "./gametora";
 import type { StepUp } from "./shop";
 import type { StepBonus } from "./stepUp";
+import type { WishBanner } from "./wishlist";
 
 export type ViewCard = { id: number; lane: Lane; name: string; title: string; art: string; rarity: number; supportType?: SupportType };
 
@@ -100,4 +101,19 @@ export function pickupLabel(b: ViewBanner, max = 3): string {
   if (b.stepUp) return b.stepUp.name;
   if (names.length === 0) return b.paidOnly ? "유료 쥬얼 전용 가챠" : b.selectPickup ? "셀렉트 픽업 (직접 고르는 픽업)" : "픽업 정보 없음";
   return names.length > max ? `${names.slice(0, max).join(", ")} 외 ${names.length - max}명` : names.join(", ");
+}
+
+/** 찜 목록에 저장할 배너 요약 */
+export function toWish(b: ViewBanner): WishBanner {
+  return {
+    id: b.id,
+    lane: b.lane,
+    name: pickupLabel(b, 2),
+    start: b.start,
+    end: b.end,
+    startTs: b.startTs,
+    endTs: b.endTs,
+    estimated: b.estimated,
+    faces: b.pickups.slice(0, 3).map((p) => p.art),
+  };
 }

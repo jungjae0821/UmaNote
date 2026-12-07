@@ -585,9 +585,97 @@
   margin-bottom: 8px;
 }
 
+/* 찜한 픽업: 얼굴 | 이름·시작 | 남은 날, 아래 줄에 계산 결과 */
+.wish-list {
+  padding: 6px 8px;
+}
+.wish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: center;
+  padding: 8px;
+}
+.wish + .wish {
+  border-top: 1px solid var(--glass-line);
+}
+.wish-main {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.wish-faces {
+  display: flex;
+  flex: none;
+}
+.wish-faces img {
+  width: 36px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top;
+  background: var(--glass-strong);
+}
+.wish-faces img + img {
+  margin-left: -10px;
+}
+.wish-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.wish-body b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink);
+}
+.wish-body > span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--sub);
+}
+.wish-calc {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.wish-calc b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.wish-calc a {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--text);
+}
+.wish-calc a:hover {
+  color: var(--ink);
+}
+.wish-empty {
+  padding: 8px;
+  color: var(--text);
+}
+.wish-empty .i {
+  vertical-align: -3px;
+  color: var(--new);
+}
+.wish-empty .i path {
+  fill: currentColor;
+}
+
 @media (max-width: 1023px) {
   /* 한 줄로 쌓일 때는 두 열 묶음을 풀어
-     이벤트 → 픽업 가챠 → 경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 쥬얼 순서로 둔다 */
+     이벤트 → 픽업 가챠 → 경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 쥬얼 → 찜한 픽업 순서로 둔다 */
   .home {
     display: flex;
     flex-direction: column;
@@ -612,6 +700,9 @@
   }
   .home-jw {
     order: 6;
+  }
+  .home-wish {
+    order: 7;
   }
 }
 @media (max-width: 767px) {

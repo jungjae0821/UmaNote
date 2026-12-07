@@ -24,6 +24,9 @@ import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
 import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
 import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels } from "@/lib/dailyReset";
+import { allOf, atLeastOne, exchanges, expectedCount, formatChance } from "@/lib/pullOdds";
+import { formatRate } from "@/lib/gachaPool";
+import { useWishlist } from "@/lib/useWishlist";
 
 const num = (n: number) => n.toLocaleString("ko-KR");
 const LANE_NAME = { train: "육성", support: "서포트" } as const;
@@ -104,10 +107,26 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const [saved, setSaved] = useState<SavedJewels | null>(null);
   const [now, setNow] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const today = useToday(serverToday);
 
   useEffect(() => {
-    setForm(readCalc());
+    let calc = readCalc();
+    // 미래시·홈에서 "계산하기"로 넘어오면 /calculator?add=<배너 ID>의 픽업을 계획에 넣고 그 픽업을 보여 준다
+    const params = new URLSearchParams(window.location.search);
+    const add = Number(params.get("add"));
+    if (params.has("add")) {
+      const target = allTargets.find((g) => g.id === add && g.start > serverToday);
+      if (target && !calc.plans.some((pp) => pp.id === add)) {
+        calc = { ...calc, plans: [...calc.plans, { id: add, pulls: DEFAULT_PLAN_PULLS }] };
+        writeCalc(calc);
+      }
+      if (target) setSelectedId(add);
+      params.delete("add");
+      const qs = params.toString();
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    }
+    setForm(calc);
     setSaved(readJewels());
     setNow(Date.now());
     setLoaded(true);
@@ -146,7 +165,6 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       })
       .sort((a, b) => a.banner.start - b.banner.start || a.order - b.order);
   }, [targets, form.plans]);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   function setPlans(plans: CalcInput["plans"]) {
     // 이미 지난 픽업은 저장값에서도 정리한다
@@ -186,10 +204,23 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     // 홈에는 가장 가까운 계획 픽업을 보여준다
     const first = chosen[0];
     const step = steps[0];
-    writeSummary(first && step ? { targetName: pickupLabel(first.banner, 1), targetDay: first.banner.start, jewels: step.before.free + step.before.paid, pulls: step.available } : null);
+    writeSummary(
+      first && step
+        ? {
+            targetName: pickupLabel(first.banner, 1),
+            targetDay: first.banner.start,
+            jewels: step.before.free + step.before.paid,
+            pulls: step.available,
+            plans: chosen.map((c, i) => ({ id: c.banner.id, jewels: steps[i].before.free + steps[i].before.paid, pulls: steps[i].available })),
+          }
+        : null,
+    );
   }, [loaded, chosen, steps]);
 
   const addable = targets.filter((g) => !form.plans.some((pp) => pp.id === g.id));
+  // 미래시에서 찜했지만 아직 계획에 없는 픽업
+  const wish = useWishlist();
+  const wishAddable = wish.list ? addable.filter((g) => wish.has(g.id)) : [];
 
   return (
     <div className="calc">
@@ -329,6 +360,19 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               setSelectedId(Number(v));
             }}
           />
+          {wishAddable.length > 0 && (
+            <button
+              type="button"
+              className="btn calc-wish"
+              onClick={() => {
+                setPlans([...form.plans, ...wishAddable.map((g) => ({ id: g.id, pulls: DEFAULT_PLAN_PULLS }))]);
+                setSelectedId(wishAddable[0].id);
+              }}
+            >
+              <Icon name="star" />
+              찜한 픽업 {wishAddable.length}개 추가
+            </button>
+          )}
           <p className="calc-daily">고른 픽업을 날짜순으로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼고 다음 픽업을 계산합니다. 뽑을 때는 그 픽업의 무료 뽑기, 티켓, 무료 쥬얼, 유료 쥬얼 순서로 씁니다. 0회로 두면 쓰지 않고 그날까지 모이는 양만 봅니다.</p>
         </section>
       </form>
@@ -354,6 +398,64 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
           </b>
         </a>
       )}
+    </div>
+  );
+}
+
+/**
+ * 계획한 횟수(0회면 모을 수 있는 횟수)를 돌릴 때 ★3·SSR 픽업이 나올 확률.
+ * 10번째 칸 보정은 ★1을 ★2로 옮길 뿐이라 ★3·SSR 확률은 매 칸 같다 (lib/gachaDraw.ts)
+ */
+function PickupOdds({ target, pulls, planned }: { target: ViewBanner; pulls: number; planned: number }) {
+  const tops = target.pickups.filter((p) => p.rarity === 3);
+  const known = tops.filter((p) => p.rate > 0);
+  if (pulls <= 0 || (tops.length === 0 && target.pickupNames.length === 0)) return null;
+
+  const swaps = exchanges(pulls, CEILING);
+  const top = target.lane === "train" ? "★3" : "SSR";
+  // 알려진 확률이 없으면 계산하지 않고 이유만 적는다 (일본 공지로만 알려진 새 픽업 등)
+  if (known.length === 0) {
+    return (
+      <div className="res-odds">
+        <h2 className="res-h">픽업이 나올 확률</h2>
+        <p className="res-odds-note">이 픽업은 아직 제공 비율이 나오지 않아 확률을 계산하지 않았습니다.</p>
+      </div>
+    );
+  }
+  const all = known.length > 1 ? allOf(known.map((p) => p.rate), pulls, swaps) : null;
+
+  return (
+    <div className="res-odds">
+      <h2 className="res-h">
+        픽업이 나올 확률 <small>{planned === 0 ? `모을 수 있는 ${num(pulls)}회를 다 돌리면` : pulls < planned ? `계획 ${num(planned)}회 중 돌릴 수 있는 ${num(pulls)}회` : `계획한 ${num(pulls)}회`}</small>
+      </h2>
+      <ul>
+        {known.map((p) => (
+          <li key={p.id}>
+            <img src={p.art} alt="" />
+            <span className="ro-name">
+              <small>{p.title}</small>
+              {p.name}
+            </span>
+            <span className="ro-chance">
+              <b>{swaps > 0 ? "확정" : formatChance(atLeastOne(p.rate, pulls))}</b>
+              <small>
+                {swaps > 0 ? `뽑기로 ${formatChance(atLeastOne(p.rate, pulls))} · 천장 교환` : `1회 ${formatRate(p.rate)} · 평균 ${expectedCount(p.rate, pulls).toFixed(2)}장`}
+              </small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {all !== null && Number.isFinite(all) && (
+        <p className="ro-all">
+          {known.length}명 모두 얻을 확률 <b>{formatChance(all)}</b>
+          {swaps > 0 && <small>천장 교환 {swaps}장 포함</small>}
+        </p>
+      )}
+      <p className="res-odds-note">
+        한 번 뽑을 때 {top} 픽업 확률로 계산한 값입니다. 천장 {CEILING}회마다 픽업 1장을 교환할 수 있어 그만큼은 확정으로 봅니다.
+        {tops.length > known.length && " 제공 비율이 아직 없는 픽업은 뺐습니다."}
+      </p>
     </div>
   );
 }
@@ -495,6 +597,8 @@ function Result({
           ? `천장 ${CEILING}회까지 ${num(ceilingGap)}회 부족 · 쥬얼 ${num(ceilingGap * JEWELS_PER_PULL)}개 더 필요`
           : `천장 ${CEILING}회를 채우고 ${num(-ceilingGap)}회 남음`}
       </p>
+
+      <PickupOdds target={target} pulls={planned > 0 ? step.pulled : pulls.total} planned={planned} />
 
       <dl className="res-sum">
         {rows.map((r) => (

@@ -52,6 +52,52 @@
   text-align: left;
   align-items: center;
 }
+/* 찜 버튼은 카드 버튼 안에 넣을 수 없어서(버튼 속 버튼) 카드 위에 겹쳐 둔다 */
+.fut-row {
+  position: relative;
+}
+.fut-row > .fut-item {
+  width: 100%;
+}
+.wish-btn {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(20, 24, 32, 0.6);
+  color: #fff;
+  transition:
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-spring) var(--ease-spring);
+}
+.wish-btn .i {
+  width: 18px;
+  height: 18px;
+}
+.wish-btn:hover {
+  transform: scale(1.08);
+}
+.wish-btn[aria-pressed="true"],
+.fd-wish[aria-pressed="true"] {
+  color: var(--new);
+}
+.wish-btn[aria-pressed="true"] .i path,
+.fd-wish[aria-pressed="true"] .i path {
+  fill: currentColor;
+}
+.fd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.fd-actions .btn {
+  flex: 1;
+}
 .fut-art {
   width: 100%;
   aspect-ratio: 2 / 1;

@@ -3,6 +3,7 @@ import { WebSiteJsonLd } from "@/components/JsonLd";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { Snow } from "@/components/Snow";
 import { HomeJewels } from "@/components/HomeJewels";
+import { HomeWish } from "@/components/HomeWish";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
 import { getFreePulls } from "@/lib/freePulls.server";
@@ -191,6 +192,8 @@ export default async function Home() {
               <h2 className="section-title">내 쥬얼</h2>
               <HomeJewels today={today} />
             </section>
+
+            <HomeWish today={today} serverNow={now} />
           </aside>
 
           <div className="home-main stack">

@@ -151,7 +151,11 @@ export type CalcSummary = {
   /** 그날까지 모이는 무료+유료 쥬얼 */
   jewels: number;
   pulls: number;
+  /** 고른 픽업마다 시작일까지 모이는 쥬얼과 뽑기 횟수. 홈의 찜한 픽업이 읽는다 (예전 저장값에는 없음) */
+  plans?: PlanSummary[];
 };
+
+export type PlanSummary = { id: number; jewels: number; pulls: number };
 
 export function readSummary(): CalcSummary | null {
   try {
@@ -159,7 +163,10 @@ export function readSummary(): CalcSummary | null {
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<CalcSummary>;
     if (typeof v.targetName !== "string" || typeof v.targetDay !== "number" || typeof v.jewels !== "number" || typeof v.pulls !== "number") return null;
-    return v as CalcSummary;
+    const plans = Array.isArray(v.plans)
+      ? v.plans.filter((p): p is PlanSummary => !!p && typeof p.id === "number" && typeof p.jewels === "number" && typeof p.pulls === "number")
+      : undefined;
+    return { targetName: v.targetName, targetDay: v.targetDay, jewels: v.jewels, pulls: v.pulls, plans };
   } catch {
     return null;
   }

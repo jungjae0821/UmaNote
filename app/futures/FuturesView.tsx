@@ -4,13 +4,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
-import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
+import { pickupLabel, toWish, type ViewBanner } from "@/lib/bannerView";
 import { formatFull, formatMdTime, monthOf, monthStart, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, STEP_UP_PICKS } from "@/lib/stepUp";
 import "./futures.css";
 import { useToday } from "@/lib/useToday";
+import { useWishlist } from "@/lib/useWishlist";
+import { readWish, refreshWish, writeWish } from "@/lib/wishlist";
 
 const KEY = "umanote:futures:v1";
 /** lanes가 비어 있으면 전부 보여 준다. 칩을 누르면 그 종류만 보이도록 좁힌다 */
@@ -28,6 +30,11 @@ function readPrefs(): Prefs {
   } catch {
     return DEFAULT_PREFS;
   }
+}
+
+/** 사료계산기 목표로 고를 수 있는 배너 (app/calculator/page.tsx의 targets와 같은 조건) */
+function calculable(b: ViewBanner, today: number): boolean {
+  return !b.paidOnly && !b.stepUp && b.start > today && b.start <= today + SERVER_GAP_DAYS && (b.pickups.length > 0 || b.pickupNames.length > 0 || b.selectPickup);
 }
 
 /** 배너 이미지가 아직 없을 때 픽업 일러스트를 나란히 */
@@ -86,6 +93,16 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => setPrefs(readPrefs()), []);
+
+  const wish = useWishlist();
+  // 찜할 때 저장한 날짜·이름이 그 뒤 바뀌었으면(예상일 확정 등) 최신 일정으로 고쳐 둔다
+  useEffect(() => {
+    const saved = readWish();
+    if (saved.length === 0) return;
+    const ids = new Set(saved.map((w) => w.id));
+    const next = refreshWish(saved, banners.filter((b) => ids.has(b.id)).map(toWish));
+    if (next !== saved) writeWish(next);
+  }, [banners]);
   const save = (p: Prefs) => {
     setPrefs(p);
     try {
@@ -152,31 +169,39 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
         {inMonth.length === 0 && <p className="empty glass panel">이 달에는 고른 종류의 픽업이 없습니다.</p>}
         {inMonth.map((b) => {
           const r = relative(b.start, b.end, today);
+          const wished = wish.has(b.id);
           return (
-            <button key={b.id} type="button" className="fut-item glass" onClick={() => setSelected(b)}>
-              {b.art ? <img className="fut-art" src={b.art} alt="" loading="lazy" /> : <ArtFallback b={b} className="fut-art" />}
-              <div className="fut-body">
-                <div className="fut-top">
-                  <span className={`tag ${b.lane}`}>{b.lane === "train" ? "육성" : "서포트"}</span>
-                  {b.stepUp && <span className="tag fut-stepup">스텝업</span>}
-                  {b.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
-                  {b.selectPickup && <span className="tag">셀렉트 픽업</span>}
-                  {b.star3Up && <span className="tag">★3 확률 업</span>}
-                  {b.freePulls > 0 && <span className="tag">무료 {b.freePulls}회</span>}
-                  {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
-                  <span className={`chip${r.urgent ? " urgent" : ""}`}>{r.text}</span>
+            <div key={b.id} className="fut-row">
+              <button type="button" className="fut-item glass" onClick={() => setSelected(b)}>
+                {b.art ? <img className="fut-art" src={b.art} alt="" loading="lazy" /> : <ArtFallback b={b} className="fut-art" />}
+                <div className="fut-body">
+                  <div className="fut-top">
+                    <span className={`tag ${b.lane}`}>{b.lane === "train" ? "육성" : "서포트"}</span>
+                    {b.stepUp && <span className="tag fut-stepup">스텝업</span>}
+                    {b.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
+                    {b.selectPickup && <span className="tag">셀렉트 픽업</span>}
+                    {b.star3Up && <span className="tag">★3 확률 업</span>}
+                    {b.freePulls > 0 && <span className="tag">무료 {b.freePulls}회</span>}
+                    {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
+                    <span className={`chip${r.urgent ? " urgent" : ""}`}>{r.text}</span>
+                  </div>
+                  <b className="fut-name">{pickupLabel(b)}</b>
+                  <span className="fut-period">
+                    {formatMdTime(b.startTs)} ~ {formatMdTime(b.endTs)}
+                  </span>
+                  <span className="fut-faces">
+                    {b.pickups.slice(0, 6).map((p) => (
+                      <img key={p.id} src={p.art} alt="" loading="lazy" />
+                    ))}
+                  </span>
                 </div>
-                <b className="fut-name">{pickupLabel(b)}</b>
-                <span className="fut-period">
-                  {formatMdTime(b.startTs)} ~ {formatMdTime(b.endTs)}
-                </span>
-                <span className="fut-faces">
-                  {b.pickups.slice(0, 6).map((p) => (
-                    <img key={p.id} src={p.art} alt="" loading="lazy" />
-                  ))}
-                </span>
-              </div>
-            </button>
+              </button>
+              {wish.list && (
+                <button type="button" className="wish-btn" aria-pressed={wished} aria-label={`${pickupLabel(b, 1)} ${wished ? "찜 해제" : "찜하기"}`} onClick={() => wish.toggle(toWish(b))}>
+                  <Icon name="star" />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -259,6 +284,18 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                 )}
               </ul>
               )}
+              <div className="fd-actions">
+                <button type="button" className="btn fd-wish" aria-pressed={wish.has(selected.id)} onClick={() => wish.toggle(toWish(selected))}>
+                  <Icon name="star" />
+                  {wish.has(selected.id) ? "찜한 픽업" : "찜하기"}
+                </button>
+                {calculable(selected, today) && (
+                  <Link href={`/calculator?add=${selected.id}`} className="btn">
+                    <Icon name="calc" />
+                    사료계산기로 계산
+                  </Link>
+                )}
+              </div>
               {selected.stepUp && (
                 <Link href={`/simulator?lane=stepup&banner=${selected.id}`} className="btn primary fd-sim">
                   <Icon name="cards" />이 스텝업으로 뽑기 시뮬레이션
