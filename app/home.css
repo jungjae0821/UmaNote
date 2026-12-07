@@ -3,7 +3,7 @@
   max-width: 1680px;
   margin-inline: auto;
 }
-/* 왼쪽은 배너와 그 아래 컨텐츠가 쌓이고, 오른쪽 열(생일·쥬얼)은 통째로 스크롤을 따라 내려온다 */
+/* 왼쪽은 이벤트 배너·픽업 가챠·경기·유튜브가 쌓이고, 오른쪽 열(그 외 컨텐츠·생일·쥬얼)은 통째로 스크롤을 따라 내려온다 */
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(320px, 20vw, 380px);
@@ -20,6 +20,7 @@
 .home-main {
   grid-column: 1;
   grid-row: 2;
+  container: home-main / inline-size;
 }
 .home-side {
   grid-column: 2;
@@ -29,6 +30,14 @@
 }
 .home:not(:has(.home-hero)) .home-main {
   grid-row: 1 / span 2;
+}
+/* 그 외 컨텐츠는 좁은 오른쪽 열에 들어가므로 항목 이름을 위로 올려 내용 칸을 넓힌다 */
+.home-side .row {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.home-side .row-label {
+  width: 100%;
 }
 
 /* 이벤트가 여러 개면 가로로 넘긴다. 손가락으로도 넘길 수 있게 스크롤 스냅을 쓴다 */
@@ -47,8 +56,10 @@
   position: relative;
   flex: 0 0 100%;
   scroll-snap-align: start;
-  aspect-ratio: 3 / 1;
-  max-height: 280px;
+  /* 픽업 가챠 아래에 놓이는 보조 칸이라 세로를 낮게 둔다 */
+  aspect-ratio: 5 / 1;
+  min-height: 150px;
+  max-height: 190px;
   width: 100%;
   overflow: hidden;
   background: linear-gradient(120deg, #21713a 0%, #64c3c1 55%, #1e3872 100%);
@@ -65,20 +76,22 @@
 }
 .hero-banner {
   position: absolute;
-  left: 50%;
-  top: 10%;
-  width: min(80%, 640px);
-  transform: translateX(-50%);
+  /* 낮은 박스에서는 글과 겹치지 않게 배너를 오른쪽에 세로 가운데로 둔다 */
+  right: 24px;
+  top: 50%;
+  height: 74%;
+  max-width: 50%;
+  transform: translateY(-50%);
   aspect-ratio: 936 / 228;
   border-radius: 14px;
   filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
 }
-/* 12월 한정 눈. 홈 화면 전체를 덮는다. 눈송이 하나는 바깥(아래로 떨어짐)과 안쪽(좌우로 흔들림) 두 겹이고,
+/* 12월 한정 눈. 배경(wash) 바로 위, 패널 뒤에 깔린다. 눈송이 하나는 바깥(아래로 떨어짐)과 안쪽(좌우로 흔들림) 두 겹이고,
    두 주기 길이가 서로 달라서 같은 움직임이 반복돼 보이지 않는다 */
 .snow {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: -1;
   overflow: hidden;
   pointer-events: none;
   container-type: size;
@@ -434,10 +447,6 @@
 .row + .row {
   border-top: 1px solid var(--glass-line);
 }
-/* 남는 칸을 채우는 항목. 들어갈 자리가 있을 때만 HomeOther가 is-shown을 붙인다 */
-.row-extra:not(.is-shown) {
-  display: none;
-}
 .row-label {
   font-family: var(--title);
   font-weight: 400;
@@ -489,6 +498,7 @@
 .bd .chip {
   margin-left: auto;
 }
+
 .more {
   display: flex;
   justify-content: center;
@@ -502,6 +512,34 @@
 
 .yt-list {
   padding: 6px 8px;
+}
+/* 왼쪽 열에서는 영상을 두 칸씩 놓아 세로 공간을 아낀다. 채널 링크는 한 줄을 다 쓴다.
+   영상은 8개까지 받아 두고 열 폭에 따라 개수를 바꿔 오른쪽 열과 높이를 맞춘다: 좁으면 2개, 보통 4개, 넓으면 8개 */
+.home-main .yt-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 8px;
+}
+.home-main .yt-list .more {
+  grid-column: 1 / -1;
+}
+.home-main .yt:nth-of-type(n + 5) {
+  display: none;
+}
+@container home-main (max-width: 579px) {
+  .home-main .yt:nth-of-type(n + 3) {
+    display: none;
+  }
+}
+@container home-main (min-width: 580px) {
+  .home-main .yt-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container home-main (min-width: 900px) {
+  .home-main .yt:nth-of-type(n + 5) {
+    display: flex;
+  }
 }
 .yt {
   display: flex;
@@ -675,7 +713,7 @@
 
 @media (max-width: 1023px) {
   /* 한 줄로 쌓일 때는 두 열 묶음을 풀어
-     이벤트 → 픽업 가챠 → 경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 쥬얼 → 찜한 픽업 순서로 둔다 */
+     이벤트 → 픽업 가챠·경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 쥬얼 → 찜한 픽업 순서로 둔다 */
   .home {
     display: flex;
     flex-direction: column;
@@ -708,10 +746,16 @@
 @media (max-width: 767px) {
   .hero {
     aspect-ratio: 16 / 9;
+    max-height: none;
   }
   .hero-banner {
+    left: 50%;
+    right: auto;
     top: 12%;
     width: 92%;
+    height: auto;
+    max-width: none;
+    transform: translateX(-50%);
   }
   .hero-name {
     font-size: 19px;
@@ -768,26 +812,6 @@
   }
 }
 
-/* 왼쪽 열이 넉넉하면 픽업 가챠와 그 외 컨텐츠를 나란히 두고,
-   두 패널의 아래 끝을 맞춘다(짧은 쪽 패널이 긴 쪽 높이까지 늘어난다) */
-@media (min-width: 1600px) {
-  .home-main {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    align-items: stretch;
-  }
-  .home-pickup,
-  .home-other {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .home-pickup > .panel,
-  .home-other > .panel {
-    flex: 1;
-  }
-}
 /* 홈은 본문을 가운데에 모으므로 바닥글도 같은 폭에 맞춘다 */
 .page:has(.home-wrap) .site-footer {
   max-width: 1680px;

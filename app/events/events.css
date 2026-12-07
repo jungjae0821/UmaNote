@@ -113,6 +113,12 @@
   font-size: 15px;
   color: var(--ink);
 }
+/* 링크는 제목 글자 폭만큼만 차지한다. 인라인 a 안에 블록 b를 두면 줄 전체가 hover 영역이 되고 밑줄이 엉뚱하게 그려진다 */
+.ev-main .ev-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
 .ev-link:hover b,
 .ev-link:hover {
   text-decoration: underline;

@@ -29,7 +29,7 @@ const FLAKES = Array.from({ length: COUNT }, (_, i) => {
   };
 });
 
-/** 12월 한 달만(한국 날짜) 화면 전체에 눈이 내린다. 맨 위를 덮지만 누르는 것은 막지 않는다 */
+/** 12월 한 달만(한국 날짜) 배경 위·패널 뒤로 눈이 내린다. body에서 .wash보다 뒤에 붙어 같은 z-index -1이라도 그 위에 그려진다 */
 export function Snow({ today: serverToday }: { today: number }) {
   const today = useToday(serverToday);
   // 페이지 전환 애니메이션(transform)이 fixed 위치를 흔들지 않도록 body 바로 아래에 그린다. 그래서 마운트 뒤에만 나온다

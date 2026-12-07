@@ -161,3 +161,19 @@
   font-size: 13px;
   color: var(--sub);
 }
+
+/* 육성 우마무스메 / 서포트 카드 탭. 필터보다 위, 목록 전체를 가르는 첫 선택이라 조금 크게 둔다 */
+.chars-tabs {
+  margin-bottom: 16px;
+}
+.chars-tabs button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 15px;
+  padding: 8px 18px;
+}
+.chars-tab-n {
+  font-size: 12px;
+  color: var(--sub);
+}

@@ -1,7 +1,10 @@
+/* 화면 가장자리에서 띄운 둥근 유리 패널. 위·아래·왼쪽에 12px씩 여백을 둔다 */
 .side-nav {
   position: sticky;
-  top: 0;
-  height: 100vh;
+  top: 12px;
+  height: calc(100vh - 24px);
+  margin: 12px 0 12px 12px;
+  border-radius: 22px;
   padding: 12px 10px;
   display: flex;
   flex-direction: column;
@@ -9,7 +12,7 @@
   background: var(--glass);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
-  border-right: 1px solid var(--glass-line);
+  border: 1px solid var(--glass-line);
   z-index: 20;
 }
 .nav-head {
@@ -160,6 +163,10 @@
     position: fixed;
     inset: 0 auto 0 0;
     width: min(280px, 85vw);
+    height: 100vh;
+    margin: 0;
+    border-width: 0 1px 0 0;
+    border-radius: 0 22px 22px 0;
     transform: translateX(-100%);
     transition: transform 0.2s var(--ease);
     background: var(--solid);
