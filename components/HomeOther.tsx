@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import { formatMd } from "@/lib/dates";
 import type { SupportType } from "@/lib/gametora";
 import { useNow, useToday } from "@/lib/useToday";
@@ -27,6 +27,8 @@ export type HomeFreePull = Period & { id: number; lane: "train" | "support"; nam
 const AHEAD_DAYS = 45;
 const OTHER_MAX = 3;
 const FREE_MAX = 2;
+/** 픽업 가챠와 나란히 놓여 패널이 늘어나는 폭. home.css의 2단 배치 조건과 같다 */
+const SIDE_BY_SIDE = "(min-width: 1600px)";
 
 const isLive = (p: Period, now: number) => p.startTs <= now && now <= p.endTs;
 
@@ -77,9 +79,50 @@ export function HomeOther({
   const soon = (p: Period) => p.endTs >= now && p.start <= today + AHEAD_DAYS;
 
   const liveStory = stories.find((e) => isLive(e, now));
-  const nextStory = stories.find((e) => e.startTs > now);
+  const upcoming = stories.filter((e) => e.startTs > now);
+  const nextStory = upcoming[0];
   const otherRows = others.filter(soon).slice(0, OTHER_MAX);
   const freeRows = freePulls.filter(soon).slice(0, FREE_MAX);
+
+  // 픽업 가챠 옆에서 패널이 늘어나 남는 칸은 다음 항목으로 채운다. 시작이 이른 것부터 들어간다
+  const notEnded = (p: Period) => p.endTs >= now;
+  const laterStories = upcoming.slice(1);
+  const otherExtra = others.filter(notEnded).filter((e) => !otherRows.includes(e));
+  const freeExtra = freePulls.filter(notEnded).filter((b) => !freeRows.includes(b));
+  const fillOrder: Period[] = [...laterStories, ...otherExtra, ...freeExtra].sort((a, b) => a.startTs - b.startTs);
+  const rank = (p: Period) => fillOrder.indexOf(p);
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const pickup = panel?.closest(".home-main")?.querySelector(".home-pickup");
+    if (!panel) return;
+    const wide = window.matchMedia(SIDE_BY_SIDE);
+    const fit = () => {
+      const extras = [...panel.querySelectorAll<HTMLElement>("[data-extra]")].sort(
+        (a, b) => Number(a.dataset.extra) - Number(b.dataset.extra),
+      );
+      extras.forEach((el) => el.classList.remove("is-shown"));
+      if (!wide.matches) return;
+      // 기본 항목만 둔 높이(픽업 가챠 패널에 맞춰 늘어난 높이)를 넘지 않을 때까지 하나씩 넣는다
+      const height = panel.offsetHeight;
+      for (const el of extras) {
+        el.classList.add("is-shown");
+        if (panel.offsetHeight > height) {
+          el.classList.remove("is-shown");
+          break;
+        }
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    if (pickup) ro.observe(pickup);
+    wide.addEventListener("change", fit);
+    return () => {
+      ro.disconnect();
+      wide.removeEventListener("change", fit);
+    };
+  });
 
   const hasReward = liveStory && liveStory.rewardSupports.length > 0;
   if (!hasReward && !nextStory && otherRows.length === 0 && freeRows.length === 0) return null;
@@ -87,7 +130,7 @@ export function HomeOther({
   return (
     <section className="home-other">
       <h2 className="section-title">그 외 컨텐츠</h2>
-      <div className="panel glass rows">
+      <div ref={panelRef} className="panel glass rows">
         {liveStory && hasReward && (
           <div className="row">
             <b className="row-label">이벤트 보상</b>
@@ -118,8 +161,26 @@ export function HomeOther({
             <Live start={nextStory.start} end={nextStory.end} today={today} startTs={nextStory.startTs} endTs={nextStory.endTs} />
           </div>
         )}
-        {otherRows.map((e) => (
-          <Link key={e.id} href={e.href} className="row">
+        {laterStories.map((e) => (
+          <div key={e.id} className="row row-extra" data-extra={rank(e)}>
+            <b className="row-label">이후 이벤트</b>
+            <Faces urls={e.faces} />
+            <div>
+              <p className="row-name">{e.name}</p>
+              <p className="row-sub">
+                {e.kindName} · {formatMd(e.start)} ~ {formatMd(e.end)}
+              </p>
+            </div>
+            <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
+          </div>
+        ))}
+        {[...otherRows, ...otherExtra].map((e) => (
+          <Link
+            key={e.id}
+            href={e.href}
+            className={otherRows.includes(e) ? "row" : "row row-extra"}
+            data-extra={otherRows.includes(e) ? undefined : rank(e)}
+          >
             <b className="row-label">{e.kindName}</b>
             <div>
               <p className="row-name">{e.name}</p>
@@ -130,8 +191,13 @@ export function HomeOther({
             <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
           </Link>
         ))}
-        {freeRows.map((b) => (
-          <Link key={b.id} href={`/futures?banner=${b.id}`} className="row">
+        {[...freeRows, ...freeExtra].map((b) => (
+          <Link
+            key={b.id}
+            href={`/futures?banner=${b.id}`}
+            className={freeRows.includes(b) ? "row" : "row row-extra"}
+            data-extra={freeRows.includes(b) ? undefined : rank(b)}
+          >
             <b className="row-label">무료 뽑기</b>
             <Faces urls={b.faces} />
             <div>
