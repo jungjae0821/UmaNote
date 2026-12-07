@@ -53,6 +53,15 @@ export function HomePickups({
   const nextSupport = nextOf("support");
   const pickupEnd = Math.min(...liveBanners.map((b) => b.end));
 
+  // 카드 칸은 육성 2 + 서포트 2를 기본으로 잡고, 픽업이 더 많은 쪽만 그만큼 칸을 늘린다.
+  // 칸 수가 같으면 카드 크기도 같아서 픽업 수가 바뀌어도 화면이 들쭉날쭉하지 않다
+  const cardsOf = (list: Banner[]) => list.flatMap((b) => b.pickups.map((p) => ({ ...p, key: `${b.id}-${p.card.id}` })));
+  const trainCards = cardsOf(liveTrain);
+  const supportCards = cardsOf(liveSupport);
+  const BASE_SLOTS = 2;
+  const trainCols = Math.max(BASE_SLOTS, trainCards.length);
+  const supportCols = Math.max(BASE_SLOTS, supportCards.length);
+
   // 경기는 날짜 중간(예: 04:59)에 끝나기도 해서 시각으로 판정한다
   const races = raceCandidates.filter((e) => e.endTs >= now && e.start <= today + RACE_AHEAD_DAYS).slice(0, RACE_MAX);
 
@@ -68,10 +77,23 @@ export function HomePickups({
           {liveBanners.length === 0 ? (
             <p className="empty">지금 진행 중인 픽업이 없습니다.</p>
           ) : (
-            <div className="ccards">
-              {[...liveTrain, ...liveSupport].flatMap((b) =>
-                b.pickups.map((p) => <PickupCard key={`${b.id}-${p.card.id}`} card={p.card} rate={p.rate} isNew={p.isNew} />),
+            <div className="ccards" style={{ gridTemplateColumns: `repeat(${trainCols + supportCols}, minmax(0, 1fr))` }}>
+              {trainCards.length === 0 && <p className="pk-slot-empty" style={{ gridColumn: `1 / span ${trainCols}` }}>진행 중인 육성 픽업 없음</p>}
+              {trainCards.map((p, i) => (
+                <div key={p.key} className="pk-slot" style={{ gridColumn: i + 1 }}>
+                  <PickupCard card={p.card} rate={p.rate} isNew={p.isNew} />
+                </div>
+              ))}
+              {supportCards.length === 0 && (
+                <p className="pk-slot-empty" style={{ gridColumn: `${trainCols + 1} / span ${supportCols}` }}>
+                  진행 중인 서포트 픽업 없음
+                </p>
               )}
+              {supportCards.map((p, i) => (
+                <div key={p.key} className="pk-slot" style={{ gridColumn: trainCols + i + 1 }}>
+                  <PickupCard card={p.card} rate={p.rate} isNew={p.isNew} />
+                </div>
+              ))}
             </div>
           )}
           {(nextTrain || nextSupport) && (

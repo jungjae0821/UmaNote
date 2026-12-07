@@ -291,17 +291,35 @@
   min-width: 0;
   container-type: inline-size;
 }
-/* 카드 수가 많아도 가로 스크롤 없이 패널 폭에 맞춰 줄어든다 */
+/* 육성 2칸 + 서포트 2칸을 기본으로 패널 폭을 나눠 쓴다 (칸 수는 HomePickups가 정한다).
+   카드가 늘면 칸이 늘어 그만큼 줄어든다 */
 .pk-main .ccards {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 112px);
+  gap: 12px;
   overflow: visible;
   padding-bottom: 0;
+}
+.pk-slot {
+  grid-row: 1;
+  min-width: 0;
 }
 .pk-main .ccard {
   width: auto;
   min-width: 0;
+}
+/* 진행 중인 픽업이 없는 쪽은 카드 자리를 점선 칸으로 비워 둔다 */
+.pk-slot-empty {
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  min-height: 127px;
+  padding: 12px;
+  border: 1px dashed var(--glass-line);
+  border-radius: 14px;
+  font-size: 12px;
+  color: var(--sub);
+  text-align: center;
 }
 .pk-main .ccard .art {
   height: auto;
@@ -318,7 +336,8 @@
   }
   /* 위아래로 쌓일 만큼 좁으면(휴대폰 포함) 카드를 줄이지 않고 원래처럼 옆으로 넘긴다 */
   .pk-main .ccards {
-    display: flex;
+    grid-template-columns: none !important;
+    grid-auto-columns: 112px;
     overflow-x: auto;
     padding-bottom: 4px;
   }
