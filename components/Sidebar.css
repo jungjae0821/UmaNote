@@ -164,6 +164,9 @@
     inset: 0 auto 0 0;
     width: min(280px, 85vw);
     height: 100vh;
+    /* 사파리 아래 툴바에 맨 아래 "홈 화면에 추가"가 가리지 않게, 실제로 보이는 높이와 홈 인디케이터 여백을 쓴다 */
+    height: 100dvh;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
     margin: 0;
     border-width: 0 1px 0 0;
     border-radius: 0 22px 22px 0;
@@ -173,6 +176,14 @@
   }
   .side-nav.open {
     transform: none;
+  }
+  /* 메뉴가 화면보다 길어도 설치 버튼은 스크롤 없이 보이게 서랍 아래에 붙인다 */
+  .nav-install {
+    position: sticky;
+    bottom: 0;
+    margin-inline: -10px;
+    padding-inline: 10px;
+    background: var(--solid);
   }
   .nav-close {
     display: grid;
