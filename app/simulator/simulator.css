@@ -24,7 +24,7 @@
 }
 .sim-banner > img {
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: var(--banner-ratio);
   object-fit: contain;
   border-radius: 14px;
   background: var(--glass-strong);

@@ -196,7 +196,7 @@
 }
 .cd-banners img {
   width: 140px;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: var(--banner-ratio);
   object-fit: contain;
   border-radius: 14px;
   background: var(--glass-strong);
@@ -371,15 +371,22 @@
   color: var(--ink);
   margin-bottom: 8px;
 }
+/* 한 줄에 놓인 스킬 카드는 높이를 맞춘다. 항목마다 두 칸(스킬 카드, 진화 스킬)을 차지하고 subgrid로 줄 높이를 함께 쓴다 */
 .sk-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 8px;
+  column-gap: 8px;
+  margin-bottom: -8px;
 }
 .sk-item {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  padding-bottom: 8px;
+}
+.sk-evos {
+  margin-top: 6px;
 }
 /* 진화 스킬은 진화 전 스킬 바로 아래에 조금 들여 쓴다. 무엇이 진화한 것인지는 '진화' 태그가 알려 준다 */
 .sk-evos {
@@ -434,10 +441,25 @@
   }
   .cd-apt-row {
     align-items: flex-start;
+    gap: 10px;
   }
   /* 줄바꿈되어 위로 붙을 때 제목을 첫 줄 칩 글자 높이에 맞춘다 */
   .cd-apt-title {
+    width: 40px;
     padding-top: 6px;
+  }
+  /* 폰에서도 거리·각질 네 칸이 한 줄에 들어가도록 칩을 조금 줄인다 */
+  .cd-apt ul {
+    gap: 4px;
+  }
+  .cd-apt li {
+    gap: 6px;
+    padding: 4px 4px 4px 7px;
+    font-size: 12px;
+  }
+  .cd-apt .grade {
+    min-width: 14px;
+    font-size: 14px;
   }
 }
 .cd-body {

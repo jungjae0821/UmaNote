@@ -107,7 +107,8 @@
   gap: 4px;
   min-width: 0;
 }
-.bd-cell.out {
+/* 칸 전체를 흐리게 하면 위 구분선까지 흐려져 줄이 끊겨 보인다. 안의 내용만 흐린다 */
+.bd-cell.out > * {
   opacity: 0.35;
 }
 .bd-cell.today {

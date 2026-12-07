@@ -45,7 +45,7 @@
 }
 .fut-item {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 300px minmax(0, 1fr);
   gap: 16px;
   padding: 10px;
   border-radius: 18px;
@@ -81,6 +81,14 @@
 .wish-btn:hover {
   transform: scale(1.08);
 }
+/* 넓은 화면은 배너가 카드 세로 가운데에 놓이므로 찜 버튼도 배너 왼쪽 가운데에 맞춘다 */
+@media (min-width: 768px) {
+  .fut-row > .wish-btn {
+    top: 50%;
+    left: 20px;
+    translate: 0 -50%;
+  }
+}
 .wish-btn[aria-pressed="true"],
 .fd-wish[aria-pressed="true"] {
   color: var(--new);
@@ -100,7 +108,7 @@
 }
 .fut-art {
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: var(--banner-ratio);
   object-fit: contain;
   border-radius: 14px;
   background: var(--glass-strong);
@@ -164,7 +172,7 @@
 .fd-art > img {
   display: block;
   width: 100%;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: var(--banner-ratio);
   object-fit: contain;
 }
 .fd-close {

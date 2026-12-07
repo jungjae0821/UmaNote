@@ -28,6 +28,8 @@
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
   --shadow-hero: 0 12px 40px rgba(0, 0, 0, 0.4);
   --wash-opacity: 0.55;
+  /* 게임 배너 이미지(936×228)의 비율. 배너를 담는 칸은 모두 이 비율을 써서 위아래가 비지 않게 한다 */
+  --banner-ratio: 936 / 228;
   color-scheme: dark;
 }
 
@@ -356,6 +358,12 @@ html[data-nav="collapsed"] {
   box-shadow: none;
   color: var(--ink);
 }
+/* 손가락으로 누르는 화면에서는 칩이 너무 얇지 않게 높이를 32px 이상으로 둔다 */
+@media (pointer: coarse) {
+  .filter-chip {
+    min-height: 32px;
+  }
+}
 
 .field {
   display: flex;
@@ -566,7 +574,7 @@ input:disabled {
   justify-content: center;
   align-items: flex-end;
   gap: 4px;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: var(--banner-ratio);
   border-radius: 14px;
   overflow: hidden;
   background: var(--glass-strong);
@@ -576,8 +584,9 @@ input:disabled {
   min-width: 0;
   height: 100%;
   width: 0;
-  object-fit: contain;
-  object-position: bottom;
+  /* 배너 비율은 납작해서 전신을 다 담으면 너무 작다. 얼굴 쪽을 채워 보여 준다 */
+  object-fit: cover;
+  object-position: top;
   border-radius: 8px 8px 0 0;
 }
 
