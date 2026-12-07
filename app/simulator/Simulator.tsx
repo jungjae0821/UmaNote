@@ -123,7 +123,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
       return { ...r, pulls: r.pulls + times, points: r.points + times, counts, got, log };
     });
     setRound(nextRound);
-    setReveal({ key: nextRound, cards, instant: !fx.shouldPlay() });
+    setReveal({ key: nextRound, cards, instant: !fx.shouldPlay(), total: rec.pulls + times });
   }
 
   function exchange(card: PoolCard) {

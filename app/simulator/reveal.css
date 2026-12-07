@@ -450,6 +450,18 @@
     transform: scale(1.15);
   }
 }
+.gr-count {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .gr-actions {
   position: relative;
   z-index: 1;
