@@ -176,6 +176,8 @@ export default async function Home() {
           <aside className="home-side stack">
             <HomeOther stories={stories} others={others} freePulls={freePullRows} today={today} serverNow={now} />
 
+            <HomeWish today={today} serverNow={now} />
+
             <section className="home-bd">
               <h2 className="section-title">다가오는 생일</h2>
               <div className="panel glass bd-list">
@@ -195,8 +197,6 @@ export default async function Home() {
                 </div>
               </div>
             </section>
-
-            <HomeWish today={today} serverNow={now} />
           </aside>
         </div>
       </div>
