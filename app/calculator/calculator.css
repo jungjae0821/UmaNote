@@ -153,6 +153,97 @@
 .res-ceil {
   color: var(--sub);
 }
+/* 픽업이 나올 확률: 얼굴 | 이름 | 확률을 한 줄에 */
+.res-odds {
+  margin-top: 14px;
+  padding-top: 2px;
+  border-top: 1px solid var(--glass-line);
+}
+.res-odds .res-h small,
+.ro-all small {
+  margin-left: 4px;
+  font-family: var(--body);
+  font-size: 12px;
+  color: var(--sub);
+}
+.res-odds ul {
+  display: grid;
+  gap: 6px;
+}
+.res-odds li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.res-odds li img {
+  width: 40px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: top;
+  background: var(--glass-strong);
+}
+.ro-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-family: var(--title);
+  font-size: 14px;
+  color: var(--ink);
+}
+.ro-name small {
+  font-family: var(--body);
+  font-size: 11px;
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ro-chance {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.ro-chance b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--ink);
+}
+.ro-chance small {
+  font-size: 11px;
+  color: var(--sub);
+}
+.ro-all {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+.ro-all b {
+  margin-left: 4px;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.res-odds-note {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--sub);
+}
+.calc-wish {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+.calc-wish .i path {
+  fill: currentColor;
+}
+.calc-wish .i {
+  color: var(--new);
+}
 .res-sum {
   margin-top: 14px;
   border-top: 1px solid var(--glass-line);
