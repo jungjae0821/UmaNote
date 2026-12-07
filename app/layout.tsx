@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import { NavProgress } from "@/components/NavProgress";
+import { ScrollTop } from "@/components/ScrollTop";
 import { Sidebar } from "@/components/Sidebar";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
 import { Wash } from "@/components/Wash";
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </footer>
           </main>
         </div>
+        <ScrollTop />
         {/* 방문 통계. Vercel 대시보드에서 Analytics를 켜야 모인다 (쿠키 없음) */}
         <Analytics />
       </body>

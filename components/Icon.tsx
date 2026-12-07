@@ -12,6 +12,7 @@ const PATHS = {
   chart: "M4 20h16M6 16l4-5 3 3 5-7M14 7h4v4",
   external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
   chevronDown: "m6 9 6 6 6-6",
+  arrowUp: "M12 19V5M6 11l6-6 6 6",
   chevronRight: "m9 6 6 6-6 6",
   chevronLeft: "m15 6-6 6 6 6",
   menu: "M4 6h16M4 12h16M4 18h16",
