@@ -13,11 +13,11 @@ import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
 import "./Sidebar.css";
 
-// img: public/nav/의 게임 그림(저작권: Cygames, Inc.). 없으면 선 아이콘을 쓴다
+// img: public/nav/의 그림(게임 그림 저작권: Cygames, Inc., 슈엔증권 로고는 그 사이트 것). 없으면 선 아이콘을 쓴다
 type Item = { href: string; label: string; icon: IconName; img?: string; external?: boolean; newBadge?: boolean };
 
 const GROUPS: { title: string | null; items: Item[] }[] = [
-  { title: null, items: [{ href: "/", label: "홈", icon: "home" }] },
+  { title: null, items: [{ href: "/", label: "홈", icon: "home", img: "/nav/home.webp" }] },
   {
     title: "게임 정보",
     items: [
@@ -38,7 +38,7 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
   },
   {
     title: "놀거리",
-    items: [{ href: "https://syuenasset.xyz/", label: "슈엔증권", icon: "chart", external: true }],
+    items: [{ href: "https://syuenasset.xyz/", label: "슈엔증권", icon: "chart", img: "/nav/syuen.webp", external: true }],
   },
 ];
 
