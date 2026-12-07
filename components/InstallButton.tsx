@@ -53,9 +53,15 @@ export function InstallButton() {
 
   return (
     <div className="nav-install">
-      <button type="button" className="nav-link" onClick={onClick} aria-expanded={prompt ? undefined : hintOpen}>
+      <button
+        type="button"
+        className="nav-link"
+        onClick={onClick}
+        aria-expanded={prompt ? undefined : hintOpen}
+        title={prompt ? "앱으로 설치" : "홈 화면에 추가"}
+      >
         <Icon name="download" />
-        {prompt ? "앱으로 설치" : "홈 화면에 추가"}
+        <span className="nav-label">{prompt ? "앱으로 설치" : "홈 화면에 추가"}</span>
       </button>
       {hintOpen && <p className="nav-install-hint">사파리 아래쪽 공유 버튼을 누른 뒤 「홈 화면에 추가」를 고르세요.</p>}
     </div>

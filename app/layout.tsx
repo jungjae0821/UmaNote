@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 import { NavProgress } from "@/components/NavProgress";
 import { Sidebar } from "@/components/Sidebar";
+import { NAV_COLLAPSED_KEY } from "@/lib/navState";
 import { Wash } from "@/components/Wash";
 import { getTrainWashes } from "@/lib/gametora";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -16,6 +17,8 @@ const PRELOAD_FONTS = [
   "/fonts/gyeonggi-batang/v1/base.woff2",
   "/fonts/gyeonggi-batang/v1/ko.woff2",
 ];
+
+const NAV_STATE_SCRIPT = `try{if(localStorage.getItem("${NAV_COLLAPSED_KEY}")==="1")document.documentElement.dataset.nav="collapsed"}catch(e){}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -43,8 +46,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const washes = await getTrainWashes(now);
 
   return (
-    <html lang="ko">
+    // 사이드바 접힘 상태는 data-nav로 들고 다닌다. 첫 페인트 전에 붙여 펼쳐졌다 접히는 깜빡임을 막는다
+    <html lang="ko" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: NAV_STATE_SCRIPT }} />
         {PRELOAD_FONTS.map((href) => (
           <link key={href} rel="preload" href={href} as="font" type="font/woff2" crossOrigin="" />
         ))}
