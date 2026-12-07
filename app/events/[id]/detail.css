@@ -640,3 +640,51 @@
   font-size: 17px;
   color: var(--ink);
 }
+
+/* 이벤트 정보: 설명 글과 이전·다음 회차 */
+.evd-about {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.evd-about p {
+  margin: 0;
+  word-break: keep-all;
+}
+.evd-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+.evd-nav a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.evd-nav a.next {
+  text-align: right;
+}
+.evd-nav span {
+  font-size: 12px;
+  color: var(--sub);
+}
+.evd-nav b {
+  color: var(--ink);
+}
+.evd-nav b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
