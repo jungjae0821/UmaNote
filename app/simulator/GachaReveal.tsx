@@ -15,14 +15,28 @@ const FLIP_DUR = 0.45;
 /** 육성 게이트가 한 단계(은→금, 금→무지개) 바뀌는 데 쓰는 시간 */
 const STAGE = 0.42;
 
-/** 카드마다 문·뒷면 색이 바뀌는 시각(u1, u2)과 열리는 시각(t). 앞 카드의 변화가 끝나야 다음 카드가 움직인다 */
+/** 이미 지난 단계: 지연을 크게 음수로 주면 해당 애니메이션이 끝난 상태(그 색으로 깔린 상태)로 시작한다 */
+const PRESET = -10;
+
+/**
+ * 처음 깔리는 등급. 실제 게임처럼 높은 등급은 장판부터 금색·무지개로 깔려 있기도 하다.
+ * 연출 비율은 공개된 값이 없어 임의로 정했다 (결과 등급에는 영향 없음)
+ */
+function startTier(rarity: number) {
+  const r = Math.random();
+  if (rarity === 3) return r < 0.3 ? 3 : r < 0.6 ? 2 : 1;
+  if (rarity === 2) return r < 0.5 ? 2 : 1;
+  return 1;
+}
+
+/** 카드마다 문·뒷면 색이 바뀌는 시각(u1: 은→금, u2: 금→무지개)과 열리는 시각(t). 앞 카드의 변화가 끝나야 다음 카드가 움직인다 */
 function timeline(cards: PoolCard[]) {
   let cursor = FLIP_START;
   return cards.map((c) => {
-    const ups = c.rarity - 1;
-    const u1 = cursor;
-    const u2 = cursor + STAGE;
-    const t = cursor + ups * STAGE;
+    const start = startTier(c.rarity);
+    const u1 = start >= 2 ? PRESET : cursor;
+    const u2 = start >= 3 ? PRESET : start === 2 ? cursor : cursor + STAGE;
+    const t = cursor + (c.rarity - start) * STAGE;
     cursor = t + FLIP_GAP;
     return { u1, u2, t };
   });
@@ -75,7 +89,8 @@ export function GachaReveal({
   const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const n = run.cards.length;
-  const times = timeline(run.cards);
+  // 시작 등급은 무작위라 결과 화면이 떠 있는 동안 한 번만 정한다
+  const [times] = useState(() => timeline(run.cards));
   const lastFlip = times[n - 1].t + FLIP_DUR;
 
   useEffect(() => {
