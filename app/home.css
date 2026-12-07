@@ -334,23 +334,42 @@
   .pk-split {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* 위아래로 쌓일 만큼 좁으면(휴대폰 포함) 카드를 줄이지 않고 원래처럼 옆으로 넘긴다 */
-  .pk-main .ccards {
-    grid-template-columns: none !important;
-    grid-auto-columns: 112px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .pk-main .ccard {
-    width: 112px;
-  }
-  .pk-main .ccard .art {
-    height: 127px;
-  }
   .pk-races {
     padding: 16px 0 0;
     border-left: 0;
     border-top: 1px solid var(--glass-line);
+  }
+}
+/* 휴대폰: 4칸을 가로 스크롤 없이 한 줄에 두고 카드 글자를 줄인다.
+   빈 쪽 점선 칸도 잘리지 않고 제 자리(2칸)에 다 보인다 */
+@container pickup (max-width: 480px) {
+  .pk-main .ccards {
+    gap: 8px;
+  }
+  .pk-main .ccard .art {
+    border-radius: 10px;
+  }
+  .pk-main .ccard small {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  .pk-main .ccard b {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pk-main .ccard .tags {
+    gap: 3px;
+  }
+  .pk-main .ccard .tag {
+    font-size: 10px;
+    padding: 1px 5px;
+  }
+  .pk-slot-empty {
+    min-height: 0;
+    border-radius: 10px;
+    font-size: 11px;
   }
 }
 /* 경기 한 줄: 왼쪽 글, 오른쪽 남는 공간에 상대 일러스트 */
