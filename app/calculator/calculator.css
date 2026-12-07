@@ -1,6 +1,6 @@
 .calc {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 20vw, 480px);
   gap: 20px;
   align-items: start;
 }

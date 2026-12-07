@@ -10,6 +10,7 @@ import { InstallButton } from "./InstallButton";
 import { SearchModal } from "./SearchModal";
 import { hasUnseen, type LatestIds } from "@/lib/cafeNotices";
 import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
+import { NAV_COLLAPSED_KEY } from "@/lib/navState";
 import "./Sidebar.css";
 
 type Item = { href: string; label: string; icon: IconName; external?: boolean; newBadge?: boolean };
@@ -47,6 +48,19 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   useEffect(() => setOpen(false), [pathname]);
+
+  // PC에서 사이드바를 아이콘만 남기고 접는다. 첫 값은 layout의 인라인 스크립트가 붙인 data-nav에서 읽는다
+  const [navCollapsed, setNavCollapsed] = useState(false);
+  useEffect(() => setNavCollapsed(document.documentElement.dataset.nav === "collapsed"), []);
+  const toggleNav = () => {
+    const next = !navCollapsed;
+    setNavCollapsed(next);
+    if (next) document.documentElement.dataset.nav = "collapsed";
+    else delete document.documentElement.dataset.nav;
+    try {
+      localStorage.setItem(NAV_COLLAPSED_KEY, next ? "1" : "0");
+    } catch {}
+  };
 
   // 공지사항 페이지를 마지막으로 연 뒤 카페에 새 글이 올라왔으면 NEW!
   const [unseen, setUnseen] = useState(false);
@@ -105,19 +119,30 @@ export function Sidebar() {
         <div className="nav-head">
           <Link href="/" className="logo">
             <Image src={horseshoe} alt="" width={36} height={36} className="logo-mark" />
-            <span>우마노트</span>
+            <span className="nav-label">우마노트</span>
           </Link>
+          <button
+            type="button"
+            className="icon-btn nav-toggle"
+            onClick={toggleNav}
+            aria-label={navCollapsed ? "사이드바 펼치기" : "사이드바 접기"}
+            aria-expanded={!navCollapsed}
+            title={navCollapsed ? "사이드바 펼치기" : "사이드바 접기"}
+          >
+            <Icon name="sidebar" />
+          </button>
           <button type="button" className="icon-btn nav-close" onClick={() => setOpen(false)} aria-label="메뉴 닫기">
             <Icon name="close" />
           </button>
         </div>
-        <button type="button" className="search-btn" onClick={() => setSearchOpen(true)}>
+        <button type="button" className="search-btn" onClick={() => setSearchOpen(true)} title="검색 (Ctrl K)">
           <Icon name="search" />
-          검색
+          <span className="nav-label">검색</span>
           <kbd>Ctrl K</kbd>
         </button>
         {GROUPS.map((g) => {
-          const hidden = g.title ? collapsed[g.title] : false;
+          // 접힌 사이드바에서는 묶음 제목이 없으니 묶음 접기를 무시하고 아이콘을 모두 보인다
+          const hidden = g.title && !navCollapsed ? collapsed[g.title] : false;
           return (
             <div key={g.title ?? "root"} className="nav-group">
               {g.title && (
@@ -136,17 +161,23 @@ export function Sidebar() {
               {!hidden &&
                 g.items.map((it) =>
                   it.external ? (
-                    <a key={it.href} href={it.href} className="nav-link" target="_blank" rel="noopener noreferrer">
+                    <a key={it.href} href={it.href} className="nav-link" target="_blank" rel="noopener noreferrer" title={it.label}>
                       <Icon name={it.icon} />
-                      {it.label}
+                      <span className="nav-label">{it.label}</span>
                       <span className="nav-ext">
                         <Icon name="external" label="새 창" />
                       </span>
                     </a>
                   ) : (
-                    <Link key={it.href} href={it.href} className="nav-link" aria-current={isActive(it.href) ? "page" : undefined}>
+                    <Link
+                      key={it.href}
+                      href={it.href}
+                      className="nav-link"
+                      aria-current={isActive(it.href) ? "page" : undefined}
+                      title={it.label}
+                    >
                       <Icon name={it.icon} />
-                      {it.label}
+                      <span className="nav-label">{it.label}</span>
                       {it.newBadge && unseen && <span className="nav-new">NEW!</span>}
                     </Link>
                   ),
