@@ -28,8 +28,8 @@ function timeline(cards: PoolCard[]) {
   });
 }
 
-/** instant: 연출을 끈 경우. 결과 화면은 띄우되 문·카드를 처음부터 다 열어 둔다 */
-export type RevealRun = { key: string | number; cards: PoolCard[]; instant?: boolean };
+/** instant: 연출을 끈 경우. 결과 화면은 띄우되 문·카드를 처음부터 다 열어 둔다. total: 이번 뽑기까지 누적 횟수 */
+export type RevealRun = { key: string | number; cards: PoolCard[]; instant?: boolean; total?: number };
 
 /** 뽑기 연출을 켤지. 기본은 켜짐이고, 기기의 '동작 줄이기'가 켜져 있으면 연출하지 않는다 */
 export function useRevealFx() {
@@ -119,7 +119,7 @@ export function GachaReveal({
       tabIndex={-1}
       onClick={advance}
     >
-
+      {run.total != null && <p className="gr-count">{run.total.toLocaleString("ko-KR")}뽑째</p>}
       <ol className="gr-cards">
         {run.cards.map((card, i) => {
           const tag = tagOf(card);

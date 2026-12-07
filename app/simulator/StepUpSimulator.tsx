@@ -167,7 +167,7 @@ export function StepUpSimulator({
         log: [{ lap: lapNo + 1, step: stepNo + 1, top: cards.filter((c) => c.rarity === 3).map((c) => c.name) }, ...r.log].slice(0, 30),
       };
     });
-    setReveal({ key: `${lapNo}-${stepNo}`, cards, instant: !fx.shouldPlay() });
+    setReveal({ key: `${lapNo}-${stepNo}`, cards, instant: !fx.shouldPlay(), total: rec.pulls + cards.length });
   }
 
   function reset() {
