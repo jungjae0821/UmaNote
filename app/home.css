@@ -434,6 +434,10 @@
 .row + .row {
   border-top: 1px solid var(--glass-line);
 }
+/* 남는 칸을 채우는 항목. 들어갈 자리가 있을 때만 HomeOther가 is-shown을 붙인다 */
+.row-extra:not(.is-shown) {
+  display: none;
+}
 .row-label {
   font-family: var(--title);
   font-weight: 400;
