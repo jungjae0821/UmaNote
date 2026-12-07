@@ -136,65 +136,68 @@ export default async function Home() {
     <>
       <WebSiteJsonLd />
       <Snow today={today} />
-      <div className="page-head">
-        <h1>진행 중인 컨텐츠</h1>
-      </div>
+      {/* 넓은 화면에서 꽉 채우지 않고 가운데에 모은다 */}
+      <div className="home-wrap">
+        <div className="page-head">
+          <h1>진행 중인 컨텐츠</h1>
+        </div>
 
-      <div className="home">
-        <HeroCarousel candidates={heroSlides} today={today} serverNow={now} />
+        <div className="home">
+          <HeroCarousel candidates={heroSlides} today={today} serverNow={now} />
 
-        {/* 오른쪽 열은 스크롤을 따라 내려온다 */}
-        <aside className="home-side stack">
-          <section className="home-bd">
-            <h2 className="section-title">다가오는 생일</h2>
-            <div className="panel glass bd-list">
-              <div className="bd-items">
-                {birthdays.map((b) => (
-                  <div key={b.charId} className="bd">
-                    <img src={charIcon(b.charId)} alt="" loading="lazy" />
-                    <div>
-                      <b>{b.name}</b>
-                      <span>
-                        {b.month}/{b.day}
-                      </span>
+          {/* 오른쪽 열은 스크롤을 따라 내려온다 */}
+          <aside className="home-side stack">
+            <section className="home-bd">
+              <h2 className="section-title">다가오는 생일</h2>
+              <div className="panel glass bd-list">
+                <div className="bd-items">
+                  {birthdays.map((b) => (
+                    <div key={b.charId} className="bd">
+                      <img src={charIcon(b.charId)} alt="" loading="lazy" />
+                      <div>
+                        <b>{b.name}</b>
+                        <span>
+                          {b.month}/{b.day}
+                        </span>
+                      </div>
+                      <span className={`chip${b.until === 0 ? " urgent" : ""}`}>{untilText(b.until)}</span>
                     </div>
-                    <span className={`chip${b.until === 0 ? " urgent" : ""}`}>{untilText(b.until)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {videos.length > 0 && (
-            <section className="home-yt">
-              <h2 className="section-title">공식 유튜브 최근 영상</h2>
-              <div className="panel glass yt-list">
-                {videos.map((v) => (
-                  <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="yt">
-                    <img src={v.thumbnail} alt="" loading="lazy" />
-                    <div>
-                      <b>{v.title}</b>
-                      <span>{formatMdTime(v.published)}</span>
-                    </div>
-                  </a>
-                ))}
-                <a href={UMA_CHANNEL_URL} target="_blank" rel="noreferrer" className="more">
-                  채널에서 더 보기
-                </a>
+                  ))}
+                </div>
               </div>
             </section>
-          )}
 
-          <section className="home-jw">
-            <h2 className="section-title">내 쥬얼</h2>
-            <HomeJewels today={today} />
-          </section>
-        </aside>
+            {videos.length > 0 && (
+              <section className="home-yt">
+                <h2 className="section-title">공식 유튜브 최근 영상</h2>
+                <div className="panel glass yt-list">
+                  {videos.map((v) => (
+                    <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="yt">
+                      <img src={v.thumbnail} alt="" loading="lazy" />
+                      <div>
+                        <b>{v.title}</b>
+                        <span>{formatMdTime(v.published)}</span>
+                      </div>
+                    </a>
+                  ))}
+                  <a href={UMA_CHANNEL_URL} target="_blank" rel="noreferrer" className="more">
+                    채널에서 더 보기
+                  </a>
+                </div>
+              </section>
+            )}
 
-        <div className="home-main stack">
-          <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
+            <section className="home-jw">
+              <h2 className="section-title">내 쥬얼</h2>
+              <HomeJewels today={today} />
+            </section>
+          </aside>
 
-          <HomeOther stories={stories} others={others} freePulls={freePullRows} today={today} serverNow={now} />
+          <div className="home-main stack">
+            <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
+
+            <HomeOther stories={stories} others={others} freePulls={freePullRows} today={today} serverNow={now} />
+          </div>
         </div>
       </div>
     </>
