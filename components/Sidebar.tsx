@@ -17,7 +17,7 @@ import "./Sidebar.css";
 type Item = { href: string; label: string; icon: IconName; img?: string; external?: boolean; newBadge?: boolean };
 
 const GROUPS: { title: string | null; items: Item[] }[] = [
-  { title: null, items: [{ href: "/", label: "홈", icon: "home", img: "/nav/home.webp" }] },
+  { title: null, items: [{ href: "/", label: "홈", icon: "home" }] },
   {
     title: "게임 정보",
     items: [
@@ -33,7 +33,7 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
     title: "플래너·계산기",
     items: [
       { href: "/calculator", label: "사료계산기", icon: "calc", img: "/nav/calculator.webp" },
-      { href: "/simulator", label: "뽑기 시뮬레이터", icon: "cards", img: "/nav/simulator.webp" },
+      { href: "/simulator", label: "가챠 시뮬레이터", icon: "cards", img: "/nav/simulator.webp" },
     ],
   },
   {

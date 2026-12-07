@@ -14,7 +14,7 @@ export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "우마노트";
 /** 공유 미리보기 이미지 (1200×630). 원본은 scripts/og-image.html */
 export const OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: SITE_NAME };
-export const SITE_DESCRIPTION = "우마무스메 한국서버 픽업·이벤트 일정, 뽑기 시뮬레이터, 사료계산기";
+export const SITE_DESCRIPTION = "우마무스메 한국서버 픽업·이벤트 일정, 가챠 시뮬레이터, 사료계산기";
 
 /**
  * 페이지 메타데이터. 자식 페이지의 openGraph는 layout 것을 통째로 덮어쓰므로 공유 미리보기 제목·설명·주소를 여기서 함께 채운다.

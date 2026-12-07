@@ -143,16 +143,16 @@ export function GachaReveal({
               <span className="gr-flip">
                 <span className="gr-face">
                   <img src={card.art} alt="" />
-                  {lane === "support" && <img className="gr-frame" src={`/gacha/card-${FRAME[card.rarity]}.webp`} alt="" />}
+                  <i className="gr-border" aria-hidden />
                   <span className="gr-rarity">{names[card.rarity]}</span>
                   {tag && <span className="gr-tag">{tag}</span>}
                 </span>
                 {lane === "support" ? (
                   <span className="gr-back" aria-hidden>
                   <span className="gr-bw">
-                    <img className="r" src="/gacha/card-r.webp" alt="" />
-                    <img className="sr" src="/gacha/card-sr.webp" alt="" />
-                    <img className="ssr" src="/gacha/card-ssr.webp" alt="" />
+                    <i className="r" />
+                    <i className="sr" />
+                    <i className="ssr" />
                   </span>
                 </span>
                 ) : (
@@ -183,8 +183,6 @@ export function GachaReveal({
     document.body,
   );
 }
-
-const FRAME = ["", "r", "sr", "ssr"];
 
 /** 게임 게이트 문 한 쌍. 은색 문 위에 금색·무지개 문을 겹쳐 두고, 등급에 따라 CSS가 위층을 드러낸다 */
 function GateDoors() {
