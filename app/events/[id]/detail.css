@@ -688,3 +688,34 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 이벤트 정보는 기본으로 접어 두고 제목을 누르면 펼친다 */
+.evd-about-wrap > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  width: fit-content;
+}
+.evd-about-wrap > summary::-webkit-details-marker {
+  display: none;
+}
+.evd-about-wrap > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--sub);
+  border-bottom: 2px solid var(--sub);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.evd-about-wrap[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.evd-about-wrap > summary .section-title {
+  margin: 0;
+}
+.evd-about-wrap[open] > summary {
+  margin-bottom: 12px;
+}
