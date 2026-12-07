@@ -13,6 +13,8 @@ import { plannerEditions, type PlannerEdition, type PlannerEditionKind } from ".
 import { fetchPlannerModules } from "./plannerSource";
 import { parsePendingSlug, pendingSlug, type JpBanner } from "./jpGacha";
 import { getJpGacha, getOfficialBannerArt, JP_GACHA_TAG } from "./jpGacha.server";
+import { scheduleFixes } from "./krSchedule";
+import { getNoticeSchedule } from "./krSchedule.server";
 import sheetRewards from "./data/sheetRewards.json";
 import eventBanners from "./data/eventBanners.json";
 
@@ -308,7 +310,11 @@ export type Banner = {
   art: string | null;
   /** 일본 공식 공지에는 있지만 카드 자료가 아직 없는 새 픽업 (카드 대신 이름만) */
   pickupNames: PickupName[];
+  /** 한국 카페 월간 스케줄 공지와 날짜가 달라 공지 날짜로 고친 배너. 원래(gametora) 일정과 공지 주소 */
+  noticeFix: NoticeFix | null;
 };
+
+export type NoticeFix = { prevStartTs: number; prevEndTs: number; url: string };
 
 export type PickupName = {
   lane: Lane;
@@ -441,6 +447,7 @@ const bannerCore = unstable_cache(
         // 일본 공식 공지 배너(936×228)가 gametora 한국 배너(512×188)보다 선명해서 먼저 쓴다. 글자는 일본어다
         art: official[b.id] ?? bannerArt(b.id),
         pickupNames: [],
+        noticeFix: null,
       });
       // 유료 전용 특수 가챠만 일정에 넣는다. 나머지 특수 가챠는 정체를 알 수 없는 상설·월간 배너다
       const paid = special
@@ -463,6 +470,7 @@ const bannerCore = unstable_cache(
       const kr = [...charStd.map((b) => toBanner(b, "train", false)), ...supStd.map((b) => toBanner(b, "support", false)), ...paid].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
+      await applyNoticeSchedule(kr, idx);
       const projected = jpProjection ? await jpProjectedBanners(kr, toBanner, cards) : [];
       const all = [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
       const now = Date.now() / 1000;
@@ -472,10 +480,30 @@ const bannerCore = unstable_cache(
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v7"],
+  ["banners-v8"],
   // 일본서버 일정과 함께 한국시간 0시·12시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
+
+/**
+ * 한국 카페 월간 스케줄 공지와 시작일·종료일이 다른 배너를 공지 날짜로 고친다(공지가 공식 일정이다).
+ * 공지를 못 읽거나 같은 픽업을 못 찾으면 그대로 둔다.
+ */
+async function applyNoticeSchedule(kr: CachedBanner[], idx: ReturnType<typeof cardIndex>): Promise<void> {
+  const notices = await safe("카페 스케줄 공지", getNoticeSchedule, []);
+  const byId = new Map(kr.map((b) => [b.id, b]));
+  for (const { gachas, url } of notices) {
+    for (const fix of scheduleFixes(gachas, kr, (lane, id) => idx.get(lane, id))) {
+      const b = byId.get(fix.id);
+      if (!b || b.noticeFix) continue;
+      b.noticeFix = { prevStartTs: fix.prevStartTs, prevEndTs: fix.prevEndTs, url };
+      b.startTs = fix.startTs;
+      b.endTs = fix.endTs;
+      b.start = dayFromTimestamp(fix.startTs);
+      b.end = dayFromTimestamp(fix.endTs);
+    }
+  }
+}
 
 /**
  * 한국 일정의 마지막 배너보다 뒤에 오는 일본서버 배너를 +476일로 옮긴다. 이미지는 한국서버 것이 없어서 일본서버 배너를 쓴다.
