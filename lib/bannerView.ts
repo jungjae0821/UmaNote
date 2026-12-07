@@ -1,6 +1,6 @@
 // 서버에서 클라이언트 화면으로 넘기는 가벼운 배너 모양
 import { noonTimestamp } from "./dates";
-import type { Banner, Lane, PickupName, SupportType } from "./gametora";
+import type { Banner, Lane, NoticeFix, PickupName, SupportType } from "./gametora";
 import type { StepUp } from "./shop";
 import type { StepBonus } from "./stepUp";
 import type { WishBanner } from "./wishlist";
@@ -29,6 +29,8 @@ export type ViewBanner = {
   simulatable: boolean;
   /** 셀렉트 스텝업 가챠 (일본 공지의 단계표). 일반 배너는 없음 */
   stepUp?: StepUpInfo;
+  /** 한국 카페 스케줄 공지에 맞춰 날짜를 고친 배너 */
+  noticeFix?: NoticeFix | null;
 };
 
 export type StepUpInfo = {
@@ -81,6 +83,7 @@ export function toViewBanner(b: Banner, freePulls = 0): ViewBanner {
     selectPickup: b.selectPickup,
     simulatable: isSimulatable(b),
     pickupNames: b.pickupNames,
+    noticeFix: b.noticeFix,
     pickups: b.pickups.map((p) => ({
       id: p.card.id,
       lane: p.card.lane,

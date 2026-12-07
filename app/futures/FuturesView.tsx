@@ -236,6 +236,15 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
               <p className="fd-period">
                 {formatMdTime(selected.startTs)} ~ {formatMdTime(selected.endTs)} · {relative(selected.start, selected.end, today).text}
               </p>
+              {selected.noticeFix && (
+                <p className="fd-notice-fix">
+                  한국 공식 카페 스케줄 공지에 맞춰 고친 일정입니다. 원래 일정 {formatMdTime(selected.noticeFix.prevStartTs)} ~{" "}
+                  {formatMdTime(selected.noticeFix.prevEndTs)} ·{" "}
+                  <a href={selected.noticeFix.url} target="_blank" rel="noopener noreferrer">
+                    공지 보기
+                  </a>
+                </p>
+              )}
               {selected.stepUp ? (
                 <StepUpDetail b={selected} />
               ) : (
