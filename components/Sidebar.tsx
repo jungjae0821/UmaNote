@@ -135,10 +135,9 @@ export function Sidebar() {
             <Icon name="close" />
           </button>
         </div>
-        <button type="button" className="search-btn" onClick={() => setSearchOpen(true)} title="검색 (Ctrl K)">
+        <button type="button" className="search-btn" onClick={() => setSearchOpen(true)} title="검색">
           <Icon name="search" />
           <span className="nav-label">검색</span>
-          <kbd>Ctrl K</kbd>
         </button>
         {GROUPS.map((g) => {
           // 접힌 사이드바에서는 묶음 제목이 없으니 묶음 접기를 무시하고 아이콘을 모두 보인다

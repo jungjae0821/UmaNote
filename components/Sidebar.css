@@ -68,12 +68,6 @@
   margin-bottom: 12px;
   text-align: left;
 }
-.search-btn kbd {
-  margin-left: auto;
-  font-family: var(--body);
-  font-size: 11px;
-  color: var(--sub);
-}
 .nav-group {
   display: flex;
   flex-direction: column;
@@ -215,7 +209,6 @@
     overflow-x: hidden;
   }
   html[data-nav="collapsed"] .nav-label,
-  html[data-nav="collapsed"] .search-btn kbd,
   html[data-nav="collapsed"] .nav-ext,
   html[data-nav="collapsed"] .nav-title,
   html[data-nav="collapsed"] .nav-install-hint {
