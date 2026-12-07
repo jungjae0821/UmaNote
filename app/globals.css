@@ -657,3 +657,58 @@ input:disabled {
   line-height: 1.6;
   color: var(--sub);
 }
+
+/* 오른쪽 아래 "맨 위로" 버튼. 많이 내려갔을 때만 떠오른다 */
+.scroll-top {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 12;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.9);
+  transition: opacity 0.2s var(--ease), transform var(--dur-spring) var(--ease-spring), visibility 0s 0.2s, background-color var(--dur-fast) var(--ease);
+}
+.scroll-top.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.2s var(--ease), transform var(--dur-spring) var(--ease-spring), visibility 0s, background-color var(--dur-fast) var(--ease);
+}
+.scroll-top svg.i {
+  width: 20px;
+  height: 20px;
+}
+@media (hover: hover) {
+  .scroll-top:hover {
+    background-color: rgba(40, 46, 60, 0.85);
+  }
+}
+.scroll-top:active {
+  transform: scale(0.92);
+  transition-duration: 0.06s;
+}
+.scroll-top:focus-visible {
+  outline: 2px solid var(--support);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .scroll-top {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+/* 계산기의 아래 고정 요약 막대와 겹치지 않게 그 위로 올린다 */
+@media (max-width: 1023px) {
+  body:has(.calc-sticky) .scroll-top {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px);
+  }
+}
