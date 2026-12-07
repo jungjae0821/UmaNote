@@ -673,18 +673,24 @@
   }
 }
 
-/* 왼쪽 열이 넉넉하면 픽업 가챠와 그 외 컨텐츠를 나란히 둔다.
-   높이를 억지로 맞추면 짧은 쪽 패널에 빈 공간이 크게 남으므로 각자 내용만큼만 둔다 */
+/* 왼쪽 열이 넉넉하면 픽업 가챠와 그 외 컨텐츠를 나란히 두고,
+   두 패널의 아래 끝을 맞춘다(짧은 쪽 패널이 긴 쪽 높이까지 늘어난다) */
 @media (min-width: 1600px) {
   .home-main {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
-    align-items: start;
+    align-items: stretch;
   }
   .home-pickup,
   .home-other {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .home-pickup > .panel,
+  .home-other > .panel {
+    flex: 1;
   }
 }
 /* 홈은 본문을 가운데에 모으므로 바닥글도 같은 폭에 맞춘다 */
