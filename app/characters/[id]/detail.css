@@ -284,6 +284,12 @@
   font-size: 12px;
   color: var(--sub);
 }
+.cd-stats thead .stype {
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
 .cd-stats tbody th {
   font-family: var(--title);
   font-weight: 400;

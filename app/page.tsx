@@ -31,7 +31,7 @@ export default async function Home() {
     getBanners(cards),
     getEvents(cards),
     getCharacters(),
-    getUmaVideos(),
+    getUmaVideos(8),
     getFreePulls(),
   ]);
 
@@ -146,27 +146,9 @@ export default async function Home() {
         <div className="home">
           <HeroCarousel candidates={heroSlides} today={today} serverNow={now} />
 
-          {/* 오른쪽 열은 스크롤을 따라 내려온다 */}
-          <aside className="home-side stack">
-            <section className="home-bd">
-              <h2 className="section-title">다가오는 생일</h2>
-              <div className="panel glass bd-list">
-                <div className="bd-items">
-                  {birthdays.map((b) => (
-                    <div key={b.charId} className="bd">
-                      <img src={charIcon(b.charId)} alt="" loading="lazy" />
-                      <div>
-                        <b>{b.name}</b>
-                        <span>
-                          {b.month}/{b.day}
-                        </span>
-                      </div>
-                      <span className={`chip${b.until === 0 ? " urgent" : ""}`}>{untilText(b.until)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
+          {/* 왼쪽 열: 픽업 가챠·경기 아래에 유튜브 영상을 두 줄로 펼쳐 오른쪽 열과 높이를 맞춘다 */}
+          <div className="home-main stack">
+            <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
 
             {videos.length > 0 && (
               <section className="home-yt">
@@ -187,6 +169,32 @@ export default async function Home() {
                 </div>
               </section>
             )}
+          </div>
+
+          {/* 오른쪽 열은 스크롤을 따라 내려온다 */}
+          <aside className="home-side stack">
+            <HomeOther stories={stories} others={others} freePulls={freePullRows} today={today} serverNow={now} />
+
+            <section className="home-bd">
+              <h2 className="section-title">다가오는 생일</h2>
+              <div className="panel glass bd-list">
+                <div className="bd-items">
+                  {birthdays.map((b) => (
+                    <div key={b.charId} className="bd">
+                      <img src={charIcon(b.charId)} alt="" loading="lazy" />
+                      <div>
+                        <b>{b.name}</b>
+                        <span>
+                          {b.month}/{b.day}
+                        </span>
+                      </div>
+                      <span className={`chip${b.until === 0 ? " urgent" : ""}`}>{untilText(b.until)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+
 
             <section className="home-jw">
               <h2 className="section-title">내 쥬얼</h2>
@@ -195,12 +203,6 @@ export default async function Home() {
 
             <HomeWish today={today} serverNow={now} />
           </aside>
-
-          <div className="home-main stack">
-            <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
-
-            <HomeOther stories={stories} others={others} freePulls={freePullRows} today={today} serverNow={now} />
-          </div>
         </div>
       </div>
     </>

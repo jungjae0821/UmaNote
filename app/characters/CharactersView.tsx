@@ -64,7 +64,6 @@ const OBTAINED: Record<string, string> = {
 };
 
 type Filters = {
-  lane: Lane | "all";
   rarity: number[];
   types: SupportType[];
   distance: number[];
@@ -73,9 +72,9 @@ type Filters = {
   release: "all" | "released" | "upcoming";
 };
 
-const EMPTY: Filters = { lane: "all", rarity: [], types: [], distance: [], style: [], obtained: [], release: "all" };
+const EMPTY: Filters = { rarity: [], types: [], distance: [], style: [], obtained: [], release: "all" };
 
-type Saved = { f: Filters; query: string; sort: "release" | "name"; scrollY: number };
+type Saved = { lane: Lane; f: Filters; query: string; sort: "release" | "name"; scrollY: number };
 
 // 상세로 갔다가 뒤로가기 하면 목록이 새로 마운트되므로, 마지막 상태를 모듈에 들고 있다가
 // 뒤로/앞으로 이동(popstate)으로 돌아왔을 때만 되살린다. 새로고침하면 모듈이 초기화된다.
@@ -109,6 +108,8 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   // 첫 화면은 서버가 그린 시각으로 맞추고, 마운트 뒤 브라우저 시계로 바꿔 정오에 픽업이 열리고 닫힐 때 바로 딱지를 바꾼다
   const now = useNow() ?? serverNow;
   const [restore] = useState(() => (poppedBack ? saved : null));
+  // 육성 우마무스메와 서포트 카드는 탭으로 나눠 따로 본다. 처음엔 육성
+  const [lane, setLane] = useState<Lane>(restore?.lane ?? "train");
   const [f, setF] = useState<Filters>(restore?.f ?? EMPTY);
   const [query, setQuery] = useState(restore?.query ?? "");
   const [sort, setSort] = useState<"release" | "name">(restore?.sort ?? "release");
@@ -119,8 +120,8 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   }, [restore]);
 
   useEffect(() => {
-    saved = { f, query, sort, scrollY: saved?.scrollY ?? 0 };
-  }, [f, query, sort]);
+    saved = { lane, f, query, sort, scrollY: saved?.scrollY ?? 0 };
+  }, [lane, f, query, sort]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -137,7 +138,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   const list = useMemo(() => {
     const q = query.trim().replace(/\s/g, "");
     const out = cards.filter((c) => {
-      if (f.lane !== "all" && c.lane !== f.lane) return false;
+      if (c.lane !== lane) return false;
       if (f.rarity.length && !f.rarity.includes(c.rarity)) return false;
       if (f.types.length && (c.lane !== "support" || !f.types.includes(c.supportType as SupportType))) return false;
       if (f.distance.length && (c.lane !== "train" || !f.distance.some((i) => good(c.aptitude?.[i])))) return false;
@@ -152,150 +153,166 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
       sort === "name"
         ? a.name.localeCompare(b.name, "ko") || a.id - b.id
         : // 미출시 카드는 일정이 잡혀 있어도 맨 뒤로
-          (isUpcoming(b) ? -Infinity : (b.releaseKr as number)) - (isUpcoming(a) ? -Infinity : (a.releaseKr as number)) ||
-            b.id - a.id,
+          (isUpcoming(b) ? -Infinity : (b.releaseKr as number)) - (isUpcoming(a) ? -Infinity : (a.releaseKr as number)) || b.id - a.id,
     );
-  }, [cards, f, query, sort, now]);
+  }, [cards, lane, f, query, sort, now]);
 
-  const RARITY_LABEL = f.lane === "support" ? ["", "R", "SR", "SSR"] : f.lane === "train" ? ["", "★1", "★2", "★3"] : ["", "★1·R", "★2·SR", "★3·SSR"];
+  const RARITY_LABEL = lane === "support" ? ["", "R", "SR", "SSR"] : ["", "★1", "★2", "★3"];
   const active = JSON.stringify(f) !== JSON.stringify(EMPTY);
 
-  return (
-    <div className="chars">
-      <aside className={`filters panel glass${filtersOpen ? " open" : ""}`} aria-label="필터">
-        <div className="filters-head">
-          <b>필터</b>
-          {active && (
-            <button type="button" className="btn" onClick={() => setF(EMPTY)}>
-              초기화
-            </button>
-          )}
-        </div>
-        <div className="fg-static">
-          <span>구분</span>
-          <div className="chips">
-            {(["all", "train", "support"] as const).map((l) => (
-              <button key={l} type="button" className="filter-chip" aria-pressed={f.lane === l} onClick={() => setF({ ...f, lane: l })}>
-                {l === "all" ? "전체" : l === "train" ? "육성" : "서포트"}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="fg-static">
-          <span>희귀도</span>
-          <div className="chips">
-            {[3, 2, 1].map((r) => (
-              <button key={r} type="button" className="filter-chip" aria-pressed={f.rarity.includes(r)} onClick={() => setF({ ...f, rarity: toggle(f.rarity, r) })}>
-                {RARITY_LABEL[r]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <Group title="서포트 타입">
-          <div className="chips">
-            {SUPPORT_TYPES.map((t) => (
-              <button key={t.v} type="button" className="filter-chip" aria-pressed={f.types.includes(t.v)} onClick={() => setF({ ...f, types: toggle(f.types, t.v) })}>
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </Group>
-        <Group title="거리 적성 (A 이상)">
-          <div className="chips">
-            {DISTANCES.map((d) => (
-              <button key={d.i} type="button" className="filter-chip" aria-pressed={f.distance.includes(d.i)} onClick={() => setF({ ...f, distance: toggle(f.distance, d.i) })}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </Group>
-        <Group title="각질 적성 (A 이상)">
-          <div className="chips">
-            {STYLES.map((d) => (
-              <button key={d.i} type="button" className="filter-chip" aria-pressed={f.style.includes(d.i)} onClick={() => setF({ ...f, style: toggle(f.style, d.i) })}>
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </Group>
-        <Group title="획득 경로">
-          <div className="chips">
-            {Object.entries(OBTAINED).map(([v, label]) => (
-              <button key={v} type="button" className="filter-chip" aria-pressed={f.obtained.includes(v)} onClick={() => setF({ ...f, obtained: toggle(f.obtained, v) })}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </Group>
-        <Group title="한국 출시">
-          <div className="chips">
-            {(
-              [
-                ["all", "전체"],
-                ["released", "출시"],
-                ["upcoming", "미출시"],
-              ] as const
-            ).map(([v, label]) => (
-              <button key={v} type="button" className="filter-chip" aria-pressed={f.release === v} onClick={() => setF({ ...f, release: v })}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </Group>
-      </aside>
+  // 탭을 바꾸면 그쪽에 없는 조건(육성의 적성, 서포트의 타입)은 비운다
+  const switchLane = (l: Lane) => {
+    if (l === lane) return;
+    setLane(l);
+    setF(l === "train" ? { ...f, types: [] } : { ...f, distance: [], style: [] });
+  };
 
-      <div className="chars-main">
-        <div className="chars-bar">
-          <label className="search-field">
-            <Icon name="search" />
-            <span className="sr-only">이름으로 찾기</span>
-            <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="캐릭터 이름" />
-          </label>
-          <button type="button" className="btn filters-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
-            필터{active ? " 적용 중" : ""}
+  return (
+    <>
+      <div className="chars-tabs seg" role="tablist" aria-label="카드 종류">
+        {(["train", "support"] as const).map((l) => (
+          <button key={l} type="button" role="tab" aria-selected={lane === l} onClick={() => switchLane(l)}>
+            {l === "train" ? "육성 우마무스메" : "서포트 카드"}
+            <span className="chars-tab-n">{cards.filter((c) => c.lane === l).length.toLocaleString("ko-KR")}</span>
           </button>
-          <div className="seg" role="group" aria-label="정렬">
-            <button type="button" aria-pressed={sort === "release"} onClick={() => setSort("release")}>
-              출시일순
-            </button>
-            <button type="button" aria-pressed={sort === "name"} onClick={() => setSort("name")}>
-              이름순
-            </button>
+        ))}
+      </div>
+      <div className="chars">
+        <aside className={`filters panel glass${filtersOpen ? " open" : ""}`} aria-label="필터">
+          <div className="filters-head">
+            <b>필터</b>
+            {active && (
+              <button type="button" className="btn" onClick={() => setF(EMPTY)}>
+                초기화
+              </button>
+            )}
           </div>
-        </div>
-        <p className="chars-count">{list.length.toLocaleString("ko-KR")}장</p>
-        {list.length === 0 ? (
-          <p className="panel glass empty">조건에 맞는 카드가 없습니다. 필터를 줄여 보세요.</p>
-        ) : (
-          <ul className="chars-grid">
-            {list.map((c, i) => (
-              <li key={c.href ?? `${c.lane}${c.id}`}>
-                <Link href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
-                  <span className="art">
-                    {c.art ? (
-                      <img src={c.art} alt="" loading="lazy" />
-                    ) : (
-                      <span className="art-blank" aria-hidden="true">
-                        {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}
-                      </span>
-                    )}
-                    {isUpcoming(c) ? <span className="badge">예정</span> : isNew(c) && (
-                        <span className="badge fresh shine" style={shineDelay(i)}>
-                          신규
+          <div className="fg-static">
+            <span>희귀도</span>
+            <div className="chips">
+              {[3, 2, 1].map((r) => (
+                <button key={r} type="button" className="filter-chip" aria-pressed={f.rarity.includes(r)} onClick={() => setF({ ...f, rarity: toggle(f.rarity, r) })}>
+                  {RARITY_LABEL[r]}
+                </button>
+              ))}
+            </div>
+          </div>
+          {lane === "support" && (
+            <Group title="서포트 타입">
+              <div className="chips">
+                {SUPPORT_TYPES.map((t) => (
+                  <button key={t.v} type="button" className="filter-chip" aria-pressed={f.types.includes(t.v)} onClick={() => setF({ ...f, types: toggle(f.types, t.v) })}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </Group>
+          )}
+          {lane === "train" && (
+            <>
+              <Group title="거리 적성 (A 이상)">
+                <div className="chips">
+                  {DISTANCES.map((d) => (
+                    <button key={d.i} type="button" className="filter-chip" aria-pressed={f.distance.includes(d.i)} onClick={() => setF({ ...f, distance: toggle(f.distance, d.i) })}>
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+              </Group>
+              <Group title="각질 적성 (A 이상)">
+                <div className="chips">
+                  {STYLES.map((d) => (
+                    <button key={d.i} type="button" className="filter-chip" aria-pressed={f.style.includes(d.i)} onClick={() => setF({ ...f, style: toggle(f.style, d.i) })}>
+                      {d.label}
+                    </button>
+                  ))}
+                </div>
+              </Group>
+            </>
+          )}
+          <Group title="획득 경로">
+            <div className="chips">
+              {Object.entries(OBTAINED).map(([v, label]) => (
+                <button key={v} type="button" className="filter-chip" aria-pressed={f.obtained.includes(v)} onClick={() => setF({ ...f, obtained: toggle(f.obtained, v) })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Group>
+          <Group title="한국 출시">
+            <div className="chips">
+              {(
+                [
+                  ["all", "전체"],
+                  ["released", "출시"],
+                  ["upcoming", "미출시"],
+                ] as const
+              ).map(([v, label]) => (
+                <button key={v} type="button" className="filter-chip" aria-pressed={f.release === v} onClick={() => setF({ ...f, release: v })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </Group>
+        </aside>
+
+        <div className="chars-main">
+          <div className="chars-bar">
+            <label className="search-field">
+              <Icon name="search" />
+              <span className="sr-only">이름으로 찾기</span>
+              <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="캐릭터 이름" />
+            </label>
+            <button type="button" className="btn filters-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+              필터{active ? " 적용 중" : ""}
+            </button>
+            <div className="seg" role="group" aria-label="정렬">
+              <button type="button" aria-pressed={sort === "release"} onClick={() => setSort("release")}>
+                출시일순
+              </button>
+              <button type="button" aria-pressed={sort === "name"} onClick={() => setSort("name")}>
+                이름순
+              </button>
+            </div>
+          </div>
+          <p className="chars-count">{list.length.toLocaleString("ko-KR")}장</p>
+          {list.length === 0 ? (
+            <p className="panel glass empty">조건에 맞는 카드가 없습니다. 필터를 줄여 보세요.</p>
+          ) : (
+            <ul className="chars-grid">
+              {list.map((c, i) => (
+                <li key={c.href ?? `${c.lane}${c.id}`}>
+                  <Link href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
+                    <span className="art">
+                      {c.art ? (
+                        <img src={c.art} alt="" loading="lazy" />
+                      ) : (
+                        <span className="art-blank" aria-hidden="true">
+                          {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}
                         </span>
                       )}
-                  </span>
-                  <b>
-                    <SupportTypeIcon type={c.supportType} />
-                    {c.name}
-                  </b>
-                  <small>{c.title}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+                      {isUpcoming(c) ? (
+                        <span className="badge">예정</span>
+                      ) : (
+                        isNew(c) && (
+                          <span className="badge fresh shine" style={shineDelay(i)}>
+                            신규
+                          </span>
+                        )
+                      )}
+                    </span>
+                    <b>
+                      <SupportTypeIcon type={c.supportType} />
+                      {c.name}
+                    </b>
+                    <small>{c.title}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
