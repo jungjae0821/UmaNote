@@ -705,7 +705,7 @@
 
 @media (max-width: 1023px) {
   /* 한 줄로 쌓일 때는 두 열 묶음을 풀어
-     이벤트 → 픽업 가챠·경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 찜한 픽업 순서로 둔다 */
+     이벤트 → 픽업 가챠·경기 → 그 외 컨텐츠 → 생일 → 유튜브 → 찜한 픽업 순서로 둔다 */
   .home {
     display: flex;
     flex-direction: column;
@@ -719,10 +719,10 @@
   .home-pickup {
     order: 1;
   }
-  .home-bd {
+  .home-other {
     order: 3;
   }
-  .home-other {
+  .home-bd {
     order: 4;
   }
   .home-yt {
