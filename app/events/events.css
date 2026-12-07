@@ -90,20 +90,20 @@
 .ev-item + .ev-item {
   border-top: 1px solid var(--glass-line);
 }
-/* 홈에서 바로 온 줄(EventsView의 flash)은 잠깐 강조했다가 지운다. 바탕을 그림자로 양옆에 늘려 글자 위치는 그대로 둔다 */
+/* 홈에서 바로 온 줄(EventsView의 flash)은 잠깐 강조했다가 지운다. 바탕을 그림자로 양옆에만 늘려 글자 위치는 그대로 두고,
+   위아래로는 줄 높이 안에 머물게 해서 구분선을 넘어 옆 줄을 덮지 않는다 */
 .ev-item.flash {
-  border-radius: 2px;
   animation: ev-flash 2.4s ease-out forwards;
 }
 @keyframes ev-flash {
   0%,
   50% {
     background: var(--glass-strong);
-    box-shadow: 0 0 0 8px var(--glass-strong);
+    box-shadow: -8px 0 0 var(--glass-strong), 8px 0 0 var(--glass-strong);
   }
   100% {
     background: transparent;
-    box-shadow: 0 0 0 8px transparent;
+    box-shadow: -8px 0 0 transparent, 8px 0 0 transparent;
   }
 }
 .ev-main b {
