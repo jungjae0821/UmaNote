@@ -3,7 +3,7 @@
   max-width: 1680px;
   margin-inline: auto;
 }
-/* 왼쪽은 이벤트 배너·픽업 가챠·경기·유튜브가 쌓이고, 오른쪽 열(그 외 컨텐츠·생일·쥬얼)은 통째로 스크롤을 따라 내려온다 */
+/* 왼쪽은 이벤트 배너·픽업 가챠·경기·유튜브가 쌓이고, 오른쪽 열(그 외 컨텐츠·생일·찜한 픽업)은 통째로 스크롤을 따라 내려온다 */
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(320px, 20vw, 380px);
@@ -513,32 +513,50 @@
 .yt-list {
   padding: 6px 8px;
 }
-/* 왼쪽 열에서는 영상을 두 칸씩 놓아 세로 공간을 아낀다. 채널 링크는 한 줄을 다 쓴다.
-   영상은 8개까지 받아 두고 열 폭에 따라 개수를 바꿔 오른쪽 열과 높이를 맞춘다: 좁으면 2개, 보통 4개, 넓으면 8개 */
+/* 왼쪽 열에서는 픽업 가챠·경기 아래 남는 높이를 영상이 채운다.
+   목록 칸은 자기 높이를 주장하지 않고(contain: size) 늘어난 만큼만 차지하며,
+   영상을 위에서 아래로 채우다 넘치는 것은 다음 열로 밀려 가려진다. 그래서 반쯤 잘린 영상이 남지 않는다 */
+.home-main {
+  align-self: stretch;
+}
+.home-main .home-yt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
 .home-main .yt-list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  column-gap: 8px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
-.home-main .yt-list .more {
-  grid-column: 1 / -1;
+.home-main .yt-fill {
+  --yt-cols: 1;
+  --yt-gap: 8px;
+  flex: 1 1 0;
+  /* 영상 한 칸(79px) 두 줄은 늘 보인다 */
+  min-height: 158px;
+  contain: size;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: var(--yt-gap);
+  overflow: hidden;
 }
-.home-main .yt:nth-of-type(n + 5) {
-  display: none;
-}
-@container home-main (max-width: 579px) {
-  .home-main .yt:nth-of-type(n + 3) {
-    display: none;
-  }
+/* 두 칸 사이에 남는 높이는 칸들이 나눠 가진다 */
+.home-main .yt-fill .yt {
+  flex: 1 0 auto;
+  align-items: center;
+  width: calc((100% - var(--yt-gap) * (var(--yt-cols) - 1)) / var(--yt-cols));
 }
 @container home-main (min-width: 580px) {
-  .home-main .yt-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .home-main .yt-fill {
+    --yt-cols: 2;
   }
 }
-@container home-main (min-width: 900px) {
-  .home-main .yt:nth-of-type(n + 5) {
-    display: flex;
+@container home-main (min-width: 1100px) {
+  .home-main .yt-fill {
+    --yt-cols: 3;
   }
 }
 .yt {
@@ -576,51 +594,6 @@
 .yt span {
   font-size: 12px;
   color: var(--sub);
-}
-
-.jw {
-  padding: 14px 16px 8px;
-}
-.jw dl {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px 8px;
-}
-.jw dt {
-  font-size: 12px;
-  color: var(--sub);
-}
-.jw dd {
-  font-family: var(--title);
-  font-size: 18px;
-  color: var(--ink);
-}
-.jw .goal {
-  grid-column: 1 / -1;
-  padding-top: 12px;
-  border-top: 1px solid var(--glass-line);
-}
-.jw .goal dd {
-  font-size: 24px;
-}
-/* 브라우저 저장값을 읽기 전 자리. 실제 dt(12px)·dd(18px) 줄 높이에 맞춘다 */
-.jw-skel-label {
-  width: 56px;
-  height: 12px;
-  margin: 3px 0 5px;
-}
-.jw-skel-value {
-  width: 72px;
-  height: 18px;
-  margin: 4px 0;
-}
-.jw-empty {
-  color: var(--text);
-  margin-bottom: 12px;
-}
-.jw .btn.primary {
-  width: 100%;
-  margin-bottom: 8px;
 }
 
 /* 찜한 픽업: 얼굴 | 이름·시작 | 남은 날, 아래 줄에 계산 결과 */
@@ -713,7 +686,7 @@
 
 @media (max-width: 1023px) {
   /* 한 줄로 쌓일 때는 두 열 묶음을 풀어
-     이벤트 → 픽업 가챠·경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 쥬얼 → 찜한 픽업 순서로 둔다 */
+     이벤트 → 픽업 가챠·경기 → 생일 → 그 외 컨텐츠 → 유튜브 → 찜한 픽업 순서로 둔다 */
   .home {
     display: flex;
     flex-direction: column;
@@ -736,8 +709,9 @@
   .home-yt {
     order: 5;
   }
-  .home-jw {
-    order: 6;
+  /* 한 줄로 쌓이면 채울 높이가 없으니 영상 네 개를 보여 준다 */
+  .home-main .yt-fill {
+    min-height: 316px;
   }
   .home-wish {
     order: 7;

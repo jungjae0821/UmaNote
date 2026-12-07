@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { WebSiteJsonLd } from "@/components/JsonLd";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { Snow } from "@/components/Snow";
-import { HomeJewels } from "@/components/HomeJewels";
 import { HomeWish } from "@/components/HomeWish";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
@@ -31,7 +30,7 @@ export default async function Home() {
     getBanners(cards),
     getEvents(cards),
     getCharacters(),
-    getUmaVideos(8),
+    getUmaVideos(15),
     getFreePulls(),
   ]);
 
@@ -146,7 +145,7 @@ export default async function Home() {
         <div className="home">
           <HeroCarousel candidates={heroSlides} today={today} serverNow={now} />
 
-          {/* 왼쪽 열: 픽업 가챠·경기 아래에 유튜브 영상을 두 줄로 펼쳐 오른쪽 열과 높이를 맞춘다 */}
+          {/* 왼쪽 열: 픽업 가챠·경기 아래 남는 높이를 유튜브 영상이 채워 오른쪽 열과 높이를 맞춘다 */}
           <div className="home-main stack">
             <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
 
@@ -154,15 +153,17 @@ export default async function Home() {
               <section className="home-yt">
                 <h2 className="section-title">공식 유튜브 최근 영상</h2>
                 <div className="panel glass yt-list">
-                  {videos.map((v) => (
-                    <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="yt">
-                      <img src={v.thumbnail} alt="" loading="lazy" />
-                      <div>
-                        <b>{v.title}</b>
-                        <span>{formatMdTime(v.published)}</span>
-                      </div>
-                    </a>
-                  ))}
+                  <div className="yt-fill">
+                    {videos.map((v) => (
+                      <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="yt">
+                        <img src={v.thumbnail} alt="" loading="lazy" />
+                        <div>
+                          <b>{v.title}</b>
+                          <span>{formatMdTime(v.published)}</span>
+                        </div>
+                      </a>
+                    ))}
+                  </div>
                   <a href={UMA_CHANNEL_URL} target="_blank" rel="noreferrer" className="more">
                     채널에서 더 보기
                   </a>
@@ -193,12 +194,6 @@ export default async function Home() {
                   ))}
                 </div>
               </div>
-            </section>
-
-
-            <section className="home-jw">
-              <h2 className="section-title">내 쥬얼</h2>
-              <HomeJewels today={today} />
             </section>
 
             <HomeWish today={today} serverNow={now} />
