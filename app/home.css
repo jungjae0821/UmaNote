@@ -1,7 +1,12 @@
+/* 넓은 화면에서도 꽉 채우지 않고 가운데에 모아 읽기 좋은 폭을 지킨다 */
+.home-wrap {
+  max-width: 1680px;
+  margin-inline: auto;
+}
 /* 왼쪽은 배너와 그 아래 컨텐츠가 쌓이고, 오른쪽 열(생일·쥬얼)은 통째로 스크롤을 따라 내려온다 */
 .home {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(320px, 18vw, 440px);
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 20vw, 380px);
   /* 오른쪽 열이 더 길어도 남는 높이는 아래 줄이 받아서 배너 밑이 벌어지지 않게 한다 */
   grid-template-rows: auto 1fr;
   gap: 28px 24px;
@@ -628,4 +633,24 @@
     grid-column: 2 / 4;
     grid-row: 2;
   }
+}
+
+/* 왼쪽 열이 넉넉하면 픽업 가챠와 그 외 컨텐츠를 나란히 둔다.
+   높이를 억지로 맞추면 짧은 쪽 패널에 빈 공간이 크게 남으므로 각자 내용만큼만 둔다 */
+@media (min-width: 1600px) {
+  .home-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  .home-pickup,
+  .home-other {
+    min-width: 0;
+  }
+}
+/* 홈은 본문을 가운데에 모으므로 바닥글도 같은 폭에 맞춘다 */
+.page:has(.home-wrap) .site-footer {
+  max-width: 1680px;
+  margin-inline: auto;
 }
