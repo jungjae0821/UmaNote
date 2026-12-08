@@ -1,10 +1,10 @@
-/* 화면 가장자리에서 띄운 둥근 유리 패널. 위·아래·왼쪽에 12px씩 여백을 둔다 */
+/* 화면 왼쪽 가장자리에 붙은 유리 패널. 위·아래에만 12px씩 여백을 두고, 오른쪽 모서리만 둥글린다 */
 .side-nav {
   position: sticky;
   top: 12px;
   height: calc(100vh - 24px);
-  margin: 12px 0 12px 12px;
-  border-radius: 22px;
+  margin: 12px 0;
+  border-radius: 0 22px 22px 0;
   padding: 12px 10px;
   display: flex;
   flex-direction: column;
@@ -13,6 +13,7 @@
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
+  border-left-width: 0;
   z-index: 20;
 }
 .nav-head {

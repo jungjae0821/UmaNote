@@ -214,6 +214,10 @@
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
+/* 넓은 칸은 일러스트 오른쪽이 대표색 바탕이라 흐린 배경을 쓰지 않는다 */
+.hero.is-art .hero-bg {
+  display: none;
+}
 .hero.is-art .hero-art {
   position: static;
   width: auto;
@@ -773,9 +777,20 @@
   .hero.is-art {
     display: block;
   }
+  /* 16:9 칸에 4:3 일러스트를 잘라 맞추면 위아래가 날아가므로, 높이에 맞춰 통째로 가운데 두고
+     남는 양옆은 같은 그림을 흐리게 깔아 채운다. 일러스트 가장자리는 흐린 배경으로 스며들게 한다 */
+  .hero.is-art .hero-bg {
+    display: block;
+  }
   .hero.is-art .hero-art {
     position: absolute;
-    width: 100%;
+    inset: 0 auto;
+    left: 50%;
+    width: auto;
+    height: 100%;
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
   }
   .hero.is-art .hero-over {
     position: absolute;
