@@ -1,5 +1,6 @@
 // 상품정보(선택권·랜덤 확정 뽑기권)와 셀렉트 스텝업 가챠. 자료는 scripts/sync-shop.mjs가 만든 스냅샷
 import data from "./data/shop.json";
+import type { JewelPackSale } from "./calcOptions";
 import type { Lane } from "./gametora";
 import type { ScopeRule } from "./shopScope";
 import type { StepBonus } from "./stepUp";
@@ -54,5 +55,7 @@ export type StepUp = {
 
 export const SHOP_ITEMS = data.items as ShopItem[];
 export const STEP_UPS = data.stepUps as StepUp[];
+/** 흑우팩 판매 목록 (보상 시트). 사료계산기가 서버에서 읽어 넘긴다 */
+export const JEWEL_PACKS = (data.jewelPacks ?? []) as JewelPackSale[];
 export const SHOP_CHECKED_AT = data.checkedAt;
 export const SHOP_SHEET_URL = data.sources.sheet;

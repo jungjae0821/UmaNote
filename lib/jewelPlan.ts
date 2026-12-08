@@ -2,14 +2,14 @@
 // 날짜는 모두 한국서버 예상일(일 번호)이다.
 
 import { monthOf, monthStart } from "./dates.ts";
-import { circleJewels, DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, type CircleRank, type PassPlan, type ShopSource, type TeamClass } from "./calcOptions.ts";
+import { circleJewels, DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, type CircleRank, type JewelPackBuys, type JewelPackSale, type PassPlan, type ShopSource, type TeamClass } from "./calcOptions.ts";
 import { LOGIN_BONUS, mondaysBetween, TEAM_TRIALS_WEEKLY } from "./jewelSources.ts";
 import { addRewards, type Materials, type Rewards } from "./rewards.ts";
 import { isEventReward } from "./rewardScope.ts";
 import { SHEET_REWARDS } from "./sheetRewards.ts";
 import { uniqueIncomes } from "./incomeIdentity.ts";
 
-export { DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, SHOP_SOURCES, type PassPlan, type ShopSource } from "./calcOptions.ts";
+export { DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, SHOP_SOURCES, type JewelPackBuys, type JewelPackSale, type PassPlan, type ShopSource } from "./calcOptions.ts";
 
 export const JEWELS_PER_PULL = 150;
 export const CEILING = 200;
@@ -56,6 +56,21 @@ export function monthStartsBetween(today: number, target: number): number[] {
     ({ y, m } = monthOf(d));
   }
   return starts;
+}
+
+/** 흑우팩 판매 하나와 그중 사기로 한 횟수 */
+export type JewelPackBuy = JewelPackSale & { bought: number };
+
+/**
+ * 사기로 한 흑우팩 중 (오늘, 목표 시작일]에 판매를 시작하는 것. 이미 시작한 판매는 샀을 수도 있어서 넣지 않는다.
+ * 판매 시작(12:00)이 픽업 시작과 같은 시각이라 목표 시작일에 시작하는 판매도 그 픽업 전에 살 수 있다고 본다.
+ * 횟수는 그 판매의 구매 가능 횟수로 자른다
+ */
+export function jewelPacksBetween(sales: readonly JewelPackSale[], buys: JewelPackBuys, today: number, target: number): JewelPackBuy[] {
+  return sales.flatMap((s) => {
+    const bought = Math.min(s.count, Math.max(0, Math.floor(buys[s.id] ?? 0)));
+    return bought > 0 && s.startKr > today && s.startKr <= target ? [{ ...s, bought }] : [];
+  });
 }
 
 /** limited·story: 기간 한정 미션과 스토리 이벤트, cm·legend·loh: 고른 단계에 따른 대회 보상, gift·login: 운영 선물과 특별 로그인 보너스 */
@@ -108,6 +123,9 @@ export type PlanInput = Materials & {
   todayDailyDone?: boolean;
   /** Already received or deliberately omitted rewards, by stable ID. */
   excludedIncomeIds?: string[];
+  /** 흑우팩 판매 목록과 판매마다 살 횟수 */
+  jewelPacks?: readonly JewelPackSale[];
+  jewelPackBuys?: JewelPackBuys;
 };
 
 export type Plan = Materials & {
@@ -135,6 +153,9 @@ export type Plan = Materials & {
   circleMonths: number;
   circlePerMonth: number;
   circle: number;
+  /** 사는 흑우팩 판매와 그 유료 쥬얼 합계 */
+  packs: JewelPackBuy[];
+  packPaid: number;
   /** 오늘 다음 날부터 목표 시작 전날 사이에 시작하는 보상 */
   incomes: Income[];
   eventFree: number;
@@ -193,6 +214,8 @@ export function plan(input: PlanInput): Plan {
   const shopMonths = chosenShops.length > 0 ? monthStartsBetween(input.today, input.target).length : 0;
   const shopTickets = shopMonths * shopPerMonth;
   const shopShards = shopMonths * shopShardsPerMonth;
+  const packs = jewelPacksBetween(input.jewelPacks ?? [], input.jewelPackBuys ?? {}, input.today, input.target);
+  const packPaid = packs.reduce((a, s) => a + s.jewels * s.bought, 0);
   const earnedMaterials = addRewards([...incomes,
     { free: 0, trainTickets: 0, supportTickets: 0, rainbowShards: input.pass === "premium" ? passPeriods * TRAINING_PASS.premium.rainbowShards : 0 },
     { free: 0, trainTickets: 0, supportTickets: 0, rainbowShards: shopShards, goldShards: shopShards }]);
@@ -228,8 +251,10 @@ export function plan(input: PlanInput): Plan {
     circlePerMonth,
     circle,
     giftFree,
+    packs,
+    packPaid,
     free: input.free + daily + monthlyFree + passFree + eventFree + competitionFree + giftFree + login + teamTrials + circle,
-    paid: input.paid + monthlyPaid + passPaid,
+    paid: input.paid + monthlyPaid + passPaid + packPaid,
     trainTickets: input.trainTickets + passTrainTickets + shopTickets + sum("trainTickets"),
     supportTickets: input.supportTickets + passSupportTickets + shopTickets + sum("supportTickets"),
   };

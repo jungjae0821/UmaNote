@@ -7,6 +7,7 @@ import {
   type CmLeague,
   type CmResult,
   type CompetitionInput,
+  type JewelPackBuys,
   type PassPlan,
   type ShopSource,
   type TeamClass,
@@ -70,6 +71,8 @@ export type CalcInput = CompetitionInput & {
   pass: PassPlan;
   /** 매달 교환하는 상점 교환처 */
   shop: ShopSource[];
+  /** 흑우팩 판매(ID)마다 살 횟수 */
+  jewelPacks: JewelPackBuys;
   /** 뽑을 계획인 픽업들. 가챠 ID와 그 픽업에서 돌릴 횟수 */
   plans: PullPlan[];
 };
@@ -88,6 +91,7 @@ export const EMPTY_CALC: CalcInput = {
   monthly: false,
   pass: "none",
   shop: [],
+  jewelPacks: {},
   plans: [],
 };
 
@@ -106,6 +110,7 @@ export function readCalc(): CalcInput {
       monthly: v.monthly === true,
       pass: v.pass === "standard" || v.pass === "premium" ? v.pass : "none",
       shop: Array.isArray(v.shop) ? SHOP_SOURCES.filter((s) => v.shop!.includes(s)) : [],
+      jewelPacks: readPackBuys(v.jewelPacks),
       teamClass: (count(v.teamClass) <= 6 ? count(v.teamClass) : 0) as TeamClass,
       circleRank: CIRCLE_RANKS.some((r) => r.id === v.circleRank) ? (v.circleRank as CircleRank) : "",
       cmLeague: (v.cmLeague === "open" ? "open" : "grade") as CmLeague,
@@ -117,6 +122,13 @@ export function readCalc(): CalcInput {
   } catch {
     return EMPTY_CALC;
   }
+}
+
+function readPackBuys(v: unknown): JewelPackBuys {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  const out: JewelPackBuys = {};
+  for (const [id, n] of Object.entries(v)) if (id.startsWith("jewel-pack-") && count(n) > 0) out[id] = Math.min(count(n), 99);
+  return out;
 }
 
 function readPlans(v: Partial<CalcInput> & { targetId?: unknown }): PullPlan[] {

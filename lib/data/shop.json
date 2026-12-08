@@ -4815,5 +4815,214 @@
    "excluded": [],
    "url": "https://umamusume.jp/news/detail?id=3397"
   }
+ ],
+ "jewelPacks": [
+  {
+   "id": "jewel-pack-19959-7500",
+   "sale": "3.5주년 기념",
+   "startJp": 19959,
+   "startKr": 20435,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://gamewith.jp/uma-musume/article/show/459658"
+  },
+  {
+   "id": "jewel-pack-19959-1500",
+   "sale": "3.5주년 기념",
+   "startJp": 19959,
+   "startKr": 20435,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/459658"
+  },
+  {
+   "id": "jewel-pack-20025-7500",
+   "sale": "메카",
+   "startJp": 20025,
+   "startKr": 20501,
+   "jewels": 7500,
+   "count": 2,
+   "url": "https://gamewith.jp/uma-musume/article/show/470398"
+  },
+  {
+   "id": "jewel-pack-20025-1500",
+   "sale": "메카",
+   "startJp": 20025,
+   "startKr": 20501,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/470398"
+  },
+  {
+   "id": "jewel-pack-20089-7500",
+   "sale": "신년 기념",
+   "startJp": 20089,
+   "startKr": 20565,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://kamigame.jp/umamusume/page/243414531697564729.html"
+  },
+  {
+   "id": "jewel-pack-20089-1500",
+   "sale": "신년 기념",
+   "startJp": 20089,
+   "startKr": 20565,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://kamigame.jp/umamusume/page/243414531697564729.html"
+  },
+  {
+   "id": "jewel-pack-20143-7500",
+   "sale": "4주년 기념",
+   "startJp": 20143,
+   "startKr": 20619,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://gamewith.jp/uma-musume/article/show/485098"
+  },
+  {
+   "id": "jewel-pack-20158-7500",
+   "sale": "4주년 기념",
+   "startJp": 20158,
+   "startKr": 20634,
+   "jewels": 7500,
+   "count": 1,
+   "url": "https://gamewith.jp/uma-musume/article/show/485098"
+  },
+  {
+   "id": "jewel-pack-20158-1500",
+   "sale": "4주년 기념",
+   "startJp": 20158,
+   "startKr": 20634,
+   "jewels": 1500,
+   "count": 3,
+   "url": "https://gamewith.jp/uma-musume/article/show/485098"
+  },
+  {
+   "id": "jewel-pack-20266-7500",
+   "sale": "무인도",
+   "startJp": 20266,
+   "startKr": 20742,
+   "jewels": 7500,
+   "count": 2,
+   "url": "https://gamewith.jp/uma-musume/article/show/505097"
+  },
+  {
+   "id": "jewel-pack-20266-1500",
+   "sale": "무인도",
+   "startJp": 20266,
+   "startKr": 20742,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/505097"
+  },
+  {
+   "id": "jewel-pack-20324-7500",
+   "sale": "4.5주년 기념",
+   "startJp": 20324,
+   "startKr": 20800,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://gamewith.jp/uma-musume/article/show/513813"
+  },
+  {
+   "id": "jewel-pack-20324-1500",
+   "sale": "4.5주년 기념",
+   "startJp": 20324,
+   "startKr": 20800,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/513813"
+  },
+  {
+   "id": "jewel-pack-20390-7500",
+   "sale": "온천",
+   "startJp": 20390,
+   "startKr": 20866,
+   "jewels": 7500,
+   "count": 2,
+   "url": "https://gamewith.jp/uma-musume/article/show/523065"
+  },
+  {
+   "id": "jewel-pack-20390-1500",
+   "sale": "온천",
+   "startJp": 20390,
+   "startKr": 20866,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/523065"
+  },
+  {
+   "id": "jewel-pack-20448-7500",
+   "sale": "신년 기념",
+   "startJp": 20448,
+   "startKr": 20924,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://gamewith.jp/uma-musume/article/show/537230"
+  },
+  {
+   "id": "jewel-pack-20448-1500",
+   "sale": "신년 기념",
+   "startJp": 20448,
+   "startKr": 20924,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/537230"
+  },
+  {
+   "id": "jewel-pack-20508-7500",
+   "sale": "5주년 기념",
+   "startJp": 20508,
+   "startKr": 20984,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://gamewith.jp/uma-musume/article/show/545130"
+  },
+  {
+   "id": "jewel-pack-20523-1500",
+   "sale": "5주년 기념",
+   "startJp": 20523,
+   "startKr": 20999,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://umamusume.jp/news/detail?id=3107"
+  },
+  {
+   "id": "jewel-pack-20633-7500",
+   "sale": "트레센켄",
+   "startJp": 20633,
+   "startKr": 21109,
+   "jewels": 7500,
+   "count": 2,
+   "url": "https://gamewith.jp/uma-musume/article/show/523065"
+  },
+  {
+   "id": "jewel-pack-20633-1500",
+   "sale": "트레센켄",
+   "startJp": 20633,
+   "startKr": 21109,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/523065"
+  },
+  {
+   "id": "jewel-pack-20689-7500",
+   "sale": "5.5주년 기념",
+   "startJp": 20689,
+   "startKr": 21165,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://game8.jp/umamusume/807368"
+  },
+  {
+   "id": "jewel-pack-20689-1500",
+   "sale": "5.5주년 기념",
+   "startJp": 20689,
+   "startKr": 21165,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://gamewith.jp/uma-musume/article/show/513813"
+  }
  ]
 }

@@ -98,3 +98,24 @@ export const SHOP_MONTHLY = [
 ] as const;
 export type ShopSource = (typeof SHOP_MONTHLY)[number]["id"];
 export const SHOP_SOURCES: ShopSource[] = SHOP_MONTHLY.map((s) => s.id);
+
+/**
+ * 흑우팩: 새 시나리오·반주년·주년·신년에 회수 한정으로 파는 쥬얼팩 (쥬얼 7,500개 3회 + 1,500개 4회 등).
+ * 판매(JewelPackSale.id)마다 살 횟수. 없거나 0이면 사지 않는다
+ */
+export type JewelPackBuys = Record<string, number>;
+
+/** 보상 시트 `패키지(선택권,흑우팩)` F~J열의 한 판매(같은 날 같은 크기 팩). 돈으로 사는 쥬얼이라 유료 쥬얼로 계산한다 */
+export type JewelPackSale = {
+  id: string;
+  /** 판매 묶음 이름 (예: "4.5주년 기념", "온천") */
+  sale: string;
+  startJp: number;
+  /** 시트의 한국서버 판매 시작일 (예상) */
+  startKr: number;
+  /** 팩 하나의 쥬얼 수 */
+  jewels: number;
+  /** 구매 가능 횟수 (시트의 같은 행 수) */
+  count: number;
+  url: string;
+};

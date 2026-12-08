@@ -5,6 +5,7 @@ import { SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
 import { getFreePulls } from "@/lib/freePulls.server";
 import { getBanners, getCards, getEvents } from "@/lib/gametora";
 import { competitionSchedule, getJewelIncomes } from "@/lib/jewelIncome";
+import { getJewelPacks } from "@/lib/shop.server";
 import { Calculator } from "./Calculator";
 import "./calculator.css";
 
@@ -17,7 +18,7 @@ export default async function CalculatorPage() {
   // 목표로 고를 수 있는 범위: 지금 일본서버에서 진행 중인 픽업까지 (한국 예상일 = 일본 날짜 + 476일)
   const until = today + SERVER_GAP_DAYS;
   const cards = await getCards();
-  const [banners, events, incomes, freePulls] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes(), getFreePulls()]);
+  const [banners, events, incomes, freePulls, packs] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes(), getFreePulls(), getJewelPacks()]);
   const targets = banners
     .filter((b) => !b.paidOnly && b.start > today && b.start <= until && (b.pickups.length > 0 || b.pickupNames.length > 0 || b.selectPickup))
     .map((b) => toViewBanner(b, freePulls[b.id] ?? 0));
@@ -34,6 +35,7 @@ export default async function CalculatorPage() {
           today={today}
           targets={targets}
           incomes={incomes.filter((i) => i.startKr > today && i.startKr <= until)}
+          packs={packs.filter((s) => s.startKr > today && s.startKr <= until)}
           schedule={competitionSchedule(events).filter((s) => s.endKr > today && s.startKr <= until)}
         />
       )}

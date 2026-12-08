@@ -1,14 +1,14 @@
 // 상품정보(선택권·랜덤 확정 뽑기권)와 셀렉트 스텝업 가챠 스냅샷을 lib/data/shop.json으로 만든다.
 // 만드는 규칙은 lib/shopBuild.ts에 있고, 0시·12시 자동 갱신(lib/shop.server.ts)도 같은 규칙으로 새 공지만 덧붙인다.
 // 출처
-// - 보상 시트 `패키지(선택권,흑우팩)` 탭: 유료 선택권 패키지의 날짜와 가격
+// - 보상 시트 `패키지(선택권,흑우팩)` 탭: 유료 선택권 패키지의 날짜와 가격, 흑우팩(회수 한정 쥬얼팩)의 날짜·쥬얼 수·구매 횟수
 // - lib/data/rewards.json: 기념 미션의 무료 SSR 선택권, 운영 선물·교환소의 무료 SSR·★3 확정권 (화면에는 넣지 않음)
 // - umapyoi.net 가챠 목록(type 5 = ★3/SSR 확정 가챠, type 14 = 셀렉트 스텝업)과 그 가챠의 일본 공식 공지(개별 공지만 읽음)
 // - umapyoi.net 최신 공지 64건: 새 주년 선택권의 범위·판매 기간
 // - gametora: 한국서버 특수 가챠 일정(확정 가챠의 실제 한국 날짜), 카드 이름표
 import fs from 'node:fs/promises';
 import {
-  BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, paidSelectFromCsv, parseSelectNotices, plain,
+  BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, jewelPacksFromCsv, paidSelectFromCsv, parseSelectNotices, plain,
 } from '../lib/shopBuild.ts';
 
 const UMAPYOI = 'https://umapyoi.net/api/v1';
@@ -55,8 +55,9 @@ const output = {
   sources: { sheet: `${SHEET}/edit#gid=${PACKAGE_GID}`, umapyoi: `${UMAPYOI}/gacha`, gametora: 'https://gametora.com/ko/umamusume' },
   items,
   stepUps,
+  jewelPacks: jewelPacksFromCsv(csv),
 };
 await fs.writeFile('lib/data/shop.json', `${JSON.stringify(output, null, 1)}\n`);
 const tally = {};
 for (const i of items) tally[`${i.lane}/${i.kind}/${i.paid ? 'paid' : 'free'}`] = (tally[`${i.lane}/${i.kind}/${i.paid ? 'paid' : 'free'}`] ?? 0) + 1;
-console.log(JSON.stringify({ items: items.length, tally, stepUps: stepUps.length }, null, 1));
+console.log(JSON.stringify({ items: items.length, tally, stepUps: stepUps.length, jewelPacks: output.jewelPacks.length }, null, 1));

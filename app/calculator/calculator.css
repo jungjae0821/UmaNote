@@ -578,3 +578,42 @@
     display: none;
   }
 }
+.calc-pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* 흑우팩: 접고 펴는 패널. 접혀 있을 때는 제목 줄만 보인다 */
+.calc-packs > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  list-style: none;
+  cursor: pointer;
+}
+.calc-packs > summary::-webkit-details-marker {
+  display: none;
+}
+.calc-packs > summary h2 {
+  font-size: inherit;
+}
+.calc-packs > summary small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--sub);
+}
+.calc-packs > summary svg {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  color: var(--sub);
+  transition: transform 0.2s var(--ease);
+}
+.calc-packs[open] > summary {
+  margin-bottom: 12px;
+}
+.calc-packs[open] > summary svg {
+  transform: rotate(180deg);
+}

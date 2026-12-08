@@ -4,6 +4,7 @@ import type { ShopItem, StepUp } from "./shop.ts";
 import type { ScopeRule } from "./shopScope.ts";
 import type { Lane, SupportType } from "./gametora.ts";
 import type { StepBonus } from "./stepUp.ts";
+import type { JewelPackSale } from "./calcOptions.ts";
 
 export const GAP = 476;
 const DAY = 86_400;
@@ -251,6 +252,33 @@ export function paidSelectFromCsv(text: string, defs: Record<string, SelectScope
     });
   }
   return items;
+}
+
+/**
+ * 보상 시트 `패키지(선택권,흑우팩)` 탭 F~J열 → 흑우팩 판매 목록.
+ * 한 행이 팩 1회 구매라 같은 날·같은 이름 행 수가 구매 가능 횟수다. 쥬얼 수가 비어 있는 행(Cygames WebStore 한정)은 넣지 않는다.
+ * 출처 URL은 판매 묶음의 첫 행에만 적혀 있어서 같은 묶음의 앞 행 URL을 이어 쓴다
+ */
+export function jewelPacksFromCsv(text: string): JewelPackSale[] {
+  const sales = new Map<string, JewelPackSale>();
+  const urlOf = new Map<string, string>();
+  for (const r of csvRows(text)) {
+    const [, , , , , a, b, name, jewels, note] = r;
+    const m = name?.trim().match(/^(.+?)\s+(\d+)\s*쥬얼$/);
+    if (!m) continue;
+    const startJp = sheetDay(a ?? "");
+    const startKr = sheetDay(b ?? "");
+    const n = Number((jewels ?? "").replace(/[^\d]/g, ""));
+    const label = m[1];
+    const url = note?.match(/https?:\/\/\S+/)?.[0];
+    if (url && !/webstore/i.test(note ?? "")) urlOf.set(label, url);
+    if (startJp === null || startKr === null || !n || n !== Number(m[2])) continue;
+    const id = `jewel-pack-${startJp}-${n}`;
+    const prev = sales.get(id);
+    if (prev) prev.count++;
+    else sales.set(id, { id, sale: label, startJp, startKr, jewels: n, count: 1, url: urlOf.get(label) ?? `${SHEET}/edit#gid=${PACKAGE_GID}` });
+  }
+  return [...sales.values()].sort((x, y) => x.startKr - y.startKr || y.jewels - x.jewels);
 }
 
 // ---------- 무료 선택권·확정권 (기존 보상 자료, 화면에는 넣지 않고 스냅샷에만 남긴다) ----------
