@@ -21,7 +21,7 @@ const PRESET = -10;
 /**
  * 처음 깔리는 등급. 실제 게임처럼 높은 등급은 장판부터 금색·무지개로 깔려 있기도 하다.
  * 연출 비율은 공개된 값이 없어 임의로 정했다 (결과 등급에는 영향 없음).
- * floor: 10연차 10번째 칸은 ★2·SR 이상 확정이라 처음부터 금색·SR 이상으로 깐다
+ * floor: 확정 칸은 확정 등급부터 깐다 (10연차 10번째 칸은 ★2·SR 이상이라 금색·SR부터)
  */
 function startTier(rarity: number, floor = 1) {
   const r = Math.random();
@@ -30,10 +30,10 @@ function startTier(rarity: number, floor = 1) {
 }
 
 /** 카드마다 문·뒷면 색이 바뀌는 시각(u1: 은→금, u2: 금→무지개)과 열리는 시각(t). 앞 카드의 변화가 끝나야 다음 카드가 움직인다 */
-function timeline(cards: PoolCard[]) {
+function timeline(cards: PoolCard[], lastFloor = 2) {
   let cursor = FLIP_START;
   return cards.map((c, i) => {
-    const start = startTier(c.rarity, cards.length === 10 && i === 9 ? 2 : 1);
+    const start = startTier(c.rarity, cards.length === 10 && i === 9 ? lastFloor : 1);
     const u1 = start >= 2 ? PRESET : cursor;
     const u2 = start >= 3 ? PRESET : start === 2 ? cursor : cursor + STAGE;
     const t = cursor + (c.rarity - start) * STAGE;
@@ -42,8 +42,11 @@ function timeline(cards: PoolCard[]) {
   });
 }
 
-/** instant: 연출을 끈 경우. 결과 화면은 띄우되 문·카드를 처음부터 다 열어 둔다. total: 이번 뽑기까지 누적 횟수 */
-export type RevealRun = { key: string | number; cards: PoolCard[]; instant?: boolean; total?: number };
+/**
+ * instant: 연출을 끈 경우. 결과 화면은 띄우되 문·카드를 처음부터 다 열어 둔다. total: 이번 뽑기까지 누적 횟수.
+ * lastFloor: 10연차 10번째 칸의 확정 등급 (기본 2, 스텝업 ★3·SSR 확정 단계는 3)
+ */
+export type RevealRun = { key: string | number; cards: PoolCard[]; instant?: boolean; total?: number; lastFloor?: number };
 
 /** 뽑기 연출을 켤지. 기본은 켜짐이고, 기기의 '동작 줄이기'가 켜져 있으면 연출하지 않는다 */
 export function useRevealFx() {
@@ -90,7 +93,7 @@ export function GachaReveal({
   const rootRef = useRef<HTMLDivElement>(null);
   const n = run.cards.length;
   // 시작 등급은 무작위라 결과 화면이 떠 있는 동안 한 번만 정한다
-  const [times] = useState(() => timeline(run.cards));
+  const [times] = useState(() => timeline(run.cards, run.lastFloor));
   const lastFlip = times[n - 1].t + FLIP_DUR;
 
   useEffect(() => {
