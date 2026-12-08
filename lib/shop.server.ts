@@ -15,9 +15,11 @@ import {
   jewelPacksFromCsv,
   krDates,
   paidSelectFromCsv,
+  mergeJewelPacks,
+  packsFromPeriods,
   parseJewelPackPeriods,
   parseSelectNotices,
-  withPackEnds,
+  unionPacks,
   plain,
   type CardTables,
   type KrSpecial,
@@ -99,15 +101,18 @@ const liveOverlay = unstable_cache(
 
       const knownIds = new Set(SHOP_ITEMS.map((i) => i.id));
       const paidSelect = csv ? paidSelectFromCsv(csv, { ...BASE_SELECT_SCOPE, ...newSelect }, tables).filter((i) => !knownIds.has(i.id)) : [];
-      // 끝나는 날은 최신 공지에서 찾고, 못 찾으면 스냅샷 값을 쓴다
-      const packs = csv ? withPackEnds(jewelPacksFromCsv(csv), parseJewelPackPeriods(latest), new Map(JEWEL_PACKS.map((p) => [p.id, p.endKr]))) : [];
+      // 흑우팩: 시트(끝나는 날은 최신 공지, 없으면 스냅샷 값) + 시트에 없는 최신 공지 판매 + 스냅샷에만 있는 판매.
+      // 시트를 못 읽어도 공지에서 새로 찾은 판매는 스냅샷에 더해 캐시에 담는다
+      const periods = parseJewelPackPeriods(latest);
+      const base = csv ? mergeJewelPacks(jewelPacksFromCsv(csv), periods, new Map(JEWEL_PACKS.map((p) => [p.id, p.endKr]))) : unionPacks(JEWEL_PACKS, packsFromPeriods(periods));
+      const packs = unionPacks(base, JEWEL_PACKS);
       return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect, jewelPacks: packs.length > 0 ? packs : null };
     } catch (err) {
       logFailure("상품정보 자동 갱신 (저장된 자료 사용)", err);
       return null;
     }
   },
-  ["shop-overlay-v3"],
+  ["shop-overlay-v4"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·12시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );

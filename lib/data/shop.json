@@ -4818,6 +4818,16 @@
  ],
  "jewelPacks": [
   {
+   "id": "jewel-pack-19900-1500",
+   "sale": "새 시나리오 공개 기념",
+   "startJp": 19900,
+   "startKr": 20376,
+   "endKr": 20409,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://umamusume.jp/news/detail?id=1999"
+  },
+  {
    "id": "jewel-pack-19959-7500",
    "sale": "3.5주년 기념",
    "startJp": 19959,
@@ -5046,6 +5056,26 @@
    "count": 4,
    "url": "https://gamewith.jp/uma-musume/article/show/513813",
    "endKr": 21201
+  },
+  {
+   "id": "jewel-pack-20752-7500",
+   "sale": "새 시나리오 공개 기념",
+   "startJp": 20752,
+   "startKr": 21228,
+   "endKr": 21262,
+   "jewels": 7500,
+   "count": 2,
+   "url": "https://umamusume.jp/news/detail?id=3509"
+  },
+  {
+   "id": "jewel-pack-20752-1500",
+   "sale": "새 시나리오 공개 기념",
+   "startJp": 20752,
+   "startKr": 21228,
+   "endKr": 21262,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://umamusume.jp/news/detail?id=3509"
   }
  ]
 }

@@ -5,11 +5,11 @@
 // - lib/data/rewards.json: 기념 미션의 무료 SSR 선택권, 운영 선물·교환소의 무료 SSR·★3 확정권 (화면에는 넣지 않음)
 // - umapyoi.net 가챠 목록(type 5 = ★3/SSR 확정 가챠, type 14 = 셀렉트 스텝업)과 그 가챠의 일본 공식 공지(개별 공지만 읽음)
 // - umapyoi.net 최신 공지 64건: 새 주년 선택권의 범위·판매 기간
-// - umapyoi.net 공지 목록(시트의 첫 흑우팩 판매까지 거슬러): 흑우팩 판매 기간
+// - umapyoi.net 공지 목록(시트의 첫 흑우팩 판매까지 거슬러): 흑우팩 판매 기간, 시트에 아직 없는 흑우팩
 // - gametora: 한국서버 특수 가챠 일정(확정 가챠의 실제 한국 날짜), 카드 이름표
 import fs from 'node:fs/promises';
 import {
-  BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, jewelPacksFromCsv, paidSelectFromCsv, parseJewelPackPeriods, parseSelectNotices, plain, withPackEnds,
+  BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, jewelPacksFromCsv, mergeJewelPacks, unionPacks, paidSelectFromCsv, parseJewelPackPeriods, parseSelectNotices, plain,
 } from '../lib/shopBuild.ts';
 
 const UMAPYOI = 'https://umapyoi.net/api/v1';
@@ -61,7 +61,8 @@ for (let off = 0; off < 4000; off += 32) {
   await sleep(120);
 }
 const previous = JSON.parse(await fs.readFile('lib/data/shop.json', 'utf8')).jewelPacks ?? [];
-const jewelPacks = withPackEnds(packSales, parseJewelPackPeriods(packNotices), new Map(previous.map((p) => [p.id, p.endKr])));
+// 시트에 없는 판매는 공지로 만들고, 이전 스냅샷에만 있는 공지 판매(오래되어 목록에서 밀려난 것)도 남긴다
+const jewelPacks = unionPacks(mergeJewelPacks(packSales, parseJewelPackPeriods(packNotices), new Map(previous.map((p) => [p.id, p.endKr]))), previous);
 
 const items = [...paidSelectFromCsv(csv, defs, tables), ...freeTickets(rows, defs, tables), ...gacha.confirmed].sort((a, b) => a.startKr - b.startKr || a.id.localeCompare(b.id));
 const stepUps = gacha.stepUps.sort((a, b) => a.startJp - b.startJp || a.lane.localeCompare(b.lane));

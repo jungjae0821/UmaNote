@@ -4,7 +4,7 @@ import type { ShopItem, StepUp } from "./shop.ts";
 import type { ScopeRule } from "./shopScope.ts";
 import type { Lane, SupportType } from "./gametora.ts";
 import type { StepBonus } from "./stepUp.ts";
-import type { JewelPackSale } from "./calcOptions.ts";
+import { jewelPackPrice, type JewelPackSale } from "./calcOptions.ts";
 
 export const GAP = 476;
 const DAY = 86_400;
@@ -258,7 +258,16 @@ export function paidSelectFromCsv(text: string, defs: Record<string, SelectScope
 const PACK_DEFAULT_DAYS = 30;
 
 /** 일본 공식 공지에서 읽은 흑우팩 판매 기간. endJp는 마지막 판매일(끝나는 날 4:59의 전날) */
-export type PackPeriod = { jewels: number; startJp: number; endJp: number; notice: number };
+export type PackPeriod = {
+  jewels: number;
+  /** 구매 가능 횟수 (「N回限定」) */
+  count: number;
+  /** 상품 이름의 판매 묶음 부분 (예: 「5.5th Anniv.記念」, 「新育成シナリオ公開記念」) */
+  label: string;
+  startJp: number;
+  endJp: number;
+  notice: number;
+};
 
 /**
  * 일본 공식 공지 → 흑우팩 판매 기간. 「N回限定 ジュエル M個」 다음에 나오는 「販売期間 M/D 12:00 ～ M/D 4:59」를 짝짓는다.
@@ -270,17 +279,61 @@ export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
     if (!n.postAt) continue;
     const year = new Date((n.postAt + UTC9) * 1000).getUTCFullYear();
     const t = z2h(n.text);
-    for (const m of t.matchAll(/\d回限定\s*ジュエル\s*(\d+)個(?!\s*\(有償)/g)) {
+    for (const m of t.matchAll(/([^・\n]*?)\s*(\d+)回限定\s*ジュエル\s*(\d+)個(?!\s*\((?:有償|WebStore))/g)) {
       const rest = t.slice(m.index! + m[0].length, m.index! + m[0].length + 400);
       const p = rest.match(/販売期間\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*12:00\s*~\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*4:59/);
       if (!p) continue;
       const [sy, sm, sd, ey, em, ed] = [p[1], p[2], p[3], p[4], p[5], p[6]].map((x) => (x ? Number(x) : null));
       const y1 = sy ?? (sm! > new Date((n.postAt + UTC9) * 1000).getUTCMonth() + 3 ? year - 1 : year);
       const y2 = ey ?? (em! < sm! ? y1 + 1 : y1);
-      out.push({ jewels: Number(m[1]), startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });
+      const label = m[1].replace(/^.*販売内容/, "").replace(/^[\s▼]+|\s+$/g, "");
+      out.push({ jewels: Number(m[3]), count: Number(m[2]), label, startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });
     }
   }
   return out;
+}
+
+/** 같은 판매인지: 쥬얼 수가 같고 시작일이 7일 안 (시트의 신년 판매는 1/1로 적혀 있지만 실제 시작은 12/26~27) */
+const samePackSale = (a: { jewels: number; startJp: number }, b: { jewels: number; startJp: number }) => a.jewels === b.jewels && Math.abs(a.startJp - b.startJp) <= 7;
+
+/** 일본 공지의 판매 묶음 이름 → 한국어 */
+function packLabelKo(label: string): string {
+  const s = z2h(label).trim();
+  const anniv = s.match(/(\d(?:\.\d)?)(?:st|nd|rd|th)\s*Anniv/i);
+  if (anniv) return `${anniv[1]}주년 기념`;
+  if (/新育成シナリオ/.test(s)) return "새 시나리오 공개 기념";
+  if (/ゆく年くる年|新年|年末年始/.test(s)) return "신년 기념";
+  return s || "기간 한정";
+}
+
+/**
+ * 보상 시트에 아직 없는 흑우팩을 일본 공식 공지로 만든다. 한국 날짜는 일본 날짜 + 476일 예상.
+ * 한국에서 판 적 있는 크기(쥬얼 7,500·1,500개)만 넣고, 같은 판매를 적은 공지가 여럿이면 하나로 합친다
+ */
+export function packsFromPeriods(periods: PackPeriod[]): JewelPackSale[] {
+  const out = new Map<string, JewelPackSale>();
+  for (const p of periods) {
+    if (jewelPackPrice(p.jewels) === null) continue;
+    const id = `jewel-pack-${p.startJp}-${p.jewels}`;
+    const prev = out.get(id);
+    if (prev) {
+      prev.count = Math.max(prev.count, p.count);
+      continue;
+    }
+    out.set(id, { id, sale: packLabelKo(p.label), startJp: p.startJp, startKr: p.startJp + GAP, endKr: p.endJp + GAP, jewels: p.jewels, count: p.count, url: noticeUrl(p.notice) });
+  }
+  return [...out.values()];
+}
+
+/** primary에 extra 중 같은 판매가 없는 것만 더한다 (시트·앞선 자료가 우선) */
+export function unionPacks(primary: JewelPackSale[], extra: JewelPackSale[]): JewelPackSale[] {
+  const add = extra.filter((e) => !primary.some((p) => p.id === e.id || samePackSale(p, e)));
+  return [...primary, ...add].sort((x, y) => x.startKr - y.startKr || y.jewels - x.jewels);
+}
+
+/** 시트 판매(끝나는 날을 공지로 붙임) + 시트에 없는 공지 판매 */
+export function mergeJewelPacks(sheet: Omit<JewelPackSale, "endKr">[], periods: PackPeriod[], known: Map<string, number> = new Map()): JewelPackSale[] {
+  return unionPacks(withPackEnds(sheet, periods, known), packsFromPeriods(periods));
 }
 
 /**
@@ -291,7 +344,7 @@ export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
 export function withPackEnds(sales: Omit<JewelPackSale, "endKr">[], periods: PackPeriod[], known: Map<string, number> = new Map()): JewelPackSale[] {
   return sales.map((s) => {
     const near = periods
-      .filter((p) => p.jewels === s.jewels && Math.abs(p.startJp - s.startJp) <= 7)
+      .filter((p) => samePackSale(p, s))
       .sort((a, b) => Math.abs(a.startJp - s.startJp) - Math.abs(b.startJp - s.startJp))[0];
     const endKr = near ? s.startKr + (near.endJp - near.startJp) : (known.get(s.id) ?? s.startKr + PACK_DEFAULT_DAYS - 1);
     return { ...s, endKr };
