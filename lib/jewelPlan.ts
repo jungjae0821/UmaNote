@@ -76,19 +76,22 @@ export function jewelPacksBetween(sales: readonly JewelPackSale[], buys: JewelPa
 /** 흑우팩 판매가 끝나는 시각(유닉스 초): 마지막 판매일 다음 날 한국시간 05:00 (4:59까지 판매) */
 export const jewelPackEndsAt = (s: Pick<JewelPackSale, "endKr">) => (s.endKr + 1) * 86_400 - 9 * 3600 + 5 * 3600;
 
+/** 판매 예정 흑우팩을 판매 시작 몇 달 전부터 보여 줄지 */
+export const JEWEL_PACK_REVEAL_MONTHS = 4;
+
 /**
- * 판매 예정 흑우팩은 판매 시작 한 달 전(전달 같은 날, 그날이 없으면 전달 말일)부터 보여 준다.
+ * 판매 예정 흑우팩은 판매 시작 4달 전(4달 전 같은 날, 그날이 없으면 그달 말일)부터 보여 준다.
  * 자료는 모두 갖고 있되 화면과 계산에는 이날부터 쓴다
  */
 export function jewelPackRevealFrom(startKr: number): number {
   const { y, m } = monthOf(startKr);
   const d = dayOfMonth(startKr);
-  const prevMonthStart = monthStart(y, m - 1);
-  const prevMonthDays = monthStart(y, m) - prevMonthStart;
-  return prevMonthStart + Math.min(d, prevMonthDays) - 1;
+  const from = monthStart(y, m - JEWEL_PACK_REVEAL_MONTHS);
+  const days = monthStart(y, m - JEWEL_PACK_REVEAL_MONTHS + 1) - from;
+  return from + Math.min(d, days) - 1;
 }
 
-/** 화면에 보이는 흑우팩: 판매가 끝나지 않았고(서버 시각, 받기 전에는 날짜) 시작 한 달 전이 지난 판매 */
+/** 화면에 보이는 흑우팩: 판매가 끝나지 않았고(서버 시각, 받기 전에는 날짜) 시작 4달 전이 지난 판매 */
 export function jewelPackVisible(s: Pick<JewelPackSale, "startKr" | "endKr">, today: number, now: number | null): boolean {
   const notEnded = now === null ? s.endKr >= today : now < jewelPackEndsAt(s);
   return notEnded && today >= jewelPackRevealFrom(s.startKr);

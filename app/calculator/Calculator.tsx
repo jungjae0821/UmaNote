@@ -146,7 +146,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
   const targets = useMemo(() => allTargets.filter((g) => g.start > today), [allTargets, today]);
-  // 판매가 끝난 흑우팩과 시작 한 달 전이 안 된 판매는 보이지 않는다 (jewelPackVisible). 저장한 구매 횟수는 숨겨져도 지우지 않는다
+  // 판매가 끝난 흑우팩과 시작 4달 전이 안 된 판매는 보이지 않는다 (jewelPackVisible). 저장한 구매 횟수는 숨겨져도 지우지 않는다
   const packs = useMemo(() => allPacks.filter((s) => jewelPackVisible(s, today, serverNow)), [allPacks, today, serverNow]);
   const packBuys = (s: JewelPackSale) => Math.min(s.count, form.jewelPacks[s.id] ?? 0);
 

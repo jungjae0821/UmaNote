@@ -115,19 +115,21 @@ test("시트에 없는 판매는 일본 공지로 만들고(일본 날짜 + 476�
   assert.equal(unionPacks(packs, packs).length, packs.length);
 });
 
-test("판매 예정 흑우팩은 시작 한 달 전부터 보인다", () => {
-  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 2, 17)), dayOfYmd(2027, 1, 17));
-  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 1, 10)), dayOfYmd(2026, 12, 10));
-  // 전달에 같은 날이 없으면 전달 말일
-  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 3, 30)), dayOfYmd(2027, 2, 28));
+test("판매 예정 흑우팩은 시작 4달 전부터 보인다", () => {
+  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 2, 17)), dayOfYmd(2026, 10, 17));
+  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 4, 16)), dayOfYmd(2026, 12, 16));
+  // 4달 전 달에 같은 날이 없으면 그달 말일
+  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 6, 30)), dayOfYmd(2027, 2, 28));
   const today = dayOfYmd(2026, 12, 8);
   const s = (start: [number, number, number], end: [number, number, number]) => ({ startKr: dayOfYmd(...start), endKr: dayOfYmd(...end) });
   const halfAnniv = s([2026, 12, 13], [2027, 1, 18]);
   const onsen = s([2027, 2, 17], [2027, 3, 18]);
+  const newYear = s([2027, 4, 16], [2027, 6, 18]);
   const island = s([2026, 10, 16], [2026, 11, 18]);
   assert.equal(jewelPackVisible(halfAnniv, today, null), true);
-  assert.equal(jewelPackVisible(onsen, today, null), false);
+  assert.equal(jewelPackVisible(onsen, today, null), true);
+  assert.equal(jewelPackVisible(newYear, today, null), false);
   assert.equal(jewelPackVisible(island, today, null), false);
-  assert.equal(jewelPackVisible(onsen, dayOfYmd(2027, 1, 16), null), false);
-  assert.equal(jewelPackVisible(onsen, dayOfYmd(2027, 1, 17), null), true);
+  assert.equal(jewelPackVisible(newYear, dayOfYmd(2026, 12, 15), null), false);
+  assert.equal(jewelPackVisible(newYear, dayOfYmd(2026, 12, 16), null), true);
 });
