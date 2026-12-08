@@ -76,6 +76,21 @@ export function jewelPacksBetween(sales: readonly JewelPackSale[], buys: JewelPa
 /** 흑우팩 판매가 끝나는 시각(유닉스 초): 마지막 판매일 다음 날 한국시간 05:00 (4:59까지 판매) */
 export const jewelPackEndsAt = (s: Pick<JewelPackSale, "endKr">) => (s.endKr + 1) * 86_400 - 9 * 3600 + 5 * 3600;
 
+/**
+ * 판매 예정 흑우팩은 반기(1~6월, 7~12월) 단위로 차례로 보여 준다: 오늘이 속한 반기 안에 시작하는 판매까지만 보이고,
+ * 다음 반기 판매는 그 반기 1일에 나타난다. 자료는 모두 갖고 있되 화면과 계산에는 이 날 전에 시작하는 판매만 쓴다
+ */
+export function jewelPackRevealUntil(today: number): number {
+  const { y, m } = monthOf(today);
+  return m <= 6 ? monthStart(y, 7) : monthStart(y + 1, 1);
+}
+
+/** 화면에 보이는 흑우팩: 판매가 끝나지 않았고(서버 시각, 받기 전에는 날짜) 지금 반기 안에 시작하는 판매 */
+export function jewelPackVisible(s: Pick<JewelPackSale, "startKr" | "endKr">, today: number, now: number | null): boolean {
+  const notEnded = now === null ? s.endKr >= today : now < jewelPackEndsAt(s);
+  return notEnded && s.startKr < jewelPackRevealUntil(today);
+}
+
 /** limited·story: 기간 한정 미션과 스토리 이벤트, cm·legend·loh: 고른 단계에 따른 대회 보상, gift·login: 운영 선물과 특별 로그인 보너스 */
 // Keep the existing UI source groups; detailed event categories live in category.
 export type IncomeSource = "limited" | "story" | "cm" | "legend" | "loh" | "gift" | "login";

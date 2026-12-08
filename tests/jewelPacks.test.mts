@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { jewelPackEndsAt, jewelPacksBetween, plan, pullsFor, type JewelPackSale, type PlanInput } from "../lib/jewelPlan.ts";
-import { jewelPacksFromCsv, parseJewelPackPeriods, withPackEnds, type Notice } from "../lib/shopBuild.ts";
+import { jewelPackEndsAt, jewelPackRevealUntil, jewelPacksBetween, jewelPackVisible, plan, pullsFor, type JewelPackSale, type PlanInput } from "../lib/jewelPlan.ts";
+import { jewelPacksFromCsv, mergeJewelPacks, parseJewelPackPeriods, unionPacks, withPackEnds, type Notice } from "../lib/shopBuild.ts";
 import fs from "node:fs";
 
 const dayOfYmd = (y: number, m: number, d: number) => Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
@@ -89,4 +89,45 @@ test("일본 공지의 판매 기간을 읽어 한국 마지막 판매일을 붙
   assert.equal(packs[2].endKr, packs[2].startKr + 29);
   // 끝나는 시각은 마지막 판매일 다음 날 05:00 KST
   assert.equal(jewelPackEndsAt(packs[0]), Date.UTC(2027, 0, 18, 20) / 1000);
+});
+
+test("시트에 없는 판매는 일본 공지로 만들고(일본 날짜 + 476일), 시트에 있는 판매는 시트를 따른다", () => {
+  const periods = parseJewelPackPeriods([
+    notice("販売内容 ・4.5th Anniv.記念 3回限定 ジュエル 7500個 ・4.5th Anniv.記念 4回限定 ジュエル 1500個 販売期間 8/24 12:00 ～ 9/30 4:59"),
+    { id: 3509, title: "", postAt: Date.UTC(2026, 9, 26, 3) / 1000, text: "販売内容 ・新育成シナリオ公開記念 4回限定 ジュエル 1500個 ・新育成シナリオ公開記念 2回限定 ジュエル 7500個 販売期間 10/26 12:00 ～ 11/30 4:59" },
+    { id: 2604, title: "", postAt: Date.UTC(2025, 5, 27, 3) / 1000, text: "・新育成シナリオ公開記念 2回限定 ジュエル 8250個（WebStore限定） 販売期間 6/27 12:00 ～ 7/31 4:59" },
+  ]);
+  const packs = mergeJewelPacks(jewelPacksFromCsv(CSV), periods);
+  const fromNotice = packs.filter((p) => p.url.includes("umamusume.jp"));
+  assert.deepEqual(
+    fromNotice.map((p) => [p.sale, p.jewels, p.count, p.startKr, p.endKr]),
+    [
+      ["새 시나리오 공개 기념", 7500, 2, dayOfYmd(2026, 10, 26) + 476, dayOfYmd(2026, 11, 29) + 476],
+      ["새 시나리오 공개 기념", 1500, 4, dayOfYmd(2026, 10, 26) + 476, dayOfYmd(2026, 11, 29) + 476],
+    ],
+  );
+  // 시트에 있는 4.5주년은 공지로 다시 만들지 않는다 (시트의 2회가 그대로)
+  assert.equal(packs.filter((p) => p.sale === "4.5주년 기념" && p.jewels === 7500).length, 1);
+  assert.equal(packs.find((p) => p.sale === "4.5주년 기념" && p.jewels === 7500)!.count, 2);
+  // WebStore 한정(8250)은 넣지 않는다
+  assert.ok(packs.every((p) => p.jewels !== 8250));
+  // 스냅샷과 합쳐도 같은 판매는 한 번만
+  assert.equal(unionPacks(packs, packs).length, packs.length);
+});
+
+test("판매 예정 흑우팩은 오늘이 속한 반기(1~6월·7~12월) 안에 시작하는 것만 보인다", () => {
+  const today = dayOfYmd(2026, 12, 8);
+  assert.equal(jewelPackRevealUntil(today), dayOfYmd(2027, 1, 1));
+  assert.equal(jewelPackRevealUntil(dayOfYmd(2027, 1, 1)), dayOfYmd(2027, 7, 1));
+  const s = (start: [number, number, number], end: [number, number, number]) => ({ startKr: dayOfYmd(...start), endKr: dayOfYmd(...end) });
+  const halfAnniv = s([2026, 12, 13], [2027, 1, 18]);
+  const onsen = s([2027, 2, 17], [2027, 3, 18]);
+  const island = s([2026, 10, 16], [2026, 11, 18]);
+  assert.equal(jewelPackVisible(halfAnniv, today, null), true);
+  assert.equal(jewelPackVisible(onsen, today, null), false);
+  assert.equal(jewelPackVisible(island, today, null), false);
+  // 1월 1일이 되면 다음 반기 판매가 나타나고, 진행 중인 4.5주년도 끝날 때까지 남는다
+  const jan1 = dayOfYmd(2027, 1, 1);
+  assert.equal(jewelPackVisible(onsen, jan1, null), true);
+  assert.equal(jewelPackVisible(halfAnniv, jan1, null), true);
 });

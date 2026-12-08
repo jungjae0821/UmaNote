@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatFull, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, jewelPackEndsAt, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
+import { CEILING, DAILY_MISSION_JEWELS, jewelPackVisible, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -146,8 +146,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
   const targets = useMemo(() => allTargets.filter((g) => g.start > today), [allTargets, today]);
-  // 판매가 끝난 흑우팩은 보이지 않는다. 서버 시각(끝나는 날 04:59)으로 판정하고, 받기 전에는 날짜로만 본다
-  const packs = useMemo(() => allPacks.filter((s) => (serverNow === null ? s.endKr >= today : serverNow < jewelPackEndsAt(s))), [allPacks, today, serverNow]);
+  // 판매가 끝난 흑우팩과 다음 반기 판매는 보이지 않는다 (jewelPackVisible). 저장한 구매 횟수는 숨겨져도 지우지 않는다
+  const packs = useMemo(() => allPacks.filter((s) => jewelPackVisible(s, today, serverNow)), [allPacks, today, serverNow]);
   const packBuys = (s: JewelPackSale) => Math.min(s.count, form.jewelPacks[s.id] ?? 0);
 
   function setPackBuys(next: Record<string, number>) {
