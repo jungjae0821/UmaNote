@@ -3,8 +3,8 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatFull, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
-import { useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
+import { useNow, useToday } from "@/lib/useToday";
+import { CEILING, DAILY_MISSION_JEWELS, jewelPackEndsAt, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -19,7 +19,7 @@ import {
   type Scheduled,
   type TeamClass,
 } from "@/lib/jewelSources";
-import { CIRCLE_RANKS, type CircleRank } from "@/lib/calcOptions";
+import { CIRCLE_RANKS, jewelPackPrice, type CircleRank } from "@/lib/calcOptions";
 import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
 import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
@@ -30,6 +30,11 @@ import { useWishlist } from "@/lib/useWishlist";
 
 const num = (n: number) => n.toLocaleString("ko-KR");
 const LANE_NAME = { train: "육성", support: "서포트" } as const;
+/** 흑우팩 n회 값: 한국 가격을 아는 크기만 "198,000원"처럼, 모르면 빈 글 */
+const wonOf = (jewels: number, n: number) => {
+  const price = jewelPackPrice(jewels);
+  return price === null ? "" : `${num(price * n)}원`;
+};
 
 const { standard: PASS_STD, premium: PASS_PRE } = TRAINING_PASS;
 const PASS_OPTIONS: { value: PassPlan; label: string }[] = [
@@ -109,6 +114,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const [loaded, setLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const today = useToday(serverToday);
+  const serverNow = useNow();
 
   useEffect(() => {
     let calc = readCalc();
@@ -140,8 +146,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
   const targets = useMemo(() => allTargets.filter((g) => g.start > today), [allTargets, today]);
-  // 이미 시작한 흑우팩 판매는 샀을 수도 있어서 고르지 않는다
-  const packs = useMemo(() => allPacks.filter((s) => s.startKr > today), [allPacks, today]);
+  // 판매가 끝난 흑우팩은 보이지 않는다. 서버 시각(끝나는 날 04:59)으로 판정하고, 받기 전에는 날짜로만 본다
+  const packs = useMemo(() => allPacks.filter((s) => (serverNow === null ? s.endKr >= today : serverNow < jewelPackEndsAt(s))), [allPacks, today, serverNow]);
   const packBuys = (s: JewelPackSale) => Math.min(s.count, form.jewelPacks[s.id] ?? 0);
 
   function setPackBuys(next: Record<string, number>) {
@@ -197,14 +203,14 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       teamClass: form.teamClass,
       circleRank: form.circleRank,
       shop: form.shop,
-      jewelPacks: allPacks,
+      jewelPacks: packs,
       jewelPackBuys: form.jewelPacks,
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
       },
       chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls, freePulls: c.banner.freePulls })),
     );
-  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, allPacks]);
+  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, packs]);
 
   const selectedIndex = Math.max(0, chosen.findIndex((c) => c.banner.id === selectedId));
   const selected = chosen[selectedIndex];
@@ -324,7 +330,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               <small>
                 {(() => {
                   const n = packs.reduce((a, s) => a + packBuys(s), 0);
-                  return n > 0 ? `${n}회 · 유료 쥬얼 ${num(packs.reduce((a, s) => a + packBuys(s) * s.jewels, 0))}개` : "사지 않음";
+                  const won = packs.reduce((a, s) => a + packBuys(s) * (jewelPackPrice(s.jewels) ?? 0), 0);
+                  return n > 0 ? `${n}회${won > 0 ? ` · ${num(won)}원` : ""} · 유료 쥬얼 ${num(packs.reduce((a, s) => a + packBuys(s) * s.jewels, 0))}개` : "사지 않음";
                 })()}
               </small>
               <Icon name="chevronDown" />
@@ -334,11 +341,14 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <SelectField
                   key={s.id}
                   id={`c-${s.id}`}
-                  label={`${s.sale} ${formatFull(s.startKr)} · 쥬얼 ${num(s.jewels)}개 팩`}
+                  label={`${s.sale} ${formatFull(s.startKr)}~${formatMd(s.endKr)} · 쥬얼 ${num(s.jewels)}개 팩`}
                   value={String(packBuys(s))}
                   options={Array.from({ length: s.count + 1 }, (_, n) => ({
                     value: String(n),
-                    label: n === 0 ? `사지 않음 (최대 ${s.count}회)` : `${n}회${n === s.count ? "(최대)" : ""} · 유료 쥬얼 ${num(s.jewels * n)}개`,
+                    label:
+                      n === 0
+                        ? `사지 않음 (최대 ${s.count}회${jewelPackPrice(s.jewels) !== null ? ` · 1회 ${wonOf(s.jewels, 1)}` : ""})`
+                        : `${n}회${n === s.count ? "(최대)" : ""} · ${[wonOf(s.jewels, n), `유료 쥬얼 ${num(s.jewels * n)}개`].filter(Boolean).join(" · ")}`,
                   }))}
                   onChange={(v) => setPackBuys({ [s.id]: Number(v) })}
                 />
@@ -352,13 +362,6 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 모두 사지 않음
               </button>
             </div>
-            <p className="calc-daily">
-              새 시나리오·반주년·주년·신년에 회수 한정으로 파는 쥬얼팩입니다. 판매 일정과 구매 횟수는{" "}
-              <a href="https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112" target="_blank" rel="noreferrer">
-                보상 시트
-              </a>
-              를 따르고 날짜는 한국서버 예상일입니다. 돈으로 사는 쥬얼이라 유료 쥬얼로 계산하며, 판매 시작일까지 산다고 봅니다. 이미 시작한 판매와 Cygames WebStore 한정 팩은 넣지 않습니다.
-            </p>
           </details>
         )}
 
@@ -592,7 +595,18 @@ function Result({
     { label: "로그인 보너스", note: `${Math.floor(p.days / LOGIN_BONUS.days)}주 × ${LOGIN_BONUS.jewels}`, value: p.login },
     ...(p.monthlyPaid > 0 ? [{ label: "월정액", note: `무료 ${num(p.monthlyFree)} · 유료 ${num(p.monthlyPaid)}`, value: p.monthlyFree + p.monthlyPaid }] : []),
     ...(p.passPeriods > 0 ? [{ label: "시즌 패스", note: `${p.passPeriods}기간`, value: p.passFree + p.passPaid }] : []),
-    ...(p.packPaid > 0 ? [{ label: "흑우팩", note: `${p.packs.reduce((a, s) => a + s.bought, 0)}회 구매 · 유료`, value: p.packPaid }] : []),
+    ...(p.packPaid > 0
+      ? [
+          {
+            label: "흑우팩",
+            note: [`${p.packs.reduce((a, s) => a + s.bought, 0)}회`, (() => {
+              const won = p.packs.reduce((a, s) => a + s.bought * (jewelPackPrice(s.jewels) ?? 0), 0);
+              return won > 0 ? `${num(won)}원` : "";
+            })(), "유료"].filter(Boolean).join(" · "),
+            value: p.packPaid,
+          },
+        ]
+      : []),
     { label: "이벤트·미션 보상", note: `${events}건`, value: p.eventFree },
     ...(p.teamWeeks > 0 ? [{ label: "팀 경기장", note: `${p.teamWeeks}주 × ${TEAM_TRIALS_WEEKLY[teamClass]}`, value: p.teamTrials }] : []),
     ...(p.circleMonths > 0 ? [{ label: "서클 월간 보상", note: `${p.circleMonths}개월 × ${num(p.circlePerMonth)}`, value: p.circle }] : []),
@@ -744,6 +758,7 @@ function Result({
                 </p>
                 <p className="rr-gain">
                   <span>유료 쥬얼 {num(s.jewels * s.bought)}</span>
+                  {jewelPackPrice(s.jewels) !== null && <span>{wonOf(s.jewels, s.bought)}</span>}
                 </p>
                 <p className="rr-src">흑우팩 구매 · 보상 시트 일정, 한국 날짜 예상</p>
               </div>

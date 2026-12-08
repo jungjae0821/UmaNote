@@ -5,10 +5,11 @@
 // - lib/data/rewards.json: 기념 미션의 무료 SSR 선택권, 운영 선물·교환소의 무료 SSR·★3 확정권 (화면에는 넣지 않음)
 // - umapyoi.net 가챠 목록(type 5 = ★3/SSR 확정 가챠, type 14 = 셀렉트 스텝업)과 그 가챠의 일본 공식 공지(개별 공지만 읽음)
 // - umapyoi.net 최신 공지 64건: 새 주년 선택권의 범위·판매 기간
+// - umapyoi.net 공지 목록(시트의 첫 흑우팩 판매까지 거슬러): 흑우팩 판매 기간
 // - gametora: 한국서버 특수 가챠 일정(확정 가챠의 실제 한국 날짜), 카드 이름표
 import fs from 'node:fs/promises';
 import {
-  BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, jewelPacksFromCsv, paidSelectFromCsv, parseSelectNotices, plain,
+  BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, jewelPacksFromCsv, paidSelectFromCsv, parseJewelPackPeriods, parseSelectNotices, plain, withPackEnds,
 } from '../lib/shopBuild.ts';
 
 const UMAPYOI = 'https://umapyoi.net/api/v1';
@@ -48,6 +49,20 @@ for (const id of new Set(groups.map((g) => g.announce))) {
 const gacha = buildGachaItems(groups, notices, new Map(krSpecial.map((b) => [b.id, b])), tables, console.warn);
 const { rows } = JSON.parse(await fs.readFile('lib/data/rewards.json', 'utf8'));
 
+// 흑우팩 판매 기간: 시트의 첫 판매 2주 전까지 공지 목록을 거슬러 「N回限定 ジュエル」 공지만 모은다
+const packSales = jewelPacksFromCsv(csv);
+const oldest = Math.min(...packSales.map((s) => s.startJp)) * 86_400 - 14 * 86_400;
+const packNotices = [];
+for (let off = 0; off < 4000; off += 32) {
+  const page = await get(`${UMAPYOI}/news/latest/32/${off}`);
+  if (!page.length) break;
+  for (const n of page) if (/回限定\s*ジュエル/.test(n.message ?? '')) packNotices.push(toNotice(n));
+  if (page.at(-1).post_at < oldest) break;
+  await sleep(120);
+}
+const previous = JSON.parse(await fs.readFile('lib/data/shop.json', 'utf8')).jewelPacks ?? [];
+const jewelPacks = withPackEnds(packSales, parseJewelPackPeriods(packNotices), new Map(previous.map((p) => [p.id, p.endKr])));
+
 const items = [...paidSelectFromCsv(csv, defs, tables), ...freeTickets(rows, defs, tables), ...gacha.confirmed].sort((a, b) => a.startKr - b.startKr || a.id.localeCompare(b.id));
 const stepUps = gacha.stepUps.sort((a, b) => a.startJp - b.startJp || a.lane.localeCompare(b.lane));
 const output = {
@@ -55,7 +70,7 @@ const output = {
   sources: { sheet: `${SHEET}/edit#gid=${PACKAGE_GID}`, umapyoi: `${UMAPYOI}/gacha`, gametora: 'https://gametora.com/ko/umamusume' },
   items,
   stepUps,
-  jewelPacks: jewelPacksFromCsv(csv),
+  jewelPacks,
 };
 await fs.writeFile('lib/data/shop.json', `${JSON.stringify(output, null, 1)}\n`);
 const tally = {};

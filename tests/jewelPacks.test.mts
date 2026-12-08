@@ -1,21 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { jewelPacksBetween, plan, pullsFor, type JewelPackSale, type PlanInput } from "../lib/jewelPlan.ts";
-import { jewelPacksFromCsv } from "../lib/shopBuild.ts";
+import { jewelPackEndsAt, jewelPacksBetween, plan, pullsFor, type JewelPackSale, type PlanInput } from "../lib/jewelPlan.ts";
+import { jewelPacksFromCsv, parseJewelPackPeriods, withPackEnds, type Notice } from "../lib/shopBuild.ts";
 import fs from "node:fs";
 
 const dayOfYmd = (y: number, m: number, d: number) => Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
 const JEWEL_PACKS: JewelPackSale[] = JSON.parse(fs.readFileSync(new URL("../lib/data/shop.json", import.meta.url), "utf8")).jewelPacks;
 
 // 보상 시트 `패키지(선택권,흑우팩)` 탭과 같은 모양: A~D 선택권, F~J 흑우팩
-const CSV = [
+const CSV_ROWS = [
   `"","","이름","","","","","이름","","출처"`,
   `"25. 08. 24","26. 12. 13","4.5주년 기념 3성 선택권(3만원)","1,500","","25. 08. 24","26. 12. 13","4.5주년 기념 7500 쥬얼","7,500","https://gamewith.jp/uma-musume/article/show/513813"`,
   `"","","","","","25. 08. 24","26. 12. 13","4.5주년 기념 7500 쥬얼","7,500",""`,
   `"","","","","","25. 08. 24","26. 12. 13","4.5주년 기념 1500 쥬얼","1,500",""`,
   `"","","","","","25. 08. 24","26. 12. 13","4.5주년 기념 8250 쥬얼","","Cygames WebStore 한정(한섭 도입여부 불분명)"`,
   `"","","","","","25. 10. 29","27. 02. 17","온천 7500 쥬얼","7,500","https://gamewith.jp/uma-musume/article/show/523065"`,
-].join("\n");
+];
+const CSV = CSV_ROWS.join("\n");
 
 test("흑우팩은 같은 날·같은 크기 행 수를 구매 횟수로 묶고 WebStore 한정(쥬얼 수 없음)은 뺀다", () => {
   const packs = jewelPacksFromCsv(CSV);
@@ -38,12 +39,12 @@ test("스냅샷에 흑우팩 판매가 있다", () => {
   assert.ok(JEWEL_PACKS.every((p) => p.count > 0 && p.jewels > 0 && p.id.startsWith("jewel-pack-")));
 });
 
-const sale = (id: string, startKr: number, jewels: number, count: number): JewelPackSale => ({ id, sale: id, startJp: startKr - 476, startKr, jewels, count, url: "" });
-const sales = [sale("past", 100, 7500, 3), sale("big", 110, 7500, 3), sale("small", 110, 1500, 4), sale("onTarget", 130, 7500, 2), sale("late", 131, 7500, 3)];
+const sale = (id: string, startKr: number, jewels: number, count: number, endKr = startKr + 30): JewelPackSale => ({ id, sale: id, startJp: startKr - 476, startKr, jewels, count, endKr, url: "" });
+const sales = [sale("ended", 60, 7500, 3), sale("ongoing", 90, 7500, 3), sale("big", 110, 7500, 3), sale("small", 110, 1500, 4), sale("onTarget", 130, 7500, 2), sale("late", 131, 7500, 3)];
 
-test("흑우팩은 오늘 다음 날부터 목표 시작일까지 시작하는 판매만, 구매 가능 횟수까지만 센다", () => {
-  const got = jewelPacksBetween(sales, { past: 3, big: 9, small: 2, onTarget: 1, late: 3 }, 100, 130);
-  assert.deepEqual(got.map((s) => [s.id, s.bought]), [["big", 3], ["small", 2], ["onTarget", 1]]);
+test("흑우팩은 끝나지 않았고 목표 시작일까지 시작하는 판매만, 구매 가능 횟수까지만 센다", () => {
+  const got = jewelPacksBetween(sales, { ended: 3, ongoing: 1, big: 9, small: 2, onTarget: 1, late: 3 }, 100, 130);
+  assert.deepEqual(got.map((s) => [s.id, s.bought]), [["ongoing", 1], ["big", 3], ["small", 2], ["onTarget", 1]]);
   assert.deepEqual(jewelPacksBetween(sales, {}, 100, 130), []);
 });
 
@@ -55,4 +56,37 @@ test("산 흑우팩 쥬얼은 유료 쥬얼에 더해 유료 전용 가챠에도
   assert.equal(bought.paid - none.paid, 16500);
   assert.equal(bought.free, none.free);
   assert.equal(pullsFor(bought, "support", true).total, Math.floor(16500 / 150));
+});
+
+test("흑우팩 한국 가격은 그동안 한국서버에서 판 값을 쓴다", async () => {
+  const { jewelPackPrice } = await import("../lib/calcOptions.ts");
+  assert.equal(jewelPackPrice(7500), 99_000);
+  assert.equal(jewelPackPrice(1500), 20_000);
+  assert.equal(jewelPackPrice(8250), null);
+  // 스냅샷의 판매는 모두 한국 가격을 아는 크기다
+  assert.ok(JEWEL_PACKS.every((p) => jewelPackPrice(p.jewels) !== null));
+});
+
+// 2025-08-24 12:00 KST 게시
+const posted = Date.UTC(2025, 7, 24, 3) / 1000;
+const notice = (text: string): Notice => ({ id: 2720, title: "", text, postAt: posted });
+
+test("일본 공지의 판매 기간을 읽어 한국 마지막 판매일을 붙인다 (WebStore 한정은 건너뜀)", () => {
+  const periods = parseJewelPackPeriods([
+    notice("販売内容 ・4.5th Anniv.記念 3回限定 ジュエル 7500個 ・4.5th Anniv.記念 4回限定 ジュエル 1500個 販売期間 8/24 12:00 ～ 9/30 4:59"),
+    notice("・4.5th Anniv.記念 1回限定 ジュエル 8250個（有償ジュエル7500個+無償ジュエル750個） 販売期間 8/24 12:00 ～ 9/30 4:59"),
+    { id: 2984, title: "", text: "・ゆく年くる年キャンペーン 3回限定 ジュエル 7500個 販売期間 12/26 12:00 ～ 2/28 4:59", postAt: Date.UTC(2025, 11, 26, 3) / 1000 },
+  ]);
+  assert.deepEqual(periods.map((p) => [p.jewels, p.startJp, p.endJp]), [
+    [7500, dayOfYmd(2025, 8, 24), dayOfYmd(2025, 9, 29)],
+    [1500, dayOfYmd(2025, 8, 24), dayOfYmd(2025, 9, 29)],
+    [7500, dayOfYmd(2025, 12, 26), dayOfYmd(2026, 2, 27)],
+  ]);
+  const packs = withPackEnds(jewelPacksFromCsv(CSV), periods);
+  // 4.5주년: 한국 12/13 시작 + 일본 판매 36일 → 2027/1/18까지 (1/19 04:59 종료)
+  assert.equal(packs[0].endKr, dayOfYmd(2027, 1, 18));
+  // 공지에서 못 찾은 판매는 시작일 + 30일
+  assert.equal(packs[2].endKr, packs[2].startKr + 29);
+  // 끝나는 시각은 마지막 판매일 다음 날 05:00 KST
+  assert.equal(jewelPackEndsAt(packs[0]), Date.UTC(2027, 0, 18, 20) / 1000);
 });
