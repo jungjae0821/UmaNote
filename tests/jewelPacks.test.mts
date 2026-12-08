@@ -56,3 +56,12 @@ test("산 흑우팩 쥬얼은 유료 쥬얼에 더해 유료 전용 가챠에도
   assert.equal(bought.free, none.free);
   assert.equal(pullsFor(bought, "support", true).total, Math.floor(16500 / 150));
 });
+
+test("흑우팩 한국 가격은 그동안 한국서버에서 판 값을 쓴다", async () => {
+  const { jewelPackPrice } = await import("../lib/calcOptions.ts");
+  assert.equal(jewelPackPrice(7500), 99_000);
+  assert.equal(jewelPackPrice(1500), 20_000);
+  assert.equal(jewelPackPrice(8250), null);
+  // 스냅샷의 판매는 모두 한국 가격을 아는 크기다
+  assert.ok(JEWEL_PACKS.every((p) => jewelPackPrice(p.jewels) !== null));
+});

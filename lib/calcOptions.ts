@@ -105,6 +105,14 @@ export const SHOP_SOURCES: ShopSource[] = SHOP_MONTHLY.map((s) => s.id);
  */
 export type JewelPackBuys = Record<string, number>;
 
+/**
+ * 흑우팩 한국서버 판매 가격(원). 2주년부터 3.5주년·메카 시나리오·4주년까지 한국 공식 공지에서 같은 값이다.
+ * 공지의 구성품은 "유료 쥬얼"이다 (3.5th Anniv. 기념 12/13 업데이트, 신규 육성 시나리오 2/17 업데이트 안내)
+ */
+export const JEWEL_PACK_PRICE_KRW: Record<number, number> = { 7500: 99_000, 1500: 20_000 };
+/** 팩 하나의 한국 가격. 한국에서 판 적 없는 크기면 null */
+export const jewelPackPrice = (jewels: number): number | null => JEWEL_PACK_PRICE_KRW[jewels] ?? null;
+
 /** 보상 시트 `패키지(선택권,흑우팩)` F~J열의 한 판매(같은 날 같은 크기 팩). 돈으로 사는 쥬얼이라 유료 쥬얼로 계산한다 */
 export type JewelPackSale = {
   id: string;
