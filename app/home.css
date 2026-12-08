@@ -16,6 +16,7 @@
 .home-hero {
   grid-column: 1;
   grid-row: 1;
+  container: hero / inline-size;
 }
 .home-main {
   grid-column: 1;
@@ -736,7 +737,9 @@
     order: 7;
   }
 }
-@media (max-width: 767px) {
+/* 화면 폭이 아니라 이벤트 칸 폭으로 고른다. 데스크톱이어도 사이드바·오른쪽 열 때문에 칸이 좁아지면
+   좌우로 나눈 배치는 글 칸이 모자라 제목이 잘리므로 휴대폰과 같은 위아래 배치로 바꾼다 */
+@container hero (max-width: 600px) {
   .hero {
     aspect-ratio: 16 / 9;
     max-height: none;
@@ -783,6 +786,8 @@
   .hero.is-art .hero-name {
     font-size: 19px;
   }
+}
+@media (max-width: 767px) {
   /* 좁은 폭에서는 항목 이름을 위로 올려 내용 칸을 넓힌다 */
   .row {
     flex-wrap: wrap;
