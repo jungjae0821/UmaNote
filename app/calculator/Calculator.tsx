@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatFull, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
+import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -99,9 +99,9 @@ function SelectField({ id, label, value, options, onChange }: { id: string; labe
   );
 }
 
-type Props = { today: number; targets: ViewBanner[]; incomes: Income[]; schedule: Scheduled[] };
+type Props = { today: number; targets: ViewBanner[]; incomes: Income[]; schedule: Scheduled[]; packs: JewelPackSale[] };
 
-export function Calculator({ today: serverToday, targets: allTargets, incomes, schedule }: Props) {
+export function Calculator({ today: serverToday, targets: allTargets, incomes, schedule, packs: allPacks }: Props) {
   const [form, setForm] = useState<CalcInput>(EMPTY_CALC);
   // 보유 쥬얼은 입력한 값과 입력 시각으로 저장하고, 화면에는 그 뒤 일일 초기화만큼 데일리를 더한 값을 보여준다
   const [saved, setSaved] = useState<SavedJewels | null>(null);
@@ -140,6 +140,15 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
   const targets = useMemo(() => allTargets.filter((g) => g.start > today), [allTargets, today]);
+  // 이미 시작한 흑우팩 판매는 샀을 수도 있어서 고르지 않는다
+  const packs = useMemo(() => allPacks.filter((s) => s.startKr > today), [allPacks, today]);
+  const packBuys = (s: JewelPackSale) => Math.min(s.count, form.jewelPacks[s.id] ?? 0);
+
+  function setPackBuys(next: Record<string, number>) {
+    // 판매가 끝나 목록에서 빠진 것과 0회는 저장값에서 정리한다
+    const live = new Set(allPacks.map((s) => s.id));
+    update({ jewelPacks: Object.fromEntries(Object.entries({ ...form.jewelPacks, ...next }).filter(([id, n]) => n > 0 && live.has(id))) });
+  }
 
   function update(patch: Partial<CalcInput>) {
     // 월정액을 바꾸면 하루에 더하는 양이 달라지므로, 지금까지 더한 값을 먼저 확정해 둔다
@@ -188,12 +197,14 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       teamClass: form.teamClass,
       circleRank: form.circleRank,
       shop: form.shop,
+      jewelPacks: allPacks,
+      jewelPackBuys: form.jewelPacks,
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
       },
       chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls, freePulls: c.banner.freePulls })),
     );
-  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule]);
+  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, allPacks]);
 
   const selectedIndex = Math.max(0, chosen.findIndex((c) => c.banner.id === selectedId));
   const selected = chosen[selectedIndex];
@@ -304,6 +315,52 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
             ))}
           </div>
         </section>
+
+        {packs.length > 0 && (
+          <details className="panel glass calc-packs">
+            {/* 판매가 많아 기본은 접어 두고, 접힌 상태에서도 고른 양은 제목 옆에 보여 준다 */}
+            <summary className="calc-h">
+              <h2>흑우팩 (기간 한정 쥬얼팩)</h2>
+              <small>
+                {(() => {
+                  const n = packs.reduce((a, s) => a + packBuys(s), 0);
+                  return n > 0 ? `${n}회 · 유료 쥬얼 ${num(packs.reduce((a, s) => a + packBuys(s) * s.jewels, 0))}개` : "사지 않음";
+                })()}
+              </small>
+              <Icon name="chevronDown" />
+            </summary>
+            <div className="calc-grid2">
+              {packs.map((s) => (
+                <SelectField
+                  key={s.id}
+                  id={`c-${s.id}`}
+                  label={`${s.sale} ${formatFull(s.startKr)} · 쥬얼 ${num(s.jewels)}개 팩`}
+                  value={String(packBuys(s))}
+                  options={Array.from({ length: s.count + 1 }, (_, n) => ({
+                    value: String(n),
+                    label: n === 0 ? `사지 않음 (최대 ${s.count}회)` : `${n}회${n === s.count ? "(최대)" : ""} · 유료 쥬얼 ${num(s.jewels * n)}개`,
+                  }))}
+                  onChange={(v) => setPackBuys({ [s.id]: Number(v) })}
+                />
+              ))}
+            </div>
+            <div className="calc-pack-actions">
+              <button type="button" className="btn" onClick={() => setPackBuys(Object.fromEntries(packs.map((s) => [s.id, s.count])))}>
+                모두 최대로
+              </button>
+              <button type="button" className="btn" onClick={() => setPackBuys(Object.fromEntries(packs.map((s) => [s.id, 0])))}>
+                모두 사지 않음
+              </button>
+            </div>
+            <p className="calc-daily">
+              새 시나리오·반주년·주년·신년에 회수 한정으로 파는 쥬얼팩입니다. 판매 일정과 구매 횟수는{" "}
+              <a href="https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112" target="_blank" rel="noreferrer">
+                보상 시트
+              </a>
+              를 따르고 날짜는 한국서버 예상일입니다. 돈으로 사는 쥬얼이라 유료 쥬얼로 계산하며, 판매 시작일까지 산다고 봅니다. 이미 시작한 판매와 Cygames WebStore 한정 팩은 넣지 않습니다.
+            </p>
+          </details>
+        )}
 
         <section className="panel glass">
           <h2 className="calc-h">뽑을 픽업</h2>
@@ -535,6 +592,7 @@ function Result({
     { label: "로그인 보너스", note: `${Math.floor(p.days / LOGIN_BONUS.days)}주 × ${LOGIN_BONUS.jewels}`, value: p.login },
     ...(p.monthlyPaid > 0 ? [{ label: "월정액", note: `무료 ${num(p.monthlyFree)} · 유료 ${num(p.monthlyPaid)}`, value: p.monthlyFree + p.monthlyPaid }] : []),
     ...(p.passPeriods > 0 ? [{ label: "시즌 패스", note: `${p.passPeriods}기간`, value: p.passFree + p.passPaid }] : []),
+    ...(p.packPaid > 0 ? [{ label: "흑우팩", note: `${p.packs.reduce((a, s) => a + s.bought, 0)}회 구매 · 유료`, value: p.packPaid }] : []),
     { label: "이벤트·미션 보상", note: `${events}건`, value: p.eventFree },
     ...(p.teamWeeks > 0 ? [{ label: "팀 경기장", note: `${p.teamWeeks}주 × ${TEAM_TRIALS_WEEKLY[teamClass]}`, value: p.teamTrials }] : []),
     ...(p.circleMonths > 0 ? [{ label: "서클 월간 보상", note: `${p.circleMonths}개월 × ${num(p.circlePerMonth)}`, value: p.circle }] : []),
@@ -657,7 +715,7 @@ function Result({
       {/* 목록이 길어 기본은 접어 두고, 궁금한 사람만 펼친다 */}
       <details className="res-more">
         <summary className="res-h">
-          계산에 넣은 보상 <small>{p.incomes.length}건</small>
+          계산에 넣은 보상 <small>{p.incomes.length + p.packs.length}건</small>
           <Icon name="chevronDown" />
         </summary>
         <ol className="res-route">
@@ -677,7 +735,21 @@ function Result({
               </div>
             </li>
           ))}
-          {p.incomes.length === 0 && <li className="rr-none">이 기간에 시작하는 보상이 없습니다.</li>}
+          {p.packs.map((s) => (
+            <li key={s.id}>
+              <span className="rr-date">{formatMd(s.startKr)}</span>
+              <div className="rr-body">
+                <p className="rr-name">
+                  {s.sale} 쥬얼 {num(s.jewels)}개 팩 × {s.bought}회
+                </p>
+                <p className="rr-gain">
+                  <span>유료 쥬얼 {num(s.jewels * s.bought)}</span>
+                </p>
+                <p className="rr-src">흑우팩 구매 · 보상 시트 일정, 한국 날짜 예상</p>
+              </div>
+            </li>
+          ))}
+          {p.incomes.length + p.packs.length === 0 && <li className="rr-none">이 기간에 시작하는 보상이 없습니다.</li>}
         </ol>
       </details>
       <p className="res-note">신데렐라 그레이 방영 기념 쥬얼 캠페인(한일 동시 진행)은 계산에서 뺐습니다. 참고용 수치라 실제 지급량과 다를 수 있습니다.</p>

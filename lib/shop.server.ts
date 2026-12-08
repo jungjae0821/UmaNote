@@ -2,7 +2,8 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { logFailure } from "./fetchJson";
 import { JP_GACHA_TAG } from "./jpGacha.server";
-import { SHOP_ITEMS, STEP_UPS, type ShopItem, type StepUp } from "./shop";
+import type { JewelPackSale } from "./calcOptions";
+import { JEWEL_PACKS, SHOP_ITEMS, STEP_UPS, type ShopItem, type StepUp } from "./shop";
 import {
   BASE_SELECT_SCOPE,
   PACKAGE_GID,
@@ -11,6 +12,7 @@ import {
   buildGachaItems,
   cardTables,
   gachaGroups,
+  jewelPacksFromCsv,
   krDates,
   paidSelectFromCsv,
   parseSelectNotices,
@@ -46,6 +48,8 @@ type ShopOverlay = {
   krPatches: Record<string, Pick<ShopItem, "startKr" | "endKr" | "krConfirmed">>;
   /** 시트에 새로 생긴 유료 선택권 팩 (새 주년 회차). 범위·판매 기간은 최신 공지에서 읽는다 */
   paidSelect: ShopItem[];
+  /** 시트의 흑우팩 전체 목록. 시트를 못 읽었거나 비어 있으면 null (스냅샷 사용) */
+  jewelPacks: JewelPackSale[] | null;
 };
 
 const knownAnnounces = new Set([...SHOP_ITEMS.map((i) => announceOfUrl(i.url)), ...STEP_UPS.map((s) => announceOfUrl(s.url))].filter((id): id is number => id !== null));
@@ -93,13 +97,14 @@ const liveOverlay = unstable_cache(
 
       const knownIds = new Set(SHOP_ITEMS.map((i) => i.id));
       const paidSelect = csv ? paidSelectFromCsv(csv, { ...BASE_SELECT_SCOPE, ...newSelect }, tables).filter((i) => !knownIds.has(i.id)) : [];
-      return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect };
+      const packs = csv ? jewelPacksFromCsv(csv) : [];
+      return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect, jewelPacks: packs.length > 0 ? packs : null };
     } catch (err) {
       logFailure("상품정보 자동 갱신 (저장된 자료 사용)", err);
       return null;
     }
   },
-  ["shop-overlay-v1"],
+  ["shop-overlay-v2"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·12시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );
@@ -118,4 +123,10 @@ export async function getShopData(): Promise<{ items: ShopItem[]; stepUps: StepU
   const stepIds = new Set(STEP_UPS.map((s) => s.id));
   const stepUps = [...STEP_UPS, ...o.stepUps.filter((s) => !stepIds.has(s.id))].sort((a, b) => a.startJp - b.startJp || a.lane.localeCompare(b.lane));
   return { items, stepUps };
+}
+
+/** 흑우팩 판매 목록. 0시·12시 자동 갱신으로 읽은 시트를 쓰고, 못 읽었으면 스냅샷을 쓴다 */
+export async function getJewelPacks(): Promise<JewelPackSale[]> {
+  const o = await liveOverlay();
+  return o?.jewelPacks ?? JEWEL_PACKS;
 }
