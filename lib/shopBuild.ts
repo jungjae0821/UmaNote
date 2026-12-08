@@ -254,13 +254,57 @@ export function paidSelectFromCsv(text: string, defs: Record<string, SelectScope
   return items;
 }
 
+/** 판매 기간을 공지에서 찾지 못한 흑우팩의 판매 일수. 지금까지 판매는 21~64일이고 대부분 한 달 남짓이다 */
+const PACK_DEFAULT_DAYS = 30;
+
+/** 일본 공식 공지에서 읽은 흑우팩 판매 기간. endJp는 마지막 판매일(끝나는 날 4:59의 전날) */
+export type PackPeriod = { jewels: number; startJp: number; endJp: number; notice: number };
+
 /**
- * 보상 시트 `패키지(선택권,흑우팩)` 탭 F~J열 → 흑우팩 판매 목록.
+ * 일본 공식 공지 → 흑우팩 판매 기간. 「N回限定 ジュエル M個」 다음에 나오는 「販売期間 M/D 12:00 ～ M/D 4:59」를 짝짓는다.
+ * WebStore 한정 상품(「（有償ジュエル…」이 붙은 것)은 건너뛴다. 연도가 없으면 공지 연도, 끝 달이 시작 달보다 앞이면 다음 해로 본다
+ */
+export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
+  const out: PackPeriod[] = [];
+  for (const n of notices) {
+    if (!n.postAt) continue;
+    const year = new Date((n.postAt + UTC9) * 1000).getUTCFullYear();
+    const t = z2h(n.text);
+    for (const m of t.matchAll(/\d回限定\s*ジュエル\s*(\d+)個(?!\s*\(有償)/g)) {
+      const rest = t.slice(m.index! + m[0].length, m.index! + m[0].length + 400);
+      const p = rest.match(/販売期間\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*12:00\s*~\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*4:59/);
+      if (!p) continue;
+      const [sy, sm, sd, ey, em, ed] = [p[1], p[2], p[3], p[4], p[5], p[6]].map((x) => (x ? Number(x) : null));
+      const y1 = sy ?? (sm! > new Date((n.postAt + UTC9) * 1000).getUTCMonth() + 3 ? year - 1 : year);
+      const y2 = ey ?? (em! < sm! ? y1 + 1 : y1);
+      out.push({ jewels: Number(m[1]), startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });
+    }
+  }
+  return out;
+}
+
+/**
+ * 판매마다 한국 마지막 판매일을 붙인다. 같은 크기 팩 중 시작일이 7일 안으로 가장 가까운 공지 기간을 쓰고
+ * (시트의 신년 판매는 1/1로 적혀 있지만 실제 시작은 12/26~27), 한국 시작일에 일본 판매 일수를 더한다.
+ * 공지에서 못 찾으면 known(이전 스냅샷)의 값을, 그것도 없으면 시작일 + 30일을 쓴다
+ */
+export function withPackEnds(sales: Omit<JewelPackSale, "endKr">[], periods: PackPeriod[], known: Map<string, number> = new Map()): JewelPackSale[] {
+  return sales.map((s) => {
+    const near = periods
+      .filter((p) => p.jewels === s.jewels && Math.abs(p.startJp - s.startJp) <= 7)
+      .sort((a, b) => Math.abs(a.startJp - s.startJp) - Math.abs(b.startJp - s.startJp))[0];
+    const endKr = near ? s.startKr + (near.endJp - near.startJp) : (known.get(s.id) ?? s.startKr + PACK_DEFAULT_DAYS - 1);
+    return { ...s, endKr };
+  });
+}
+
+/**
+ * 보상 시트 `패키지(선택권,흑우팩)` 탭 F~J열 → 흑우팩 판매 목록 (끝나는 날은 withPackEnds로 붙인다).
  * 한 행이 팩 1회 구매라 같은 날·같은 이름 행 수가 구매 가능 횟수다. 쥬얼 수가 비어 있는 행(Cygames WebStore 한정)은 넣지 않는다.
  * 출처 URL은 판매 묶음의 첫 행에만 적혀 있어서 같은 묶음의 앞 행 URL을 이어 쓴다
  */
-export function jewelPacksFromCsv(text: string): JewelPackSale[] {
-  const sales = new Map<string, JewelPackSale>();
+export function jewelPacksFromCsv(text: string): Omit<JewelPackSale, "endKr">[] {
+  const sales = new Map<string, Omit<JewelPackSale, "endKr">>();
   const urlOf = new Map<string, string>();
   for (const r of csvRows(text)) {
     const [, , , , , a, b, name, jewels, note] = r;

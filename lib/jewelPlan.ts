@@ -62,16 +62,19 @@ export function monthStartsBetween(today: number, target: number): number[] {
 export type JewelPackBuy = JewelPackSale & { bought: number };
 
 /**
- * 사기로 한 흑우팩 중 (오늘, 목표 시작일]에 판매를 시작하는 것. 이미 시작한 판매는 샀을 수도 있어서 넣지 않는다.
- * 판매 시작(12:00)이 픽업 시작과 같은 시각이라 목표 시작일에 시작하는 판매도 그 픽업 전에 살 수 있다고 본다.
+ * 사기로 한 흑우팩 중 아직 끝나지 않았고 목표 시작일까지 판매를 시작하는 것. 진행 중인 판매도 고른 횟수만큼 넣는다
+ * (이미 산 만큼은 사용자가 횟수를 줄인다). 판매 시작(12:00)이 픽업 시작과 같은 시각이라 목표 시작일에 시작하는 판매도 그 픽업 전에 살 수 있다고 본다.
  * 횟수는 그 판매의 구매 가능 횟수로 자른다
  */
 export function jewelPacksBetween(sales: readonly JewelPackSale[], buys: JewelPackBuys, today: number, target: number): JewelPackBuy[] {
   return sales.flatMap((s) => {
     const bought = Math.min(s.count, Math.max(0, Math.floor(buys[s.id] ?? 0)));
-    return bought > 0 && s.startKr > today && s.startKr <= target ? [{ ...s, bought }] : [];
+    return bought > 0 && s.endKr >= today && s.startKr <= target ? [{ ...s, bought }] : [];
   });
 }
+
+/** 흑우팩 판매가 끝나는 시각(유닉스 초): 마지막 판매일 다음 날 한국시간 05:00 (4:59까지 판매) */
+export const jewelPackEndsAt = (s: Pick<JewelPackSale, "endKr">) => (s.endKr + 1) * 86_400 - 9 * 3600 + 5 * 3600;
 
 /** limited·story: 기간 한정 미션과 스토리 이벤트, cm·legend·loh: 고른 단계에 따른 대회 보상, gift·login: 운영 선물과 특별 로그인 보너스 */
 // Keep the existing UI source groups; detailed event categories live in category.

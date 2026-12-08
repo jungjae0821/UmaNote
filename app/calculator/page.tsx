@@ -35,7 +35,7 @@ export default async function CalculatorPage() {
           today={today}
           targets={targets}
           incomes={incomes.filter((i) => i.startKr > today && i.startKr <= until)}
-          packs={packs.filter((s) => s.startKr > today && s.startKr <= until)}
+          packs={packs.filter((s) => s.endKr >= today && s.startKr <= until)}
           schedule={competitionSchedule(events).filter((s) => s.endKr > today && s.startKr <= until)}
         />
       )}

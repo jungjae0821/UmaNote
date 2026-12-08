@@ -121,6 +121,8 @@ export type JewelPackSale = {
   startJp: number;
   /** 시트의 한국서버 판매 시작일 (예상) */
   startKr: number;
+  /** 한국서버 마지막 판매일 (예상). 판매는 그다음 날 04:59에 끝난다 */
+  endKr: number;
   /** 팩 하나의 쥬얼 수 */
   jewels: number;
   /** 구매 가능 횟수 (시트의 같은 행 수) */

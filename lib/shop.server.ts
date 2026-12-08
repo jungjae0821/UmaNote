@@ -15,7 +15,9 @@ import {
   jewelPacksFromCsv,
   krDates,
   paidSelectFromCsv,
+  parseJewelPackPeriods,
   parseSelectNotices,
+  withPackEnds,
   plain,
   type CardTables,
   type KrSpecial,
@@ -97,14 +99,15 @@ const liveOverlay = unstable_cache(
 
       const knownIds = new Set(SHOP_ITEMS.map((i) => i.id));
       const paidSelect = csv ? paidSelectFromCsv(csv, { ...BASE_SELECT_SCOPE, ...newSelect }, tables).filter((i) => !knownIds.has(i.id)) : [];
-      const packs = csv ? jewelPacksFromCsv(csv) : [];
+      // 끝나는 날은 최신 공지에서 찾고, 못 찾으면 스냅샷 값을 쓴다
+      const packs = csv ? withPackEnds(jewelPacksFromCsv(csv), parseJewelPackPeriods(latest), new Map(JEWEL_PACKS.map((p) => [p.id, p.endKr]))) : [];
       return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect, jewelPacks: packs.length > 0 ? packs : null };
     } catch (err) {
       logFailure("상품정보 자동 갱신 (저장된 자료 사용)", err);
       return null;
     }
   },
-  ["shop-overlay-v2"],
+  ["shop-overlay-v3"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·12시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );

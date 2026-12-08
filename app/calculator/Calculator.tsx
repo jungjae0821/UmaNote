@@ -3,8 +3,8 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatFull, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
-import { useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
+import { useNow, useToday } from "@/lib/useToday";
+import { CEILING, DAILY_MISSION_JEWELS, jewelPackEndsAt, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -114,6 +114,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const [loaded, setLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const today = useToday(serverToday);
+  const serverNow = useNow();
 
   useEffect(() => {
     let calc = readCalc();
@@ -145,8 +146,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
   const targets = useMemo(() => allTargets.filter((g) => g.start > today), [allTargets, today]);
-  // 이미 시작한 흑우팩 판매는 샀을 수도 있어서 고르지 않는다
-  const packs = useMemo(() => allPacks.filter((s) => s.startKr > today), [allPacks, today]);
+  // 판매가 끝난 흑우팩은 보이지 않는다. 서버 시각(끝나는 날 04:59)으로 판정하고, 받기 전에는 날짜로만 본다
+  const packs = useMemo(() => allPacks.filter((s) => (serverNow === null ? s.endKr >= today : serverNow < jewelPackEndsAt(s))), [allPacks, today, serverNow]);
   const packBuys = (s: JewelPackSale) => Math.min(s.count, form.jewelPacks[s.id] ?? 0);
 
   function setPackBuys(next: Record<string, number>) {
@@ -202,14 +203,14 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       teamClass: form.teamClass,
       circleRank: form.circleRank,
       shop: form.shop,
-      jewelPacks: allPacks,
+      jewelPacks: packs,
       jewelPackBuys: form.jewelPacks,
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
       },
       chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls, freePulls: c.banner.freePulls })),
     );
-  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, allPacks]);
+  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, packs]);
 
   const selectedIndex = Math.max(0, chosen.findIndex((c) => c.banner.id === selectedId));
   const selected = chosen[selectedIndex];
@@ -340,7 +341,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <SelectField
                   key={s.id}
                   id={`c-${s.id}`}
-                  label={`${s.sale} ${formatFull(s.startKr)} · 쥬얼 ${num(s.jewels)}개 팩`}
+                  label={`${s.sale} ${formatFull(s.startKr)}~${formatMd(s.endKr)} · 쥬얼 ${num(s.jewels)}개 팩`}
                   value={String(packBuys(s))}
                   options={Array.from({ length: s.count + 1 }, (_, n) => ({
                     value: String(n),
@@ -361,13 +362,6 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 모두 사지 않음
               </button>
             </div>
-            <p className="calc-daily">
-              새 시나리오·반주년·주년·신년에 회수 한정으로 파는 쥬얼팩입니다. 판매 일정과 구매 횟수는{" "}
-              <a href="https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112" target="_blank" rel="noreferrer">
-                보상 시트
-              </a>
-              를 따르고 날짜는 한국서버 예상일입니다. 가격은 한국서버에서 그동안 판 값(쥬얼 7,500개 99,000원, 1,500개 20,000원)이고, 한국 공지대로 모두 유료 쥬얼로 계산합니다. 판매 시작일까지 산다고 보며, 이미 시작한 판매와 Cygames WebStore 한정 팩은 넣지 않습니다.
-            </p>
           </details>
         )}
 
