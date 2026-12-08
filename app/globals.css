@@ -77,6 +77,9 @@ body {
     var(--wash-img, none) center / cover;
   filter: blur(40px) saturate(140%);
   opacity: var(--wash-opacity);
+  /* 흐림을 그림 조각(타일)마다 따로 그리면, 유리 패널 안이 hover 등으로 다시 그려질 때 한 조각만 색이 달라져
+     여러 패널을 관통하는 세로 경계가 생긴다. 자기 레이어로 올려 흐림을 한 장 전체에 한 번에 입힌다 */
+  will-change: transform;
 }
 
 ::selection {
@@ -532,9 +535,10 @@ input:disabled {
   transition-timing-function: var(--ease);
 }
 
-/* 페이지 전환: 본문이 살짝 떠오르며 나타난다 */
+/* 페이지 전환: 본문이 살짝 떠오르며 나타난다. 끝난 뒤에는 효과를 남기지 않는다(backwards).
+   both로 두면 끝난 뒤에도 본문 전체가 애니메이션 레이어로 남아, 그 안의 유리 패널 흐림이 조각조각 다시 합성된다 */
 .page-enter {
-  animation: page-in 0.28s var(--ease) both;
+  animation: page-in 0.28s var(--ease) backwards;
 }
 @keyframes page-in {
   from {
