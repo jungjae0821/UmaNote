@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { jewelPackEndsAt, jewelPackRevealUntil, jewelPacksBetween, jewelPackVisible, plan, pullsFor, type JewelPackSale, type PlanInput } from "../lib/jewelPlan.ts";
+import { jewelPackEndsAt, jewelPackRevealFrom, jewelPacksBetween, jewelPackVisible, plan, pullsFor, type JewelPackSale, type PlanInput } from "../lib/jewelPlan.ts";
 import { jewelPacksFromCsv, mergeJewelPacks, parseJewelPackPeriods, unionPacks, withPackEnds, type Notice } from "../lib/shopBuild.ts";
 import fs from "node:fs";
 
@@ -115,10 +115,12 @@ test("시트에 없는 판매는 일본 공지로 만들고(일본 날짜 + 476�
   assert.equal(unionPacks(packs, packs).length, packs.length);
 });
 
-test("판매 예정 흑우팩은 오늘이 속한 반기(1~6월·7~12월) 안에 시작하는 것만 보인다", () => {
+test("판매 예정 흑우팩은 시작 한 달 전부터 보인다", () => {
+  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 2, 17)), dayOfYmd(2027, 1, 17));
+  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 1, 10)), dayOfYmd(2026, 12, 10));
+  // 전달에 같은 날이 없으면 전달 말일
+  assert.equal(jewelPackRevealFrom(dayOfYmd(2027, 3, 30)), dayOfYmd(2027, 2, 28));
   const today = dayOfYmd(2026, 12, 8);
-  assert.equal(jewelPackRevealUntil(today), dayOfYmd(2027, 1, 1));
-  assert.equal(jewelPackRevealUntil(dayOfYmd(2027, 1, 1)), dayOfYmd(2027, 7, 1));
   const s = (start: [number, number, number], end: [number, number, number]) => ({ startKr: dayOfYmd(...start), endKr: dayOfYmd(...end) });
   const halfAnniv = s([2026, 12, 13], [2027, 1, 18]);
   const onsen = s([2027, 2, 17], [2027, 3, 18]);
@@ -126,8 +128,6 @@ test("판매 예정 흑우팩은 오늘이 속한 반기(1~6월·7~12월) 안에
   assert.equal(jewelPackVisible(halfAnniv, today, null), true);
   assert.equal(jewelPackVisible(onsen, today, null), false);
   assert.equal(jewelPackVisible(island, today, null), false);
-  // 1월 1일이 되면 다음 반기 판매가 나타나고, 진행 중인 4.5주년도 끝날 때까지 남는다
-  const jan1 = dayOfYmd(2027, 1, 1);
-  assert.equal(jewelPackVisible(onsen, jan1, null), true);
-  assert.equal(jewelPackVisible(halfAnniv, jan1, null), true);
+  assert.equal(jewelPackVisible(onsen, dayOfYmd(2027, 1, 16), null), false);
+  assert.equal(jewelPackVisible(onsen, dayOfYmd(2027, 1, 17), null), true);
 });
