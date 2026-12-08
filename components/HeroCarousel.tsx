@@ -113,7 +113,11 @@ export function HeroCarousel({
               aria-label={many ? `${i + 1} / ${slides.length}` : undefined}
             >
               {s.art && (
-                <img className="hero-art" src={s.art} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                <>
+                  {/* 좁은 칸에서만 보인다. 일러스트를 자르지 않고 가운데 두면 남는 양옆을 같은 그림을 흐리게 깔아 채운다 */}
+                  <img className="hero-bg" src={s.art} alt="" aria-hidden loading="lazy" />
+                  <img className="hero-art" src={s.art} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                </>
               )}
               {s.banner && (
                 <>
