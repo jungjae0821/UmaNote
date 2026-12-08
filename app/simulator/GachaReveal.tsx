@@ -20,20 +20,20 @@ const PRESET = -10;
 
 /**
  * 처음 깔리는 등급. 실제 게임처럼 높은 등급은 장판부터 금색·무지개로 깔려 있기도 하다.
- * 연출 비율은 공개된 값이 없어 임의로 정했다 (결과 등급에는 영향 없음)
+ * 연출 비율은 공개된 값이 없어 임의로 정했다 (결과 등급에는 영향 없음).
+ * floor: 10연차 10번째 칸은 ★2·SR 이상 확정이라 처음부터 금색·SR 이상으로 깐다
  */
-function startTier(rarity: number) {
+function startTier(rarity: number, floor = 1) {
   const r = Math.random();
-  if (rarity === 3) return r < 0.3 ? 3 : r < 0.6 ? 2 : 1;
-  if (rarity === 2) return r < 0.5 ? 2 : 1;
-  return 1;
+  const tier = rarity === 3 ? (r < 0.3 ? 3 : r < 0.6 ? 2 : 1) : rarity === 2 ? (r < 0.5 ? 2 : 1) : 1;
+  return Math.min(rarity, Math.max(tier, floor));
 }
 
 /** 카드마다 문·뒷면 색이 바뀌는 시각(u1: 은→금, u2: 금→무지개)과 열리는 시각(t). 앞 카드의 변화가 끝나야 다음 카드가 움직인다 */
 function timeline(cards: PoolCard[]) {
   let cursor = FLIP_START;
-  return cards.map((c) => {
-    const start = startTier(c.rarity);
+  return cards.map((c, i) => {
+    const start = startTier(c.rarity, cards.length === 10 && i === 9 ? 2 : 1);
     const u1 = start >= 2 ? PRESET : cursor;
     const u2 = start >= 3 ? PRESET : start === 2 ? cursor : cursor + STAGE;
     const t = cursor + (c.rarity - start) * STAGE;
