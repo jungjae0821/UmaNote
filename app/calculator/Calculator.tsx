@@ -433,7 +433,6 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               찜한 픽업 {wishAddable.length}개 추가
             </button>
           )}
-          <p className="calc-daily">고른 픽업을 날짜순으로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼고 다음 픽업을 계산합니다. 뽑을 때는 그 픽업의 무료 뽑기, 티켓, 무료 쥬얼, 유료 쥬얼 순서로 씁니다. 0회로 두면 쓰지 않고 그날까지 모이는 양만 봅니다. 픽업은 12:00에 열리므로 시작일 05:00에 초기화되는 데일리 미션까지 받은 것으로 계산합니다.</p>
         </section>
       </form>
 
