@@ -617,3 +617,212 @@
 .calc-packs[open] > summary svg {
   transform: rotate(180deg);
 }
+
+/* 픽업 고르기 창: 달마다 배너 그림 카드를 늘어놓는다 */
+.calc-pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.calc-pick-actions .btn {
+  min-height: 40px;
+}
+.calc-pick-actions .calc-wish {
+  margin-top: 0;
+}
+.pick-dialog {
+  width: min(880px, calc(100vw - 32px));
+  height: min(860px, calc(100dvh - 48px));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border-radius: 18px;
+  background: var(--solid);
+  color: var(--text);
+  overflow: hidden;
+}
+/* 배경이 불투명해서 흐림이 보이지 않는다 */
+dialog.pick-dialog.glass {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.pick-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.pick-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.pick-head {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--glass-line);
+}
+.pick-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pick-title h2 {
+  font-size: 20px;
+}
+.pick-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pick-filters .filter-chip {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.pick-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 16px;
+}
+.pick-list h3 {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -16px;
+  padding: 12px 16px 8px;
+  font-size: 15px;
+  background: var(--solid);
+}
+.pick-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 3px;
+  margin: 0 -3px;
+}
+.pick-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--glass-strong);
+  text-align: left;
+  overflow: hidden;
+  transition: background var(--dur-fast) var(--ease);
+}
+.pick-card:hover {
+  background: var(--glass-line);
+}
+.pick-card[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--support) 24%, transparent);
+  outline: 2px solid var(--support);
+}
+.pick-card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.pick-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--banner-ratio);
+  background: var(--glass-strong);
+}
+.pick-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pick-art .art-fallback {
+  height: 100%;
+  border-radius: 0;
+}
+.pick-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 2px solid #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+[aria-pressed="true"] > .pick-check {
+  background: var(--support);
+  color: var(--solid);
+}
+.pick-check svg.i {
+  stroke-width: 3;
+}
+.pick-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+}
+.pick-body b {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.pick-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: auto;
+}
+.pick-wish {
+  color: var(--new);
+}
+.pick-date {
+  margin-left: auto;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--glass-line);
+  font-family: var(--title);
+  font-size: 15px;
+  color: var(--ink);
+}
+.pick-foot .btn {
+  min-height: 40px;
+  padding-inline: 24px;
+}
+@media (max-width: 639px) {
+  .pick-dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .pick-list ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pick-filters .filter-chip,
+  .pick-foot .btn,
+  .calc-pick-actions .btn {
+    min-height: 44px;
+  }
+  .pick-title .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .pick-foot {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}

@@ -27,6 +27,7 @@ import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels } from "@/lib/dailyReset"
 import { allOf, atLeastOne, exchanges, expectedCount, formatChance } from "@/lib/pullOdds";
 import { formatRate } from "@/lib/gachaPool";
 import { useWishlist } from "@/lib/useWishlist";
+import { PickupPicker } from "./PickupPicker";
 
 const num = (n: number) => n.toLocaleString("ko-KR");
 const LANE_NAME = { train: "육성", support: "서포트" } as const;
@@ -113,6 +114,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const [now, setNow] = useState(0);
   const [loaded, setLoaded] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [picking, setPicking] = useState(false);
   const today = useToday(serverToday);
   const serverNow = useNow();
 
@@ -187,6 +189,15 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     update({ plans: plans.filter((pp) => live.has(pp.id)) });
   }
 
+  function togglePlan(id: number) {
+    if (form.plans.some((pp) => pp.id === id)) {
+      setPlans(form.plans.filter((pp) => pp.id !== id));
+      return;
+    }
+    setPlans([...form.plans, { id, pulls: DEFAULT_PLAN_PULLS }]);
+    setSelectedId(id);
+  }
+
   const steps = useMemo(() => {
     if (chosen.length === 0) return [];
     return planTargets(
@@ -237,6 +248,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const addable = targets.filter((g) => !form.plans.some((pp) => pp.id === g.id));
   // 미래시에서 찜했지만 아직 계획에 없는 픽업
   const wish = useWishlist();
+  const wishIds = new Set(wish.list ? targets.filter((g) => wish.has(g.id)).map((g) => g.id) : []);
+  const chosenIds = new Set(chosen.map((c) => c.banner.id));
   const wishAddable = wish.list ? addable.filter((g) => wish.has(g.id)) : [];
 
   return (
@@ -403,38 +416,29 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               ))}
             </ol>
           )}
-          <SelectField
-            id="c-target"
-            label={`픽업 추가 (일본서버 진행 중인 픽업까지 ${addable.length}개)`}
-            value=""
-            options={[
-              { value: "", label: chosen.length > 0 ? "다른 픽업도 골라 주세요" : "픽업을 골라 주세요" },
-              ...addable.map((g) => ({
-                value: String(g.id),
-                label: `${formatFull(g.start)} ${LANE_NAME[g.lane]} · ${pickupLabel(g)}${g.freePulls > 0 ? ` · 무료 ${num(g.freePulls)}회` : ""}${showEstimate(g.estimated, g.start) ? " (날짜 예상)" : ""}`,
-              })),
-            ]}
-            onChange={(v) => {
-              if (!v) return;
-              setPlans([...form.plans, { id: Number(v), pulls: DEFAULT_PLAN_PULLS }]);
-              setSelectedId(Number(v));
-            }}
-          />
-          {wishAddable.length > 0 && (
-            <button
-              type="button"
-              className="btn calc-wish"
-              onClick={() => {
-                setPlans([...form.plans, ...wishAddable.map((g) => ({ id: g.id, pulls: DEFAULT_PLAN_PULLS }))]);
-                setSelectedId(wishAddable[0].id);
-              }}
-            >
-              <Icon name="star" />
-              찜한 픽업 {wishAddable.length}개 추가
+          <div className="calc-pick-actions">
+            <button type="button" className="btn primary" onClick={() => setPicking(true)}>
+              <Icon name="cards" />
+              픽업 고르기
             </button>
-          )}
+            {wishAddable.length > 0 && (
+              <button
+                type="button"
+                className="btn calc-wish"
+                onClick={() => {
+                  setPlans([...form.plans, ...wishAddable.map((g) => ({ id: g.id, pulls: DEFAULT_PLAN_PULLS }))]);
+                  setSelectedId(wishAddable[0].id);
+                }}
+              >
+                <Icon name="star" />
+                찜한 픽업 {wishAddable.length}개 추가
+              </button>
+            )}
+          </div>
         </section>
       </form>
+
+      <PickupPicker open={picking} onClose={() => setPicking(false)} targets={targets} today={today} chosenIds={chosenIds} wishIds={wishIds} onToggle={togglePlan} />
 
       <section id="calc-result" className="calc-result panel glass" aria-busy={!loaded} aria-live="polite">
         {!selected || !selectedStep ? (
