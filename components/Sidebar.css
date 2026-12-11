@@ -118,15 +118,6 @@
   background: var(--glass-strong);
   color: var(--ink);
 }
-.nav-ext {
-  margin-left: auto;
-  display: inline-flex;
-  opacity: 0.6;
-}
-.nav-ext .i {
-  width: 14px;
-  height: 14px;
-}
 .nav-install {
   margin-top: auto;
   padding-top: 12px;
@@ -236,7 +227,6 @@
     overflow-x: hidden;
   }
   html[data-nav="collapsed"] .nav-label,
-  html[data-nav="collapsed"] .nav-ext,
   html[data-nav="collapsed"] .nav-title,
   html[data-nav="collapsed"] .nav-install-hint {
     display: none;

@@ -14,8 +14,8 @@ import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
 import "./Sidebar.css";
 
-// img: public/nav/의 그림(게임 그림 저작권: Cygames, Inc., 슈엔증권 로고는 그 사이트 것). 없으면 선 아이콘을 쓴다
-type Item = { href: string; label: string; icon: IconName; img?: string; external?: boolean; newBadge?: boolean };
+// img: public/nav/의 그림(게임 그림 저작권: Cygames, Inc.). 없으면 선 아이콘을 쓴다
+type Item = { href: string; label: string; icon: IconName; img?: string; newBadge?: boolean };
 
 const GROUPS: { title: string | null; items: Item[] }[] = [
   { title: null, items: [{ href: "/", label: "홈", icon: "home" }] },
@@ -37,10 +37,6 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
       { href: "/simulator", label: "가챠 시뮬레이터", icon: "cards", img: "/nav/simulator.webp" },
       { href: "/sync", label: "데이터 옮기기", icon: "download" },
     ],
-  },
-  {
-    title: "놀거리",
-    items: [{ href: "https://syuenasset.xyz/", label: "슈엔증권", icon: "chart", img: "/nav/syuen.webp", external: true }],
   },
 ];
 
@@ -166,29 +162,19 @@ export function Sidebar() {
                 </button>
               )}
               {!hidden &&
-                g.items.map((it) =>
-                  it.external ? (
-                    <a key={it.href} href={it.href} className="nav-link" target="_blank" rel="noopener noreferrer" title={it.label}>
-                      <NavIcon it={it} />
-                      <span className="nav-label">{it.label}</span>
-                      <span className="nav-ext">
-                        <Icon name="external" label="새 창" />
-                      </span>
-                    </a>
-                  ) : (
-                    <Link
-                      key={it.href}
-                      href={it.href}
-                      className="nav-link"
-                      aria-current={isActive(it.href) ? "page" : undefined}
-                      title={it.label}
-                    >
-                      <NavIcon it={it} />
-                      <span className="nav-label">{it.label}</span>
-                      {it.newBadge && unseen && <span className="nav-new">NEW!</span>}
-                    </Link>
-                  ),
-                )}
+                g.items.map((it) => (
+                  <Link
+                    key={it.href}
+                    href={it.href}
+                    className="nav-link"
+                    aria-current={isActive(it.href) ? "page" : undefined}
+                    title={it.label}
+                  >
+                    <NavIcon it={it} />
+                    <span className="nav-label">{it.label}</span>
+                    {it.newBadge && unseen && <span className="nav-new">NEW!</span>}
+                  </Link>
+                ))}
             </div>
           );
         })}
