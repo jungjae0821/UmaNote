@@ -5,9 +5,12 @@ export const GAMETORA_IMG = "https://gametora.com/images/umamusume";
 export const outfitArt = (charId: number, cardId: number) =>
   `${GAMETORA_IMG}/characters/chara_stand_${charId}_${cardId}.png`;
 
-/** 서포트 카드 일러스트. 큰 그림이 아직 없는 최신 카드는 작은 카드 그림 (getCards에서 나무위키 이미지로 먼저 대신한다) */
+/** 서포트 카드 일러스트. 큰 그림이 아직 없는 최신 카드는 작은 카드 그림 (getCards에서 supportFullArt로 먼저 대신한다) */
 export const supportArt = (supportId: number, releasedKr = true) =>
   releasedKr ? `${GAMETORA_IMG}/supports/tex_support_card_${supportId}.png` : `${GAMETORA_IMG}/supports/support_card_s_${supportId}.png`;
+
+/** 서포트 카드 전체 일러스트(300×400). 한국서버 미출시 카드도 올라와 있다 */
+export const supportFullArt = (supportId: number) => `https://media.gametora.com/umamusume/supports/full/small/${supportId}.png`;
 
 const SUPPORT_TYPE_ICON = { speed: 0, stamina: 1, power: 2, guts: 3, intelligence: 4, friend: 5, group: 6 } as const;
 

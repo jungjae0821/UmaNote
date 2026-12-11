@@ -3,12 +3,12 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt } from "./art";
+import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt, supportFullArt } from "./art";
 import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
 import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { fetchJson, logFailure } from "./fetchJson";
 import { fixKo, stripBrackets } from "./koName";
-import { namuCardTitle, namuCharName, namuSupportArt, realKo } from "./namuKo";
+import { namuCardTitle, namuCharName, realKo } from "./namuKo";
 import { plannerEditions, type PlannerEdition, type PlannerEditionKind } from "./plannerEventSchedule";
 import { fetchPlannerModules } from "./plannerSource";
 import { parsePendingSlug, pendingSlug, type JpBanner } from "./jpGacha";
@@ -168,16 +168,15 @@ const cardsCore = unstable_cache(
         };
       });
       // 한국서버 미출시 카드도 gametora에 큰 일러스트가 먼저 올라오는 경우가 많아서, 있으면 그걸 쓴다.
-      // 아직 없는 최신 카드는 나무위키 카드 이미지, 그마저 없으면 gametora 작은 그림
+      // 아직 없는 최신 카드는 gametora 전체 일러스트(300×400), 그마저 없으면 작은 그림
       const unreleased = support.filter((c) => c.releaseKr === null);
-      const found = await existingImages(unreleased.map((c) => supportArt(c.id, true)));
+      const found = await existingImages(unreleased.flatMap((c) => [supportArt(c.id, true), supportFullArt(c.id)]));
       for (const c of unreleased) {
-        const big = supportArt(c.id, true);
-        c.art = (found.has(big) ? big : null) ?? namuSupportArt(c.id) ?? c.art;
+        c.art = [supportArt(c.id, true), supportFullArt(c.id)].find((u) => found.has(u)) ?? c.art;
       }
       return [...train, ...support];
     },
-  ["cards-v2"],
+  ["cards-v3"],
   // 새 카드가 배너 일정(0시·12시 갱신)과 같은 때 들어오도록 같은 태그로 비운다.
   // 따로 갱신되면 배너는 새 카드 ID를 가리키는데 카드 목록에는 없어 픽업이 잠깐 비어 보인다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },

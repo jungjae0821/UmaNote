@@ -28,8 +28,5 @@ export const namuCharName = (jpName?: string) => (jpName ? names[jpName] : undef
 export const namuCardTitle = (koName: string, kind: string, jpTitle?: string, jpDate?: string) =>
   jpTitle === "[トレセン学園]" ? "트레센 학원" : jpDate ? cards.get(`${koName}|${kind}|${jpDate}`) : undefined;
 
-/** 큰 일러스트가 아직 없는 서포트 카드의 나무위키 카드 이미지 (200×266) */
-export const namuSupportArt = (supportId: number) => (data.supportArt as Record<string, string>)[supportId];
-
 /** 일본어 스킬 이름 → [한국어 이름, 설명] */
 export const namuSkill = (jpName: string) => skills[jpName] ?? skillsByNorm.get(norm(jpName));
