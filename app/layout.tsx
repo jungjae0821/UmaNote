@@ -70,7 +70,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
         </div>
         <ScrollTop />
-        {/* 방문 통계. Vercel 대시보드에서 Analytics를 켜야 모인다 (쿠키 없음) */}
+        {/* 방문 통계(쿠키 없음). 평소에는 Oracle 서버의 Umami에, 장애로 Vercel로 넘어간 동안에는 Vercel Analytics에 모인다 */}
+        <script
+          defer
+          src="/u/script.js"
+          data-website-id="12e11fe8-649a-4955-b8d9-751d17135296"
+          data-domains="uma-note.xyz"
+        />
         <Analytics />
       </body>
     </html>
