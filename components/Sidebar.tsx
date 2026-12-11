@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "./HoverLink";
 import Image from "next/image";
 import horseshoe from "@/app/icon.png";
 import { usePathname } from "next/navigation";
@@ -108,10 +108,10 @@ export function Sidebar() {
           <Icon name="menu" />
           {unseen && <span className="menu-dot" aria-hidden />}
         </button>
-        <Link href="/" className="logo">
+        <HoverLink href="/" className="logo">
           <Image src={horseshoe} alt="" width={36} height={36} className="logo-mark" />
           <span>우마노트</span>
-        </Link>
+        </HoverLink>
         <button type="button" className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="검색">
           <Icon name="search" />
         </button>
@@ -121,10 +121,10 @@ export function Sidebar() {
 
       <nav className={`side-nav${open ? " open" : ""}`} aria-label="주 메뉴">
         <div className="nav-head">
-          <Link href="/" className="logo">
+          <HoverLink href="/" className="logo">
             <Image src={horseshoe} alt="" width={36} height={36} className="logo-mark" />
             <span className="nav-label">우마노트</span>
-          </Link>
+          </HoverLink>
           <button
             type="button"
             className="icon-btn nav-toggle"
@@ -163,7 +163,7 @@ export function Sidebar() {
               )}
               {!hidden &&
                 g.items.map((it) => (
-                  <Link
+                  <HoverLink
                     key={it.href}
                     href={it.href}
                     className="nav-link"
@@ -173,7 +173,7 @@ export function Sidebar() {
                     <NavIcon it={it} />
                     <span className="nav-label">{it.label}</span>
                     {it.newBadge && unseen && <span className="nav-new">NEW!</span>}
-                  </Link>
+                  </HoverLink>
                 ))}
             </div>
           );
