@@ -10,8 +10,8 @@ import { FuturesFromUrl } from "./FuturesFromUrl";
 import { FuturesView } from "./FuturesView";
 
 export const metadata: Metadata = pageMeta("미래시", "우마무스메 한국서버 픽업 가챠 예상 일정. 일본서버 일정을 476일 뒤 한국서버 날짜로 바꿔 월별로 보여 줍니다.", "/futures");
-// 날짜·픽업이 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
-export const revalidate = 43200;
+// 날짜·픽업이 바뀌는 한국시간 0시·6시·12시·18시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
+export const revalidate = 21600;
 
 export default async function FuturesPage() {
   const today = todayKr();

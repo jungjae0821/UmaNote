@@ -1,5 +1,5 @@
 // 상품정보(선택권·확정 가챠)와 셀렉트 스텝업을 공지·시트·gametora 자료에서 만드는 순수 함수.
-// scripts/sync-shop.mjs(스냅샷)와 lib/shop.server.ts(0시·12시 자동 갱신)가 같이 쓴다. 네트워크·파일은 다루지 않는다
+// scripts/sync-shop.mjs(스냅샷)와 lib/shop.server.ts(0시·6시·12시·18시 자동 갱신)가 같이 쓴다. 네트워크·파일은 다루지 않는다
 import type { ShopItem, StepUp } from "./shop.ts";
 import type { ScopeRule } from "./shopScope.ts";
 import type { Lane, SupportType } from "./gametora.ts";

@@ -19,7 +19,7 @@ import sheetRewards from "./data/sheetRewards.json";
 import eventBanners from "./data/eventBanners.json";
 
 const BASE = "https://gametora.com/data";
-const REVALIDATE = 43_200; // GameTora 12시간
+const REVALIDATE = 21_600; // GameTora 6시간
 const PLANNER_REVALIDATE = DAILY_REFRESH_SECONDS;
 
 type Manifest = Record<string, string>;
@@ -177,7 +177,7 @@ const cardsCore = unstable_cache(
       return [...train, ...support];
     },
   ["cards-v3"],
-  // 새 카드가 배너 일정(0시·12시 갱신)과 같은 때 들어오도록 같은 태그로 비운다.
+  // 새 카드가 배너 일정(0시·6시·12시·18시 갱신)과 같은 때 들어오도록 같은 태그로 비운다.
   // 따로 갱신되면 배너는 새 카드 ID를 가리키는데 카드 목록에는 없어 픽업이 잠깐 비어 보인다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
@@ -480,7 +480,7 @@ const bannerCore = unstable_cache(
       return all;
   },
   ["banners-v8"],
-  // 일본서버 일정과 함께 한국시간 0시·12시에 새로 만든다
+  // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
 
@@ -506,7 +506,7 @@ async function applyNoticeSchedule(kr: CachedBanner[], idx: ReturnType<typeof ca
 
 /**
  * 한국 일정의 마지막 배너보다 뒤에 오는 일본서버 배너를 +476일로 옮긴다. 이미지는 한국서버 것이 없어서 일본서버 배너를 쓴다.
- * 일본서버 일정은 gametora·umapyoi를 합친 목록(한국시간 0시·12시 갱신)을 쓰고, 그게 실패하면 gametora 자료만 쓴다.
+ * 일본서버 일정은 gametora·umapyoi를 합친 목록(한국시간 0시·6시·12시·18시 갱신)을 쓰고, 그게 실패하면 gametora 자료만 쓴다.
  */
 async function jpProjectedBanners(
   kr: CachedBanner[],

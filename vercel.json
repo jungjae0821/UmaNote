@@ -8,8 +8,20 @@
       "path": "/api/revalidate",
       "requestMethod": "GET"
     },
+    "revalidate-morning": {
+      "schedule": "0 6 * * *",
+      "timezone": "Asia/Seoul",
+      "path": "/api/revalidate",
+      "requestMethod": "GET"
+    },
     "revalidate-noon": {
       "schedule": "0 12 * * *",
+      "timezone": "Asia/Seoul",
+      "path": "/api/revalidate",
+      "requestMethod": "GET"
+    },
+    "revalidate-evening": {
+      "schedule": "0 18 * * *",
       "timezone": "Asia/Seoul",
       "path": "/api/revalidate",
       "requestMethod": "GET"
