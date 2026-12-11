@@ -1,7 +1,7 @@
 // 상세 페이지 영상 스냅샷에 새 영상을 덧붙인다. 이미 있는(직접 확인한) 항목은 바꾸지 않는다.
 // - lib/data/krIntroVideos.json: 한국 공식 채널 「트레센 학원 학생 소개」 재생목록 RSS → gametora 캐릭터 한국어 이름으로 캐릭터 ID를 찾는다
 // - lib/data/victoryShorts.json: DheeAida 쇼츠 RSS → gametora 이격 의상명으로 카드 ID를 찾는다 (lib/victoryShorts.ts)
-// RSS는 최신 15개만 주므로, 런타임 RSS 보충에서 밀려나기 전에 매일 스냅샷으로 옮겨 둔다 (.github/workflows/sync-snapshots.yml).
+// RSS는 최신 15개만 주므로, 런타임 RSS 보충에서 밀려나기 전에 매일 스냅샷으로 옮겨 둔다 (scripts/oracle/uma-note-sync).
 // 실행: node scripts/sync-videos.mjs
 import fs from 'node:fs/promises';
 import { matchVictoryShorts } from '../lib/victoryShorts.ts';

@@ -378,7 +378,7 @@
 다음 카페 **공지** 게시판에 무점검 업데이트·점검·임시 점검 공지가 새로 올라오면, 알림을 켠 기기에 푸시를 보냅니다.
 
 - **켜기**: 앱으로 설치해 연 화면(standalone)에서만 사이드바에 **점검 알림 받기** 버튼이 나옵니다(`components/PushToggle.tsx`). 누르면 알림 권한을 묻고, 서비스 워커(`public/sw.js`)로 구독해 `/api/push/subscribe`에 저장합니다. iOS는 16.4 이상, 홈 화면에 추가한 앱에서만 됩니다.
-- **확인 주기**: GitHub Actions(`.github/workflows/notice-push.yml`)가 30분마다 `/api/push/check`를 부릅니다(`CRON_SECRET` 인증). 지난번에 본 글 번호보다 큰 공지만 봅니다. 처음 부를 때는 지금 최신 글 번호만 적어 두고 아무것도 보내지 않습니다.
+- **확인 주기**: 오라클 서버의 systemd 타이머(`uma-note-push.timer`)가 10분마다 `/api/push/check`를 부릅니다(`CRON_SECRET` 인증). 지난번에 본 글 번호보다 큰 공지만 봅니다. 처음 부를 때는 지금 최신 글 번호만 적어 두고 아무것도 보내지 않습니다.
 - **고르는 공지**(`lib/maintenancePush.ts`): 제목에 "무점검 … 업데이트 안내", "임시 점검 안내", "점검 안내"가 들어간 글. "점검 연장 안내"·"점검 보상 안내"처럼 사이에 말이 끼면 보내지 않습니다.
 - **문구**: 제목은 `우마노트에서 알려드립니다.`로 고정하고, 본문 앞에 `[점검 예정]`·`[임시 점검 예정]`·`[무점검 업데이트 예정]`을 붙입니다. 아이폰이 붙이는 "from 우마노트" 줄은 바꿀 수 없습니다. 본문은 공지의 "❖ 점검 일정"·"❖ 무점검 업데이트 일정" 아래 일시를 읽어 채웁니다.
   - 무점검 업데이트: `[무점검 업데이트 예정] 12월 3일 12시에 무점검 업데이트 진행 예정입니다. 자세한 내용은 공지를 확인해주세요.`
@@ -387,7 +387,7 @@
 - 알림을 누르면 그 카페 공지 글이 열립니다. 구독이 끊긴 기기(404·410 응답)는 저장소에서 지웁니다.
 - **설정해야 할 것**
   - Vercel 환경 변수: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`(`npx web-push generate-vapid-keys`로 만듦), Upstash Redis 연결(`KV_REST_API_URL`·`KV_REST_API_TOKEN`, Vercel 마켓플레이스에서 연결하면 자동으로 들어옴), `CRON_SECRET`. 넣은 뒤 다시 배포해야 합니다.
-  - GitHub 저장소 Actions 시크릿: `SITE_URL`(사이트 주소), `CRON_SECRET`(Vercel과 같은 값). 없으면 작업은 아무것도 하지 않고 넘어갑니다.
+  - 오라클 서버: `/etc/uma-note-cron.env`의 `CRON_SECRET`. 파일이 없으면 확인을 건너뜁니다.
 
 ## 개발
 
@@ -423,7 +423,7 @@ npm run dev
 
 ## 스냅샷 자동 갱신
 
-`.github/workflows/sync-snapshots.yml`이 매일 **한국시간 13시**(일본 12시 신규 가챠·공지가 올라오고 사이트 12시 갱신이 끝난 뒤)에 `lib/data`를 다시 만듭니다. Actions 탭의 `Run workflow`로 바로 돌릴 수도 있습니다.
+오라클 서버의 `uma-note-sync.timer`(원본 `scripts/oracle/`)가 매일 **한국시간 13시**(일본 12시 신규 가챠·공지가 올라오고 사이트 12시 갱신이 끝난 뒤)에 `lib/data`를 다시 만듭니다. 서버에서 `sudo systemctl start uma-note-sync`로 바로 돌리고, `journalctl -u uma-note-sync`로 결과를 봅니다.
 
 1. 보상 시트 엑셀 내보내기 → `import-sheet-rewards.py` (`sheetRewards.json`)
 2. 일본 마스터 DB 내려받기 → `extract-event-rewards.mjs` (`eventMaster.json`)
@@ -434,10 +434,10 @@ npm run dev
 7. `sync:videos` (`krIntroVideos.json`, `victoryShorts.json`)
 
 - 순서가 중요합니다: 시트·마스터 DB·운영 공지 → 보상 → 패키지.
-- GitHub Actions는 Node.js 24와 Python 3(`-I` 격리 모드)로 실행합니다.
+- 서버의 Node.js 24와 Python 3(`-I` 격리 모드)로 실행합니다.
 - 날짜(`checkedAt`)·엑셀 해시(`workbookSha256`)만 바뀐 파일은 되돌립니다.
 - 바뀐 내용이 있으면 테스트·타입 검사를 통과한 뒤 main에 커밋하고, Vercel이 새로 배포합니다.
-- 단계 하나가 실패해도 나머지는 계속 돌리고, 마지막에 작업을 실패로 표시해 알립니다.
+- 단계 하나가 실패해도 나머지는 계속 돌리고, 마지막에 작업을 실패로 표시합니다.
 - 나무위키 표기(`namuKo.json`), GameWith 추천(`cmPicks.json`), 마스터즈 상세(`mastersChallenge.json`), 무료 뽑기 대체본(`freePulls.json`)은 자동으로 갱신하지 않습니다.
 
 ## 폴더 구조
@@ -515,7 +515,7 @@ lib/data/               출처를 보존한 스냅샷
 scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs)
 public/                 아이콘, 사이드바 메뉴 그림(nav/), 가챠 게이트·등급 테두리(gacha/), 이벤트 이미지(images/events/)
 tests/                  단위 테스트 17개 파일
-.github/workflows/      스냅샷 자동 갱신
+scripts/oracle/         오라클 서버의 스냅샷 자동 갱신 작업
 .claude/launch.json     로컬 미리보기 서버 설정
 DESIGN.md               디자인 시스템
 PRODUCT.md              제품 정의

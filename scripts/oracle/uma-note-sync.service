@@ -1,0 +1,15 @@
+[Unit]
+Description=UmaNote 스냅샷 자동 갱신
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/var/lib/uma-note-sync/.ssh/deploy_key
+[Service]
+Type=oneshot
+User=umasync
+ExecStart=/usr/local/bin/uma-note-sync
+TimeoutStartSec=45min
+Nice=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/uma-note-sync

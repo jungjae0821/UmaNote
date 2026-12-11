@@ -14,7 +14,7 @@ async function cafeHtml(url: string) {
   return res.text();
 }
 
-// GitHub Actions(.github/workflows/notice-push.yml)가 30분마다 부른다.
+// 오라클 서버의 systemd 타이머(uma-note-push.timer)가 10분마다 부른다.
 // 공지 게시판에 지난번보다 큰 번호의 글이 생겼고 그 글이 무점검 업데이트·점검·임시 점검 공지면, 본문의 일정을 읽어 구독자에게 알린다.
 // 처음 부를 때는 지금 최신 글 번호만 적어 두고 아무것도 보내지 않는다(예전 공지를 한꺼번에 보내지 않게)
 export async function GET(request: Request) {
