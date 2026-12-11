@@ -17,6 +17,7 @@ const PATHS = {
   chevronLeft: "m15 6-6 6 6 6",
   menu: "M4 6h16M4 12h16M4 18h16",
   sidebar: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16",
+  check: "m5 12.5 4.5 4.5L19 7.5",
   close: "M6 6l12 12M18 6 6 18",
   reset: "M4 4v6h6M20 20v-6h-6M5.6 15A8 8 0 0 0 19 17M18.4 9A8 8 0 0 0 5 7",
   download: "M12 4v11M7 10l5 5 5-5M5 20h14",
