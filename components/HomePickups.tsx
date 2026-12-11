@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "./HoverLink";
 import { formatMd } from "@/lib/dates";
 import type { Banner, Card } from "@/lib/gametora";
 import { useNow, useToday } from "@/lib/useToday";
@@ -101,7 +101,7 @@ export function HomePickups({
               {[nextTrain, nextSupport].map(
                 (b) =>
                   b && (
-                    <Link key={b.id} href={`/futures?banner=${b.id}`} className="next-row">
+                    <HoverLink key={b.id} href={`/futures?banner=${b.id}`} className="next-row">
                       <span className="next-when">
                         다음 {b.lane === "train" ? "육성" : "서포트"} 픽업 · {formatMd(b.start)} 시작
                       </span>
@@ -112,7 +112,7 @@ export function HomePickups({
                       </span>
                       <b>{[...new Set(b.pickups.map((p) => p.card.name))].join(", ") || "픽업 정보 없음"}</b>
                       {b.start === today ? <span className="chip">오늘 12:00 시작</span> : <Live start={b.start} end={b.end} today={today} />}
-                    </Link>
+                    </HoverLink>
                   ),
               )}
             </div>
@@ -125,7 +125,7 @@ export function HomePickups({
               <b>경기</b>
             </div>
             {races.map((e) => (
-              <Link key={e.id} href={`/events#${e.id}`} className={`race${e.start > today + RACE_AHEAD_DAYS ? " race-far" : ""}`}>
+              <HoverLink key={e.id} href={`/events#${e.id}`} className={`race${e.start > today + RACE_AHEAD_DAYS ? " race-far" : ""}`}>
                 <div className="race-body">
                   <b className="race-kind">{e.kindName}</b>
                   <p className="race-name">{e.name}</p>
@@ -149,7 +149,7 @@ export function HomePickups({
                   </span>
                 )}
                 <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
-              </Link>
+              </HoverLink>
             ))}
           </div>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
@@ -251,7 +252,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
               <ul className="fd-picks">
                 {selected.pickups.map((p) => (
                   <li key={p.id}>
-                    <Link href={`/characters/${p.lane === "train" ? "t" : "s"}${p.id}`}>
+                    <HoverLink href={`/characters/${p.lane === "train" ? "t" : "s"}${p.id}`}>
                       <img src={p.art} alt="" loading="lazy" />
                       <span>
                         <small>{p.title}</small>
@@ -264,12 +265,12 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                         {p.isNew && <span className="tag">신규</span>}
                         {p.rate > 0 && <span className="tag">{formatRate(p.rate)}</span>}
                       </span>
-                    </Link>
+                    </HoverLink>
                   </li>
                 ))}
                 {selected.pickupNames.map((p) => (
                   <li key={p.href}>
-                    <Link href={p.href}>
+                    <HoverLink href={p.href}>
                       {p.art ? (
                         <img src={p.art} alt="" loading="lazy" className="fd-pick-old" />
                       ) : (
@@ -285,7 +286,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                         {p.isNew && <span className="tag">신규</span>}
                         <span className="tag">정보 준비 중</span>
                       </span>
-                    </Link>
+                    </HoverLink>
                   </li>
                 ))}
                 {selected.pickups.length === 0 && selected.pickupNames.length === 0 && (

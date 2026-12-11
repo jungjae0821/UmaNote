@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
@@ -282,7 +282,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
             <ul className="chars-grid">
               {list.map((c, i) => (
                 <li key={c.href ?? `${c.lane}${c.id}`}>
-                  <Link href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
+                  <HoverLink href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
                     <span className="art">
                       {c.art ? (
                         <img src={c.art} alt="" loading="lazy" />
@@ -306,7 +306,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
                       {c.name}
                     </b>
                     <small>{c.title}</small>
-                  </Link>
+                  </HoverLink>
                 </li>
               ))}
             </ul>

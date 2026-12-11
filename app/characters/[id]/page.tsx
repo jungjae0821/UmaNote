@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/site";
 import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { Live } from "@/components/Live";
@@ -420,7 +421,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                   const p = b.pickups.find((x) => x.card.id === card.id);
                   return (
                     <li key={b.id}>
-                      <Link href={`/futures?banner=${b.id}`}>
+                      <HoverLink href={`/futures?banner=${b.id}`}>
                         <img src={b.art ?? card.art} alt="" loading="lazy" className={b.art ? undefined : "cd-noart"} />
                         <span className="cd-b-main">
                           <b>
@@ -434,7 +435,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                           </span>
                         </span>
                         {b.end >= today && <Live start={b.start} end={b.end} today={today} />}
-                      </Link>
+                      </HoverLink>
                     </li>
                   );
                 })}
@@ -533,7 +534,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
           <h2 className="section-title">나온 픽업</h2>
           <ul className="panel glass cd-banners">
             <li>
-              <Link href={`/futures?banner=${p.bannerId}`}>
+              <HoverLink href={`/futures?banner=${p.bannerId}`}>
                 {p.bannerArt && <img src={p.bannerArt} alt="" loading="lazy" />}
                 <span className="cd-b-main">
                   <b>
@@ -545,7 +546,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
                   </span>
                 </span>
                 {p.end >= today && <Live start={p.start} end={p.end} today={today} />}
-              </Link>
+              </HoverLink>
             </li>
           </ul>
         </section>

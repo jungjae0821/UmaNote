@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/site";
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { notFound } from "next/navigation";
 import { Live } from "@/components/Live";
 import { formatMdTime, formatFull, todayKr, showEstimate } from "@/lib/dates";
@@ -66,7 +66,7 @@ async function RaceEventBody({ e, course }: { e: GameEvent; course?: Course }) {
           <ul className="panel glass ev-list">
             {sameCourse.map((x) => (
               <li key={x.id} className="evd-same">
-                <Link href={`/events/${x.id}`}>
+                <HoverLink href={`/events/${x.id}`}>
                   <span className={`ev-kind k-${x.kind}`}>{EVENT_KIND_NAME[x.kind]}</span>
                   <b>{x.name}</b>
                   <span className="ev-period">
@@ -74,7 +74,7 @@ async function RaceEventBody({ e, course }: { e: GameEvent; course?: Course }) {
                     {x.race?.weather ? ` · ${WEATHER[x.race.weather]}` : ""}
                     {x.race?.condition ? ` · ${CONDITION[x.race.condition]}` : ""}
                   </span>
-                </Link>
+                </HoverLink>
               </li>
             ))}
           </ul>

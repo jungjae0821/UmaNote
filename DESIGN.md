@@ -113,7 +113,8 @@ components:
 
 ## 5. 깊이
 
-- 유리 패널: `backdrop-filter: saturate(180%) blur(24px)` + 1px glass-line + `0 8px 30px rgba(15,23,42,.12)` 그림자. 그림자는 아래로 내려앉게 위치를 옮긴다.
+- 유리 패널: 반투명 면(glass) + 1px glass-line + `0 8px 30px rgba(15,23,42,.12)` 그림자. 그림자는 아래로 내려앉게 위치를 옮긴다.
+- 실시간 흐림(`backdrop-filter: saturate(180%) blur(24px)`)은 대화상자·모바일 상단 바·계산기 아래 막대·맨 위로 버튼처럼 내용 위에 겹치는 것에만 켠다. 배경이 이미 흐린 그림이라 본문 패널에서는 차이가 거의 없고, 켜면 스크롤이 무거워진다.
 - 배너(히어로)는 그림자를 한 단계 더 크게 (`0 12px 40px`) 둬서 가장 앞에 있는 면으로 보이게 한다.
 - `prefers-reduced-transparency: reduce`이거나 `backdrop-filter`를 지원하지 않으면 유리 면을 불투명 색으로 바꾼다.
 

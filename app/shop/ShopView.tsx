@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
@@ -218,14 +218,14 @@ function ScopeDialog({ item, cards, today, onClose }: { item: ShopItem | null; c
                         <ul className="sd-cards">
                           {shown.map((c) => (
                             <li key={c.id}>
-                              <Link href={`/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} title={`${c.name} ${c.title}`}>
+                              <HoverLink href={`/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} title={`${c.name} ${c.title}`}>
                                 <img src={c.art} alt="" loading="lazy" />
                                 <span>
                                   <SupportTypeIcon type={c.supportType} />
                                   {c.name}
                                 </span>
                                 <small>{c.title}</small>
-                              </Link>
+                              </HoverLink>
                             </li>
                           ))}
                           {shown.length === 0 && <li className="empty">찾는 카드가 없습니다.</li>}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { HoverLink } from "./HoverLink";
 import { useEffect, useState } from "react";
 import { formatMd, formatMdTime, showEstimate } from "@/lib/dates";
 import { readSummary, type PlanSummary } from "@/lib/jewels";
@@ -45,7 +46,7 @@ export function HomeWish({ today: serverToday, serverNow }: { today: number; ser
               const plan = w.startTs > now ? plans.get(w.id) : undefined;
               return (
                 <li key={w.id} className="wish">
-                  <Link href={`/futures?banner=${w.id}`} className="wish-main">
+                  <HoverLink href={`/futures?banner=${w.id}`} className="wish-main">
                     <span className="wish-faces">
                       {w.faces.slice(0, 2).map((f) => (
                         <img key={f} src={f} alt="" loading="lazy" />
@@ -59,7 +60,7 @@ export function HomeWish({ today: serverToday, serverNow }: { today: number; ser
                         {showEstimate(w.estimated, w.start) && " · 날짜 예상"}
                       </span>
                     </span>
-                  </Link>
+                  </HoverLink>
                   <Live start={w.start} end={w.end} today={today} startTs={w.startTs} endTs={w.endTs} />
                   {w.startTs > now && (
                     <p className="wish-calc">

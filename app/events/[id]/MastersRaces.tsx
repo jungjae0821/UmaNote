@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { SkillCard } from "@/components/SkillCard";
 import { statArt } from "@/lib/art";
 import { getSkillsByJpName, type Skill } from "@/lib/cardDetail";
@@ -108,9 +108,9 @@ function RaceCard({ race, byName, byJp }: { race: Race; byName: Map<string, Card
           return (
             <li key={i} className={i === 0 ? "main" : undefined}>
               {r.card ? (
-                <Link href={cardHref(r.card)} className="evd-face">
+                <HoverLink href={cardHref(r.card)} className="evd-face">
                   {face}
-                </Link>
+                </HoverLink>
               ) : (
                 <span className="evd-face" aria-hidden />
               )}

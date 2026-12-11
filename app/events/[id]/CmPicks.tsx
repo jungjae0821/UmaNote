@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import type { Card } from "@/lib/gametora";
 import cmPicks from "@/lib/data/cmPicks.json";
 
@@ -23,7 +23,7 @@ export function CmPicks({ entry, train }: { entry: Entry; train: Map<number, Car
       <h2 className="section-title">추천 우마무스메</h2>
       <div className="panel glass evd-picks">
         {picks.map(({ card, style }) => (
-          <Link key={card.id} href={cardHref(card)} className="evd-pick">
+          <HoverLink key={card.id} href={cardHref(card)} className="evd-pick">
             <span className="evd-face">
               <img src={card.art} alt="" loading="lazy" />
             </span>
@@ -32,7 +32,7 @@ export function CmPicks({ entry, train }: { entry: Entry; train: Map<number, Car
               <b>{card.name}</b>
             </span>
             <span className="tag">{style}</span>
-          </Link>
+          </HoverLink>
         ))}
       </div>
       <p className="evd-source">

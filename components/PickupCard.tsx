@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "./HoverLink";
 import { formatRate } from "@/lib/gachaPool";
 import type { Card } from "@/lib/gametora";
 import { SupportTypeIcon } from "./SupportTypeIcon";
@@ -24,17 +24,17 @@ export function PickupCard({
   const badgeText = badge ?? (card.lane === "support" ? RARITY.support[card.rarity] : undefined);
   return (
     <figure className="ccard">
-      <Link href={cardHref(card)} className="art">
+      <HoverLink href={cardHref(card)} className="art">
         <img src={card.art} alt="" loading="lazy" />
         {badgeText && <span className="badge">{badgeText}</span>}
-      </Link>
+      </HoverLink>
       <small title={card.title}>
         {isNew && <em className="new">신규 </em>}
         {card.title}
       </small>
       <b>
         <SupportTypeIcon type={card.supportType} />
-        <Link href={cardHref(card)}>{card.name}</Link>
+        <HoverLink href={cardHref(card)}>{card.name}</HoverLink>
       </b>
       <div className="tags">
         <span className={`tag ${card.lane}`}>{card.lane === "train" ? "육성" : "서포트"}</span>
