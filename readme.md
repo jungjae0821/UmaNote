@@ -423,7 +423,7 @@ npm run dev
 
 ## 스냅샷 자동 갱신
 
-오라클 서버의 `uma-note-sync.timer`(원본 `scripts/oracle/`)가 매일 **한국시간 13시**(일본 12시 신규 가챠·공지가 올라오고 사이트 12시 갱신이 끝난 뒤)에 `lib/data`를 다시 만듭니다. 서버에서 `sudo systemctl start uma-note-sync`로 바로 돌리고, `journalctl -u uma-note-sync`로 결과를 봅니다.
+오라클 서버의 `uma-note-sync.timer`(원본 `scripts/oracle/`)가 매일 **한국시간 0시·6시·12시·18시**에 `lib/data`를 다시 만듭니다. 서버에서 `sudo systemctl start uma-note-sync`로 바로 돌리고, `journalctl -u uma-note-sync`로 결과를 봅니다.
 
 1. 보상 시트 엑셀 내보내기 → `import-sheet-rewards.py` (`sheetRewards.json`)
 2. 일본 마스터 DB 내려받기 → `extract-event-rewards.mjs` (`eventMaster.json`)

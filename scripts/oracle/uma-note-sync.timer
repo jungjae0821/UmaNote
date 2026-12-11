@@ -1,7 +1,7 @@
 [Unit]
-Description=UmaNote 스냅샷 자동 갱신 (매일 한국시간 13시)
+Description=UmaNote 스냅샷 자동 갱신 (한국시간 0시·6시·12시·18시)
 [Timer]
-OnCalendar=*-*-* 13:00:00 Asia/Seoul
+OnCalendar=*-*-* 00,06,12,18:00:00 Asia/Seoul
 Persistent=true
 [Install]
 WantedBy=timers.target
