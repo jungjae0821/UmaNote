@@ -33,7 +33,7 @@ export function SimulatorHead({ current }: { current: Lane | "stepup" }) {
 
 /**
  * bannerId가 없거나 맞는 배너가 없으면 진행 중인 배너를 고른다.
- * 픽업은 시작일 12:00에 바뀌므로 날짜가 아니라 시각으로 판정한다 (페이지는 0시·12시에 다시 그려진다)
+ * 픽업은 시작일 12:00에 바뀌므로 날짜가 아니라 시각으로 판정한다 (페이지는 0시·6시·12시·18시에 다시 그려진다)
  */
 export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId: number | null }) {
   const today = todayKr();

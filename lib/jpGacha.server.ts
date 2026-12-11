@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { logFailure } from "./fetchJson";
 import { mergeJpBanners, missingRegularPickups, parseGachaNotices, pickupKey, type JpBanner, type JpRawBanner, type OfficialGacha, type OfficialNotice, type UmapyoiGacha } from "./jpGacha";
 
-/** 일본서버 가챠 자료를 묶는 캐시 태그. /api/revalidate가 한국시간 0시·12시에 비운다 */
+/** 일본서버 가챠 자료를 묶는 캐시 태그. /api/revalidate가 한국시간 0시·6시·12시·18시에 비운다 */
 export const JP_GACHA_TAG = "jp-gacha";
 
 const GAMETORA = "https://gametora.com/data";

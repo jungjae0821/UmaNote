@@ -20,7 +20,7 @@ import operatorSnapshot from "./data/operatorRewards.json";
 import { futureScenarioRewards } from "./futureCampaignRewards";
 import { g1NoticeIncomes } from "./g1Campaign";
 
-// 0시·12시 스케줄이 DAILY_REFRESH_TAG로 비운다
+// 0시·6시·12시·18시 스케줄이 DAILY_REFRESH_TAG로 비운다
 const REVALIDATE = DAILY_REFRESH_SECONDS;
 type Mission = { id: number; itemId: number; itemNumber: number; originalText?: string; startDate?: number; endDate?: number; subMissions?: Mission[] };
 type Group = { eventId?: number; eventOriginal?: string; startDate?: number; endDate?: number; missions: Mission[] };

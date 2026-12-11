@@ -8,8 +8,8 @@ import { ShopView } from "./ShopView";
 import "./shop.css";
 
 export const metadata: Metadata = pageMeta("패키지", "우마무스메 한국서버 유료 선택권 팩과 확정 가챠 패키지 목록입니다.", "/shop");
-// 날짜가 바뀌는 한국시간 0시·12시에는 /api/revalidate가 비운다
-export const revalidate = 43200;
+// 날짜가 바뀌는 한국시간 0시·6시·12시·18시에는 /api/revalidate가 비운다
+export const revalidate = 21600;
 
 export default async function ShopPage() {
   // 상품정보에는 사는 상품만 둔다. 미션·선물로 받는 무료 선택권·확정권은 스냅샷에만 남긴다

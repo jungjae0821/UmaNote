@@ -113,12 +113,12 @@ const liveOverlay = unstable_cache(
     }
   },
   ["shop-overlay-v4"],
-  // 일본서버 가챠 자료와 함께 한국시간 0시·12시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
+  // 일본서버 가챠 자료와 함께 한국시간 0시·6시·12시·18시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );
 
 /**
- * 상품정보·셀렉트 스텝업. 스냅샷(npm run sync:shop)에 0시·12시 자동 갱신으로 받은 새 공지·한국 일정·선택권 시트를 덧씌운다.
+ * 상품정보·셀렉트 스텝업. 스냅샷(npm run sync:shop)에 0시·6시·12시·18시 자동 갱신으로 받은 새 공지·한국 일정·선택권 시트를 덧씌운다.
  * 갱신에 실패하면 스냅샷만 쓴다
  */
 export async function getShopData(): Promise<{ items: ShopItem[]; stepUps: StepUp[] }> {
@@ -133,7 +133,7 @@ export async function getShopData(): Promise<{ items: ShopItem[]; stepUps: StepU
   return { items, stepUps };
 }
 
-/** 흑우팩 판매 목록. 0시·12시 자동 갱신으로 읽은 시트를 쓰고, 못 읽었으면 스냅샷을 쓴다 */
+/** 흑우팩 판매 목록. 0시·6시·12시·18시 자동 갱신으로 읽은 시트를 쓰고, 못 읽었으면 스냅샷을 쓴다 */
 export async function getJewelPacks(): Promise<JewelPackSale[]> {
   const o = await liveOverlay();
   return o?.jewelPacks ?? JEWEL_PACKS;

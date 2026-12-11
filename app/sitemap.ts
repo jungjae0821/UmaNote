@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 import { getCards, getEvents, hasEventDetail } from "@/lib/gametora";
 import { SITE_URL } from "@/lib/site";
 
-// 카드·이벤트 목록이 바뀌는 0시·12시 갱신 주기에 맞춘다
-export const revalidate = 43200;
+// 카드·이벤트 목록이 바뀌는 0시·6시·12시·18시 갱신 주기에 맞춘다
+export const revalidate = 21600;
 
 const STATIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
