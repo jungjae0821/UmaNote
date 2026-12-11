@@ -1,0 +1,21 @@
+import { cleanSubscription, pushConfigured, removeSubscription, saveSubscription } from "@/lib/push.server";
+
+export const dynamic = "force-dynamic";
+
+/** 알림 켜기: 브라우저가 만든 푸시 구독을 저장한다 */
+export async function POST(request: Request) {
+  if (!pushConfigured()) return Response.json({ ok: false, error: "알림 기능이 아직 설정되지 않았습니다" }, { status: 503 });
+  const sub = cleanSubscription(await request.json().catch(() => null));
+  if (!sub) return Response.json({ ok: false }, { status: 400 });
+  await saveSubscription(sub);
+  return Response.json({ ok: true });
+}
+
+/** 알림 끄기: 엔드포인트만 받아 지운다 */
+export async function DELETE(request: Request) {
+  if (!pushConfigured()) return Response.json({ ok: false }, { status: 503 });
+  const body = (await request.json().catch(() => null)) as { endpoint?: unknown } | null;
+  if (typeof body?.endpoint !== "string" || body.endpoint.length > 1000) return Response.json({ ok: false }, { status: 400 });
+  await removeSubscription(body.endpoint);
+  return Response.json({ ok: true });
+}
