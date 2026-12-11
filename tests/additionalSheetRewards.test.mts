@@ -74,3 +74,13 @@ test("같은 날 같은 금액인 다른 운영 선물과 파카라이브를 삭
   const applied = applyAdditionalSheetRewards(unrelated);
   for (const income of unrelated) assert.deepEqual(applied.find(i => i.id === income.id), income);
 });
+
+test("5주년 기념 상점은 시트에 없는 제1·3탄 티켓을 남기고 제2탄은 한 번만 센다", () => {
+  const shops = applyAdditionalSheetRewards(supplementalIncomes()).filter(r => /5th Anniversary.*기념 숍|^5주년.*교환소/.test(r.name) && !/5\.5th/.test(r.name) && !/4\.5th|3\.5th/.test(r.name));
+  const tickets = (id: string) => { const r = shops.find(x => x.id === id); return r && [r.trainTickets, r.supportTickets]; };
+  assert.deepEqual(tickets("5주년-friend-shop"), [2, 2]);
+  assert.deepEqual(tickets("5주년-money-tickets"), [0, 0]); // 일반 티켓은 시트 행이 세고 확정권만 남는다
+  assert.deepEqual(tickets("sheet-campaign-176"), [2, 2]);
+  assert.deepEqual(tickets("5주년-money-tickets-3"), [1, 1]);
+  assert.equal(shops.reduce((n, r) => n + r.supportTickets, 0), 5);
+});

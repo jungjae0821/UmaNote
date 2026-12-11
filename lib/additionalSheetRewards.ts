@@ -36,10 +36,8 @@ function covers(i: Income, r: typeof rows[number]): boolean {
   }
   if (a && r.role === "mission" && a === other && /mission|limited/.test(category)) return phase(i.name) === phase(r.name);
   if (a && /기념 쥬얼/.test(r.name) && (i.source === "gift" || /anniversary-gift/.test(category))) return (a === other || (category === "anniversary-gift" && delta <= 1)) && i.free === 3000;
-  if (r.role === "shop" && a && /event-shop|^shop$/.test(category) && /교환소|주년|Anniversary/.test(i.name)) {
-    const campaign = rows.filter(x => anniversary(x.name) === a);
-    return day(i) >= Math.min(...campaign.map(x => x.startJp)) - 1 && day(i) <= Math.max(...campaign.map(x => x.startJp)) + 1;
-  }
+  // 시트에 기념 숍 행이 없는 탄(5주년 제1·3탄)은 직접 넣은 교환분을 남기도록, 같은 날 여는 탄끼리만 겹친 것으로 본다
+  if (r.role === "shop" && a && /event-shop|^shop$/.test(category) && /교환소|주년|Anniversary/.test(i.name)) return delta <= 1;
   if (r.role === "shop" && rf === "money-shop" && /^event-shop-1002/.test(i.id) && delta <= 1) return true;
   if (r.role === "raid") {
     if (category === "raid-community") return false;
