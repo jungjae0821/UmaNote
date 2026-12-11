@@ -24,7 +24,7 @@ test("일본 특별 로그인 신규 ID·다중 보상은 수동 스냅샷 갱�
   assert.equal(rows[0].rainbowShards, 1);
   assert.equal(rows[0].supportTickets, 2);
   assert.equal(rows[1].startKr, day + SERVER_GAP_DAYS + 2);
-  assert.equal(plan({ ...base, target: day + SERVER_GAP_DAYS + 2, incomes: rows }).giftFree, 150);
+  assert.equal(plan({ ...base, target: day + SERVER_GAP_DAYS + 1, incomes: rows }).giftFree, 150);
 });
 
 test("일반 로그인·컴백·상시 미션·무기한 계정 보상은 새 자동 수집에 섞지 않는다", () => {

@@ -28,11 +28,12 @@ const base: PlanInput = {
   incomes: [],
 };
 
-test("오늘부터 목표 시작 전날까지 데일리 미션 쥬얼을 모은다", () => {
+test("오늘부터 목표 시작일 당일까지 데일리 미션 쥬얼을 모은다", () => {
   const p = plan({ ...base, free: 1000 });
   assert.equal(p.days, 30);
-  assert.equal(p.daily, 1500);
-  assert.equal(p.free, 2500 + 440);
+  assert.equal(p.dailyDays, 31);
+  assert.equal(p.daily, 1550);
+  assert.equal(p.free, 2550 + 440);
 });
 
 test("오늘 시작한 보상과 목표 시작일 이후 보상은 넣지 않는다", () => {
@@ -49,9 +50,16 @@ test("오늘 시작한 보상과 목표 시작일 이후 보상은 넣지 않는
   assert.equal(p.supportTickets, 2);
 });
 
+test("목표 시작일 당일의 로그인 보너스·운영 선물은 넣고 이벤트·미션·대회는 뺀다", () => {
+  const sources = ["login", "gift", "limited", "story", "cm", "legend", "loh"] as const;
+  const p = plan({ ...base, incomes: sources.map((source) => ({ ...income(source, 130, 100), source })) });
+  assert.deepEqual(p.incomes.map((i) => i.id).sort(), ["gift", "login"]);
+  assert.equal(p.giftFree, 200);
+});
+
 test("월정액은 30일마다 유료 500, 매일 무료 50", () => {
   const p = plan({ ...base, target: 131, monthly: true });
-  assert.equal(p.monthlyFree, 31 * 50);
+  assert.equal(p.monthlyFree, 32 * 50);
   assert.equal(p.monthlyPaid, 1000);
 });
 
@@ -128,6 +136,8 @@ test("팀 경기장은 사이에 낀 월요일마다 클래스 보상", () => {
   assert.equal(mondaysBetween(3, 12), 2);
   const p = plan({ ...base, today: 3, target: 12, teamClass: 6 });
   assert.equal(p.teamTrials, 500);
+  // 목표 시작일이 월요일이면 그날 05:00 지급분도 넣고, 오늘이 월요일이면 뺀다
+  assert.equal(plan({ ...base, today: 4, target: 11, teamClass: 6 }).teamWeeks, 1);
 });
 
 test("대회 보상은 고른 단계대로, 챔피언스 미팅은 끝나는 날 기준", () => {
@@ -192,9 +202,9 @@ test("트레이너 메달 교환은 티켓 없이 매달 무지개·금 결정 �
 test("오늘 데일리를 이미 받았으면 데일리·월정액 일일 지급을 하루 덜 센다", () => {
   const p = plan({ ...base, monthly: true, todayDailyDone: true });
   assert.equal(p.days, 30);
-  assert.equal(p.dailyDays, 29);
-  assert.equal(p.daily, 29 * 50);
-  assert.equal(p.monthlyFree, 29 * 50);
+  assert.equal(p.dailyDays, 30);
+  assert.equal(p.daily, 30 * 50);
+  assert.equal(p.monthlyFree, 30 * 50);
 });
 
 test("서클 월간 보상은 사이에 낀 매달 1일마다 랭크 보상", () => {
