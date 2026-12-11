@@ -1,6 +1,6 @@
 import { BOARDS, CAFE, boardPosts, parseBoard, postUrl } from "@/lib/cafeNotices";
 import { todayIso } from "@/lib/cafeNotices.server";
-import { KIND_TITLE, articleText, findSchedule, noticeKind, pushBody } from "@/lib/maintenancePush";
+import { articleText, findSchedule, noticeKind, pushMessage } from "@/lib/maintenancePush";
 import { getLastNoticeId, pushConfigured, sendToAll, setLastNoticeId } from "@/lib/push.server";
 
 export const dynamic = "force-dynamic";
@@ -41,10 +41,10 @@ export async function GET(request: Request) {
     if (kind) {
       // 본문을 못 읽으면 다음 번에 다시 시도하도록 기록을 이 글 앞에서 멈춘다
       const html = await cafeHtml(postUrl(FLDID, post.dataid));
-      const body = pushBody(kind, findSchedule(articleText(html)), post.title);
+      const { title, body } = pushMessage(kind, findSchedule(articleText(html)), post.title);
       // 보내기 전에 먼저 적어 둔다. 보내다 죽어도 같은 알림이 두 번 가지 않게
       await setLastNoticeId(post.dataid);
-      const sent = await sendToAll({ title: KIND_TITLE[kind], body, url: post.url, tag: `notice-${post.dataid}` });
+      const sent = await sendToAll({ title, body, url: post.url, tag: `notice-${post.dataid}` });
       results.push({ dataid: post.dataid, title: post.title, body, ...sent });
     }
   }

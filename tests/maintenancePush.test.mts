@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { articleText, findSchedule, noticeKind, pushBody } from "../lib/maintenancePush.ts";
+import { articleText, findSchedule, noticeKind, pushBody, pushMessage } from "../lib/maintenancePush.ts";
 
 const TAIL = "자세한 내용은 공지를 확인해주세요.";
 
@@ -58,4 +58,14 @@ test("본문에서 일시를 못 읽으면 제목의 날짜만 쓴다", () => {
   assert.equal(findSchedule("내용이 바뀌었습니다"), null);
   assert.equal(pushBody("maintenance", null, "12월 13일(일) 점검 안내"), `12월 13일 점검 예정입니다. ${TAIL}`);
   assert.equal(pushBody("noMaintenance", null, "12월 3일(목) 무점검 업데이트 안내"), `12월 3일 무점검 업데이트 진행 예정입니다. ${TAIL}`);
+});
+
+test("제목은 고정 문구, 본문 앞에 종류를 붙인다", () => {
+  const s = { start: { month: 12, day: 13, hour: 12, minute: 0 }, end: { month: 12, day: 13, hour: 16, minute: 0 } };
+  assert.deepEqual(pushMessage("maintenance", s, ""), {
+    title: "우마노트에서 알려드립니다.",
+    body: `[점검 예정] 12월 13일 12시부터 16시까지 점검 예정입니다. ${TAIL}`,
+  });
+  assert.equal(pushMessage("emergency", s, "").body.startsWith("[임시 점검 예정] "), true);
+  assert.equal(pushMessage("noMaintenance", s, "").body.startsWith("[무점검 업데이트 예정] 12월 13일 12시에"), true);
 });

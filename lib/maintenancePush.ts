@@ -3,7 +3,11 @@
 
 export type NoticeKind = "noMaintenance" | "maintenance" | "emergency";
 
-export const KIND_TITLE: Record<NoticeKind, string> = {
+/** 알림 제목. iOS는 그 아래에 "from 우마노트"를 따로 붙이고, 이 줄은 지울 수 없다 */
+export const PUSH_TITLE = "우마노트에서 알려드립니다.";
+
+/** 본문 앞에 붙이는 종류 표시. 제목만으로는 무슨 알림인지 모르니 "[점검 예정] …"으로 알린다 */
+export const KIND_LABEL: Record<NoticeKind, string> = {
   noMaintenance: "무점검 업데이트 예정",
   maintenance: "점검 예정",
   emergency: "임시 점검 예정",
@@ -103,4 +107,9 @@ export function pushBody(kind: NoticeKind, schedule: Schedule | null, title: str
   if (!end) return `${from} 점검 예정입니다. ${TAIL}`;
   const to = sameDay(start, end) ? hourText(end) : `${dayText(end)} ${hourText(end)}`;
   return `${from} ${to}까지 점검 예정입니다. ${TAIL}`;
+}
+
+/** 푸시로 보낼 제목과 본문. 본문은 "[점검 예정] 12월 13일 12시부터 16시까지 점검 예정입니다. …" 꼴이다 */
+export function pushMessage(kind: NoticeKind, schedule: Schedule | null, title: string) {
+  return { title: PUSH_TITLE, body: `[${KIND_LABEL[kind]}] ${pushBody(kind, schedule, title)}` };
 }
