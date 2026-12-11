@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { formatMd, formatMdTime, monthOf, relative, showEstimate } from "@/lib/dates";
 import { Live } from "@/components/Live";
@@ -46,9 +46,9 @@ function Faces({ label, cards }: { label: string; cards: MiniCard[] }) {
     <div className="ev-faces">
       <span>{label}</span>
       {cards.map((c) => (
-        <Link key={c.id} href={href(c)} title={c.name}>
+        <HoverLink key={c.id} href={href(c)} title={c.name}>
           <img src={c.art} alt={c.name} loading="lazy" />
-        </Link>
+        </HoverLink>
       ))}
     </div>
   );
@@ -111,9 +111,9 @@ export function EventsView({ events, today: serverToday }: { events: ViewEvent[]
         <span className={`ev-kind k-${e.kind}`}>{KIND_NAME[e.kind]}</span>
         <div className="ev-main">
           {e.detail ? (
-            <Link href={`/events/${e.id}`} className="ev-link">
+            <HoverLink href={`/events/${e.id}`} className="ev-link">
               <b>{e.name}</b>
-            </Link>
+            </HoverLink>
           ) : (
             <b>{e.name}</b>
           )}
@@ -157,7 +157,7 @@ export function EventsView({ events, today: serverToday }: { events: ViewEvent[]
                   <span className={`ev-kind k-${e.kind}`}>{KIND_NAME[e.kind]}</span>
                   <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
                 </div>
-                <h3>{e.detail ? <Link href={`/events/${e.id}`} className="ev-link">{e.name}</Link> : e.name}</h3>
+                <h3>{e.detail ? <HoverLink href={`/events/${e.id}`} className="ev-link">{e.name}</HoverLink> : e.name}</h3>
                 <p className="ev-period">
                   {formatMdTime(e.startTs)} ~ {formatMdTime(e.endTs)}
                 </p>

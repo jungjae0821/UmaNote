@@ -6,8 +6,6 @@
 }
 .sim-select .input {
   background-color: var(--glass);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
 }
 /* 배너 → 뽑기(천장 포함) → 기록 순으로 위에서 아래로 읽힌다 */
 .sim {

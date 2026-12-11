@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HoverLink } from "@/components/HoverLink";
 import { Live } from "@/components/Live";
 import { statArt } from "@/lib/art";
 import { formatMdTime } from "@/lib/dates";
@@ -11,9 +11,9 @@ const cardHref = (c: Card) => `/characters/${c.lane === "train" ? "t" : "s"}${c.
 function Face({ card }: { card?: Card }) {
   if (!card) return <span className="evd-face" aria-hidden />;
   return (
-    <Link href={cardHref(card)} className="evd-face">
+    <HoverLink href={cardHref(card)} className="evd-face">
       <img src={card.art} alt="" loading="lazy" />
-    </Link>
+    </HoverLink>
   );
 }
 

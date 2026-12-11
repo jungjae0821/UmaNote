@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { HoverLink } from "./HoverLink";
 import { Fragment } from "react";
 import { formatMd } from "@/lib/dates";
 import type { SupportType } from "@/lib/gametora";
@@ -119,7 +119,7 @@ export function HomeOther({
           </div>
         )}
         {otherRows.map((e) => (
-          <Link key={e.id} href={e.href} className="row">
+          <HoverLink key={e.id} href={e.href} className="row">
             <b className="row-label">{e.kindName}</b>
             <div>
               <p className="row-name">{e.name}</p>
@@ -128,10 +128,10 @@ export function HomeOther({
               </p>
             </div>
             <Live start={e.start} end={e.end} today={today} startTs={e.startTs} endTs={e.endTs} />
-          </Link>
+          </HoverLink>
         ))}
         {freeRows.map((b) => (
-          <Link key={b.id} href={`/futures?banner=${b.id}`} className="row">
+          <HoverLink key={b.id} href={`/futures?banner=${b.id}`} className="row">
             <b className="row-label">무료 뽑기</b>
             <Faces urls={b.faces} />
             <div>
@@ -141,7 +141,7 @@ export function HomeOther({
               </p>
             </div>
             <Live start={b.start} end={b.end} today={today} startTs={b.startTs} endTs={b.endTs} />
-          </Link>
+          </HoverLink>
         ))}
       </div>
     </section>

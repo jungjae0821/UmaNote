@@ -172,10 +172,19 @@ html[data-nav="collapsed"] {
 
 .glass {
   background: var(--glass);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow);
+  /* 흐림을 켜던 때처럼 안쪽 위치 기준과 겹침 순서를 패널마다 따로 둔다 */
+  contain: layout;
+}
+/* 실시간 흐림은 스크롤·눈처럼 화면이 움직일 때마다 다시 계산돼 무겁다. 배경(.wash)은 이미 흐린 그림이라
+   그 위의 패널에는 켜지 않고, 글자나 그림 위로 겹쳐 떠오르는 것에만 켠다 */
+dialog.glass,
+.topbar.glass,
+.calc-sticky.glass,
+.scroll-top.glass {
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -188,6 +197,11 @@ html[data-nav="collapsed"] {
   .glass,
   .side-nav {
     background: var(--solid);
+  }
+  dialog.glass,
+  .topbar.glass,
+  .calc-sticky.glass,
+  .scroll-top.glass {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -320,8 +334,6 @@ html[data-nav="collapsed"] {
   border-radius: 12px;
   background: var(--glass);
   border: 1px solid var(--glass-line);
-  backdrop-filter: var(--blur);
-  -webkit-backdrop-filter: var(--blur);
 }
 .seg button,
 .seg a {
