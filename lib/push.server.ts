@@ -1,30 +1,14 @@
 import "server-only";
 import webpush from "web-push";
 import { SITE_URL } from "./site";
+import { redis, redisConfigured } from "./redis.server";
 
-/** 푸시 구독 저장소. Vercel 마켓플레이스의 Upstash Redis를 REST로 쓴다(SDK 없이 fetch 한 번).
- * Vercel에서 연결하면 KV_REST_API_URL·KV_REST_API_TOKEN이, Upstash에서 바로 받으면 UPSTASH_REDIS_REST_* 가 들어온다 */
-const REDIS_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-
+/** 푸시 구독 저장소(Upstash Redis) */
 const SUBS_KEY = "push:subs";
 const LAST_KEY = "push:lastNoticeId";
 
 export function pushConfigured() {
-  return Boolean(REDIS_URL && REDIS_TOKEN && process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
-}
-
-async function redis<T = unknown>(...command: (string | number)[]): Promise<T> {
-  if (!REDIS_URL || !REDIS_TOKEN) throw new Error("Redis 환경변수가 없음");
-  const res = await fetch(REDIS_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}` },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-  const json = (await res.json()) as { result?: T; error?: string };
-  if (!res.ok || json.error) throw new Error(`Redis ${command[0]}: ${json.error ?? res.status}`);
-  return json.result as T;
+  return redisConfigured() && Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY);
 }
 
 export type StoredSubscription = { endpoint: string; keys: { p256dh: string; auth: string } };
