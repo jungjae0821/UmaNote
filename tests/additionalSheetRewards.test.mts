@@ -44,8 +44,8 @@ test("주년 로그인은 시트의 일차별 지급일로 교체하고 수동 �
   const day = output.find(r => r.id === "sheet-campaign-115")!.startKr;
   const gifts = [...output, ...giftIncomes()].filter(r => r.source === "gift" && r.startKr === day && r.free === 3000);
   assert.equal(gifts.length, 1);
-  const input: PlanInput = { today: countdown[0].startKr - 1, target: countdown[0].startKr + 2, paid: 0, free: 0, trainTickets: 0, supportTickets: 0, monthly: false, pass: "none", teamClass: 0, incomes: countdown };
-  assert.equal(plan(input).giftFree, 300); // Only the first two days, never the whole campaign up front.
+  const input: PlanInput = { today: countdown[0].startKr - 1, target: countdown[0].startKr + 1, paid: 0, free: 0, trainTickets: 0, supportTickets: 0, monthly: false, pass: "none", teamClass: 0, incomes: countdown };
+  assert.equal(plan(input).giftFree, 300); // Only the first two days (including the target day), never the whole campaign up front.
 });
 
 test("기타 점검·콜라보·협동·확정권은 기존 지급분과 중복하지 않는다", () => {

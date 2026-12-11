@@ -15,15 +15,15 @@ const base: Omit<PlanInput, "target"> = {
 };
 
 test("앞 픽업에서 쓴 쥬얼을 빼고 다음 픽업을 계산한다", () => {
-  // 101일: 데일리 1일 50 → 30,050. 200회 = 30,000 쥬얼
+  // 101일: 데일리 2일(오늘·시작일) 100 → 30,100. 200회 = 30,000 쥬얼
   const [a, b] = planTargets({ ...base, free: 30_000 }, [
     { start: 101, lane: "train", paidOnly: false, pulls: 200 },
     { start: 111, lane: "support", paidOnly: false, pulls: 200 },
   ]);
   assert.equal(a.available, 200);
   assert.equal(a.pulled, 200);
-  assert.equal(a.after.free, 50);
-  // 111일 총량 30,000 + 데일리 11일 550 + 로그인 1주 (plan 결과 사용) - 30,000
+  assert.equal(a.after.free, 100);
+  // 111일 총량 30,000 + 데일리 12일 600 + 로그인 1주 (plan 결과 사용) - 30,000
   assert.equal(b.before.free, b.plan.free - 30_000);
   assert.equal(b.shortPulls, 200 - b.available);
   assert.equal(b.shortJewels, b.shortPulls * 150 - (b.before.free % 150));
@@ -35,13 +35,13 @@ test("레인 티켓을 먼저 쓰고 쥬얼은 무료부터 쓴다", () => {
     { start: 101, lane: "support", paidOnly: false, pulls: 4 },
   ]);
   assert.equal(a.fromTickets, 5);
-  // 5회 × 150 = 750: 무료 350(300+데일리 50) 다 쓰고 유료 400
+  // 5회 × 150 = 750: 무료 400(300+데일리 2일 100) 다 쓰고 유료 350
   assert.equal(a.after.free, 0);
-  assert.equal(a.after.paid, 2600);
+  assert.equal(a.after.paid, 2650);
   assert.equal(a.after.trainTickets, 0);
   assert.equal(a.after.supportTickets, 4);
   assert.equal(b.fromTickets, 4);
-  assert.equal(b.after.paid, 2600);
+  assert.equal(b.after.paid, 2650);
 });
 
 test("유료 전용 픽업은 유료 쥬얼만 쓰고 티켓은 남긴다", () => {
@@ -69,11 +69,11 @@ test("픽업 무료 뽑기를 가장 먼저 쓰고, 남은 무료 뽑기는 다�
     { start: 101, lane: "support", paidOnly: false, pulls: 105, freePulls: 100 },
     { start: 101, lane: "support", paidOnly: false, pulls: 0, freePulls: 0 },
   ]);
-  // 101일: 1,550 쥬얼 → 10회, 티켓 3장, 무료 100회
+  // 101일: 1,600 쥬얼 → 10회, 티켓 3장, 무료 100회
   assert.equal(a.available, 113);
   assert.equal(a.fromFree, 100);
   assert.equal(a.fromTickets, 3);
-  assert.equal(a.after.free, 1550 - 2 * 150);
+  assert.equal(a.after.free, 1600 - 2 * 150);
   assert.equal(a.after.supportTickets, 0);
   assert.equal(b.freePulls, 0);
   assert.equal(b.available, Math.floor(b.before.free / 150));

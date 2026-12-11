@@ -433,7 +433,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
               찜한 픽업 {wishAddable.length}개 추가
             </button>
           )}
-          <p className="calc-daily">고른 픽업을 날짜순으로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼고 다음 픽업을 계산합니다. 뽑을 때는 그 픽업의 무료 뽑기, 티켓, 무료 쥬얼, 유료 쥬얼 순서로 씁니다. 0회로 두면 쓰지 않고 그날까지 모이는 양만 봅니다.</p>
+          <p className="calc-daily">고른 픽업을 날짜순으로 돌린다고 보고, 앞 픽업에서 쓴 쥬얼과 티켓을 빼고 다음 픽업을 계산합니다. 뽑을 때는 그 픽업의 무료 뽑기, 티켓, 무료 쥬얼, 유료 쥬얼 순서로 씁니다. 0회로 두면 쓰지 않고 그날까지 모이는 양만 봅니다. 픽업은 12:00에 열리므로 시작일 05:00에 초기화되는 데일리 미션까지 받은 것으로 계산합니다.</p>
         </section>
       </form>
 
@@ -578,6 +578,15 @@ function Result({
   const ticketsAvail = target.paidOnly ? 0 : target.lane === "train" ? b.trainTickets : b.supportTickets;
   const pulls = { total: step.available, fromFree: step.freePulls, fromTickets: ticketsAvail, fromJewels: step.available - step.freePulls - ticketsAvail };
   const ceilingGap = CEILING - pulls.total;
+  // 1회 값이 안 되게 남은 쥬얼은 천장까지 더 모을 양에서 뺀다
+  const ceilingJewels = ceilingGap * JEWELS_PER_PULL - ((target.paidOnly ? b.paid : b.free + b.paid) % JEWELS_PER_PULL);
+  // 계획한 횟수에 쓰는 것. 티켓을 먼저 쓰고 모자란 만큼만 쥬얼을 쓴다
+  const jewelCost = (step.pulled - step.fromFree - step.fromTickets) * JEWELS_PER_PULL;
+  const costs = [
+    step.fromFree > 0 && `무료 뽑기 ${num(step.fromFree)}회`,
+    step.fromTickets > 0 && `${LANE_NAME[target.lane]} 티켓 ${num(step.fromTickets)}장`,
+    jewelCost > 0 && `쥬얼 ${num(jewelCost)}개`,
+  ].filter(Boolean);
   const legend = p.incomes.filter((i) => i.source === "legend");
   const legendFree = legend.reduce((a, i) => a + i.free, 0);
   const legendWins = legend.filter((i) => i.free > 0).length;
@@ -655,18 +664,19 @@ function Result({
       <p className="res-how">
         {target.paidOnly
           ? `유료 쥬얼 전용 · 유료 쥬얼 ${num(b.paid)}개로만 계산`
-          : `${pulls.fromFree > 0 ? `무료 뽑기 ${num(pulls.fromFree)}회 + ` : ""}쥬얼 ${num(pulls.fromJewels)}회 + ${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장`}
+          : `${pulls.fromFree > 0 ? `무료 뽑기 ${num(pulls.fromFree)}회 + ` : ""}${LANE_NAME[target.lane]} 티켓 ${num(pulls.fromTickets)}장 + 쥬얼 ${num(pulls.fromJewels)}회`}
       </p>
       {planned > 0 && (
         <p className={`res-plan${step.shortPulls > 0 ? " short" : ""}`}>
           {step.shortPulls > 0
             ? `계획 ${num(planned)}회 중 ${num(step.pulled)}회 가능 · 쥬얼 ${num(step.shortJewels)}개 부족`
             : `계획 ${num(planned)}회를 돌린 뒤 쥬얼 ${num(step.after.free + step.after.paid)}개 남음`}
+          {costs.length > 0 && ` · ${costs.join(" + ")} 사용`}
         </p>
       )}
       <p className="res-ceil">
         {ceilingGap > 0
-          ? `천장 ${CEILING}회까지 ${num(ceilingGap)}회 부족 · 쥬얼 ${num(ceilingGap * JEWELS_PER_PULL)}개 더 필요`
+          ? `천장 ${CEILING}회까지 ${num(ceilingGap)}회 부족 · 쥬얼 ${num(ceilingJewels)}개 더 필요`
           : `천장 ${CEILING}회를 채우고 ${num(-ceilingGap)}회 남음`}
       </p>
 

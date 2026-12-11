@@ -128,7 +128,7 @@ export type Income = Rewards & {
 
 export type PlanInput = Materials & {
   today: number;
-  /** 목표 픽업 시작일. 그 전날까지 모은 쥬얼로 계산한다 */
+  /** 목표 픽업 시작일. 픽업은 12:00에 열리므로 그날 05:00 초기화로 받는 데일리까지 모은 쥬얼로 계산한다 */
   target: number;
   paid: number;
   free: number;
@@ -154,7 +154,7 @@ export type PlanInput = Materials & {
 
 export type Plan = Materials & {
   days: number;
-  /** 데일리 미션·월정액 일일 지급을 세는 날 수. 오늘 데일리를 이미 받았으면 days보다 하루 적다 */
+  /** 데일리 미션·월정액 일일 지급을 세는 날 수: 오늘부터 목표 시작일까지(양 끝 포함). 오늘 데일리를 이미 받았으면 하루 적다 */
   dailyDays: number;
   daily: number;
   monthlyFree: number;
@@ -180,7 +180,7 @@ export type Plan = Materials & {
   /** 사는 흑우팩 판매와 그 유료 쥬얼 합계 */
   packs: JewelPackBuy[];
   packPaid: number;
-  /** 오늘 다음 날부터 목표 시작 전날 사이에 시작하는 보상 */
+  /** 오늘 다음 날부터 목표 시작 전날 사이에 시작하는 보상과, 목표 시작일 당일의 로그인 보너스·운영 선물 */
   incomes: Income[];
   eventFree: number;
   /** 챔피언스 미팅·레전드 레이스·리그 오브 히어로즈 */
@@ -196,9 +196,16 @@ export type Plan = Materials & {
   supportTickets: number;
 };
 
-/** 오늘 이미 시작한 보상은 받았을 수도 있어서 넣지 않는다. 목표 시작일에 시작하는 보상도 그 픽업에는 늦어서 뺀다 */
+/**
+ * 오늘 이미 시작한 보상은 받았을 수도 있어서 넣지 않는다.
+ * 목표 시작일에 시작하는 보상은 접속만 하면 받는 것(로그인 보너스·운영 선물)만 넣는다.
+ * 미션·이벤트·대회는 픽업과 함께 열려 진행해야 받으므로 뺀다
+ */
 export function incomesBetween(incomes: Income[], today: number, target: number): Income[] {
-  return uniqueIncomes(incomes).filter((i) => (i.claimKr ?? i.startKr) > today && (i.claimKr ?? i.startKr) < target).sort((a, b) => (a.claimKr ?? a.startKr) - (b.claimKr ?? b.startKr));
+  const dayOf = (i: Income) => i.claimKr ?? i.startKr;
+  return uniqueIncomes(incomes)
+    .filter((i) => dayOf(i) > today && (dayOf(i) < target || (dayOf(i) === target && GIFT.includes(i.source))))
+    .sort((a, b) => dayOf(a) - dayOf(b));
 }
 
 export function plan(input: PlanInput): Plan {
@@ -207,17 +214,18 @@ export function plan(input: PlanInput): Plan {
   const incomes = incomesBetween(input.incomes, input.today, input.target).filter(i => isEventReward(i) && !excluded.has(i.id));
   const sum = (key: "free" | "trainTickets" | "supportTickets") => incomes.reduce((a, i) => a + i[key], 0);
 
-  const dailyDays = input.todayDailyDone ? Math.max(0, days - 1) : days;
+  // 데일리는 05:00에 초기화되고 픽업은 12:00에 열려서, 목표 시작일 당일 몫까지 받고 뽑을 수 있다
+  const dailyDays = days === 0 ? 0 : days + (input.todayDailyDone ? 0 : 1);
   const daily = dailyDays * DAILY_MISSION_JEWELS;
   const monthlyFree = input.monthly ? dailyDays * MONTHLY.freePerDay : 0;
-  const monthlyPaid = input.monthly ? Math.ceil(days / MONTHLY.days) * MONTHLY.paidOnBuy : 0;
+  const monthlyPaid = input.monthly ? Math.ceil(dailyDays / MONTHLY.days) * MONTHLY.paidOnBuy : 0;
   const freeOf = (sources: IncomeSource[]) => incomes.filter((i) => sources.includes(i.source)).reduce((a, i) => a + i.free, 0);
   const competitionFree = freeOf(COMPETITION);
   const giftFree = freeOf(GIFT);
   const eventFree = sum("free") - competitionFree - giftFree;
 
   const login = Math.floor(days / LOGIN_BONUS.days) * LOGIN_BONUS.jewels;
-  const teamWeeks = input.teamClass === 0 ? 0 : mondaysBetween(input.today, input.target);
+  const teamWeeks = input.teamClass === 0 ? 0 : mondaysBetween(input.today, input.target + 1); // 목표 시작일이 월요일이면 그날 05:00 지급분도 넣는다
   const teamTrials = teamWeeks * TEAM_TRIALS_WEEKLY[input.teamClass];
   // 서클 월간 보상은 매달 초(1일)에 받는다. 상점 초기화와 같은 달 수를 센다 (이번 달 몫은 이미 받았다)
   const circlePerMonth = circleJewels(input.circleRank);
