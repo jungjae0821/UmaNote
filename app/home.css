@@ -208,10 +208,11 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-/* 스토리 이벤트 일러스트(4:3)는 자르지 않고 왼쪽에 통째로 두고, 오른쪽 대표색 바탕에 글을 둔다 */
+/* 스토리 이벤트 일러스트(4:3)는 왼쪽 절반을 채우도록 옆으로 넓히고, 오른쪽 대표색 바탕에 글을 둔다.
+   넘치는 위아래는 잘리며, 얼굴이 모인 윗부분을 남긴다 */
 .hero.is-art {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
 }
 /* 넓은 칸은 일러스트 오른쪽이 대표색 바탕이라 흐린 배경을 쓰지 않는다 */
@@ -220,10 +221,6 @@
 }
 .hero.is-art .hero-art {
   position: static;
-  width: auto;
-  height: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
 }
 .hero.is-art .hero-over {
   position: static;
@@ -370,6 +367,10 @@
     padding: 16px 0 0;
     border-left: 0;
     border-top: 1px solid var(--glass-line);
+  }
+  /* 위아래로 쌓이면 남는 자리가 없으므로 먼 경기는 뺀다 */
+  .race.race-far {
+    display: none;
   }
 }
 /* 휴대폰: 4칸을 가로 스크롤 없이 한 줄에 두고 카드 글자를 줄인다.
@@ -788,6 +789,7 @@
     left: 50%;
     width: auto;
     height: 100%;
+    aspect-ratio: 4 / 3;
     transform: translateX(-50%);
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 93%, transparent 100%);

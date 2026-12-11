@@ -19,7 +19,7 @@ export type HomeRace = {
   rivals?: Card[];
 };
 
-/** 홈에 띄우는 경기는 45일 안에 시작하는 것까지, 최대 4개 */
+/** 홈에 띄우는 경기는 최대 4개. 45일보다 뒤에 시작하는 것은 경기 칸에 자리가 남는 큰 화면에서만 보인다 */
 const RACE_AHEAD_DAYS = 45;
 const RACE_MAX = 4;
 
@@ -63,7 +63,7 @@ export function HomePickups({
   const supportCols = Math.max(BASE_SLOTS, supportCards.length);
 
   // 경기는 날짜 중간(예: 04:59)에 끝나기도 해서 시각으로 판정한다
-  const races = raceCandidates.filter((e) => e.endTs >= now && e.start <= today + RACE_AHEAD_DAYS).slice(0, RACE_MAX);
+  const races = raceCandidates.filter((e) => e.endTs >= now).slice(0, RACE_MAX);
 
   return (
     <section className="home-pickup">
@@ -125,7 +125,7 @@ export function HomePickups({
               <b>경기</b>
             </div>
             {races.map((e) => (
-              <Link key={e.id} href={`/events#${e.id}`} className="race">
+              <Link key={e.id} href={`/events#${e.id}`} className={`race${e.start > today + RACE_AHEAD_DAYS ? " race-far" : ""}`}>
                 <div className="race-body">
                   <b className="race-kind">{e.kindName}</b>
                   <p className="race-name">{e.name}</p>
