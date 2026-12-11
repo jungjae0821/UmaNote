@@ -16,7 +16,6 @@ import "./home.css";
 
 // 홈은 1시간마다 다시 그린다 (최근 영상도 1시간마다 새로 받음)
 export const metadata: Metadata = {
-  title: { absolute: `${SITE_NAME} - 우마무스메 한국서버 미래시·사료계산기` },
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "ko_KR", title: SITE_NAME, description: SITE_DESCRIPTION, url: "/", images: [OG_IMAGE] },
 };
