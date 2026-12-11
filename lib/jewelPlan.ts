@@ -180,7 +180,7 @@ export type Plan = Materials & {
   /** 사는 흑우팩 판매와 그 유료 쥬얼 합계 */
   packs: JewelPackBuy[];
   packPaid: number;
-  /** 오늘 다음 날부터 목표 시작 전날 사이에 시작하는 보상과, 목표 시작일 당일의 로그인 보너스·운영 선물 */
+  /** 오늘 다음 날부터 목표 시작 전날 사이에 시작하는 보상과, 목표 시작일 당일의 로그인 보너스·운영 선물·기념 상점 */
   incomes: Income[];
   eventFree: number;
   /** 챔피언스 미팅·레전드 레이스·리그 오브 히어로즈 */
@@ -196,15 +196,18 @@ export type Plan = Materials & {
   supportTickets: number;
 };
 
+/** 주년·반주년 기념 상점. 시트 행("4.5th Anniversary … 기념 숍")과 직접 넣은 행("5.5주년 기념 … 교환소")의 이름으로 가린다 */
+const isAnniversaryShop = (i: Income) => i.source === "limited" && /Anniversary.*기념 숍|주년 기념.*교환소/.test(i.name);
+
 /**
  * 오늘 이미 시작한 보상은 받았을 수도 있어서 넣지 않는다.
- * 목표 시작일에 시작하는 보상은 접속만 하면 받는 것(로그인 보너스·운영 선물)만 넣는다.
+ * 목표 시작일에 시작하는 보상은 바로 받을 수 있는 것(로그인 보너스·운영 선물, 머니·친구 Pt로 바꾸는 기념 상점)만 넣는다.
  * 미션·이벤트·대회는 픽업과 함께 열려 진행해야 받으므로 뺀다
  */
 export function incomesBetween(incomes: Income[], today: number, target: number): Income[] {
   const dayOf = (i: Income) => i.claimKr ?? i.startKr;
   return uniqueIncomes(incomes)
-    .filter((i) => dayOf(i) > today && (dayOf(i) < target || (dayOf(i) === target && GIFT.includes(i.source))))
+    .filter((i) => dayOf(i) > today && (dayOf(i) < target || (dayOf(i) === target && (GIFT.includes(i.source) || isAnniversaryShop(i)))))
     .sort((a, b) => dayOf(a) - dayOf(b));
 }
 

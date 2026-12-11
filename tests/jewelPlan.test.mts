@@ -57,6 +57,22 @@ test("목표 시작일 당일의 로그인 보너스·운영 선물은 넣고 �
   assert.equal(p.giftFree, 200);
 });
 
+test("목표 시작일 당일에 열리는 주년 기념 상점 교환분은 넣고 다른 교환소는 뺀다", () => {
+  const p = plan({
+    ...base,
+    incomes: [
+      { ...income("sheet", 130, 0, 2, 2), name: "「4.5th Anniversary 캠페인 제2탄」 - 기념 숍" },
+      { ...income("manual", 130, 0, 1, 1), name: "5.5주년 기념 친구 Pt 교환소" },
+      { ...income("mission", 130, 500, 1, 1), name: "「4.5th Anniversary 캠페인 제2탄」 - 기념 미션" },
+      { ...income("exam", 130, 900, 3, 3), name: "트레이너 기능시험 #21 교환소" },
+      { ...income("opened", 100, 0, 1, 1), name: "「4.5th Anniversary 캠페인 제1탄」 - 기념 숍" },
+    ],
+  });
+  assert.deepEqual(p.incomes.map((i) => i.id).sort(), ["manual", "sheet"]);
+  assert.equal(p.trainTickets, 3);
+  assert.equal(p.supportTickets, 3);
+});
+
 test("월정액은 30일마다 유료 500, 매일 무료 50", () => {
   const p = plan({ ...base, target: 131, monthly: true });
   assert.equal(p.monthlyFree, 32 * 50);
