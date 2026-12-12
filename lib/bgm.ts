@@ -34,6 +34,64 @@ export function onBgmOverride(listener: Listener) {
   };
 }
 
+// 받은 파일과 디코드한 소리를 화면끼리 나눠 쓴다. 링크에 올려놓았을 때 미리 받아 두면 들어가자마자 튼다
+const bytes = new Map<string, Promise<ArrayBuffer | null>>();
+const decoded = new Map<string, Promise<AudioBuffer | null>>();
+let decoder: OfflineAudioContext | null = null;
+
+export function fetchBgm(src: string) {
+  let p = bytes.get(src);
+  if (!p) {
+    p = fetch(src)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+    bytes.set(src, p);
+  }
+  return p;
+}
+
+function decoderContext() {
+  if (!decoder) {
+    // mp3 80kbps는 16kHz 위를 거의 담지 않아 32kHz로 디코드해도 들리는 차이 없이 메모리를 아낀다
+    try {
+      decoder = new OfflineAudioContext(2, 1, 32000);
+    } catch {
+      decoder = new OfflineAudioContext(2, 1, 44100);
+    }
+  }
+  return decoder;
+}
+
+export function decodeBgm(src: string) {
+  clearTimeout(releaseTimer);
+  let p = decoded.get(src);
+  if (!p) {
+    // decodeAudioData는 넘긴 버퍼를 비워 버리니 복사본을 넘긴다
+    p = fetchBgm(src)
+      .then((b) => (b ? decoderContext().decodeAudioData(b.slice(0)) : null))
+      .catch(() => null);
+    decoded.set(src, p);
+  }
+  return p;
+}
+
+/**
+ * 디코드한 소리는 메모리를 많이 쓰니 배경음악이 꺼질 때 버린다. 받은 파일은 남겨 둔다.
+ * 다시 그리면서 곧바로 다시 트는 경우 디코드를 되풀이하지 않게 잠깐 기다렸다 버린다
+ */
+let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+export function releaseBgm() {
+  clearTimeout(releaseTimer);
+  releaseTimer = setTimeout(() => decoded.clear(), 1000);
+}
+
+/** 곧 틀 곡을 미리 디코드해 둔다 */
+export function useBgmWarm(track: BgmTrack | null) {
+  useEffect(() => {
+    if (track) void decodeBgm(track.src);
+  }, [track]);
+}
+
 /** 이 컴포넌트가 떠 있는 동안 track을 배경음악으로 튼다. null이면 요청하지 않는다 */
 export function useBgmOverride(track: BgmTrack | null) {
   useEffect(() => {

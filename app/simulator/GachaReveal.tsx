@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
-import { useBgmOverride } from "@/lib/bgm";
+import { useBgmOverride, useBgmWarm } from "@/lib/bgm";
 import { BGM } from "@/lib/bgmTracks";
 import "./reveal.css";
 
@@ -74,6 +74,13 @@ export function useRevealFx() {
   return { on, toggle, shouldPlay };
 }
 
+const revealTrack = (lane: Lane) => (lane === "train" ? BGM.gachaTrain : BGM.gachaSupport);
+
+/** 뽑기 화면에 들어오면 결과 화면 곡을 미리 디코드해 두어 뽑자마자 음악이 나오게 한다 */
+export function useRevealBgmWarm(lane: Lane) {
+  useBgmWarm(revealTrack(lane));
+}
+
 export function GachaReveal({
   run,
   lane,
@@ -91,7 +98,7 @@ export function GachaReveal({
   retry: { label: string; onClick: () => void } | null;
 }) {
   // 뽑기 결과 화면이 떠 있는 동안은 육성·서포트 전용 곡을 튼다
-  useBgmOverride(lane === "train" ? BGM.gachaTrain : BGM.gachaSupport);
+  useBgmOverride(revealTrack(lane));
   const [all, setAll] = useState(run.instant ?? false);
   const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);

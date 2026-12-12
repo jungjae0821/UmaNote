@@ -9,7 +9,7 @@ import { buildOdds, draw } from "@/lib/gachaDraw";
 import { formatRate, type PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { useToday } from "@/lib/useToday";
-import { GachaReveal, useRevealFx, type RevealRun } from "./GachaReveal";
+import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 
 const STORAGE_KEY = "umanote:sim:v2";
 const JEWELS_PER_PULL = 150;
@@ -89,6 +89,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
   const [store, setStore] = useState<Store>({});
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
+  useRevealBgmWarm(lane);
   const closeReveal = useCallback(() => setReveal(null), []);
   const [round, setRound] = useState(0);
 

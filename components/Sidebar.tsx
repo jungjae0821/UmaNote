@@ -12,6 +12,8 @@ import { SearchModal } from "./SearchModal";
 import { hasUnseen, type LatestIds } from "@/lib/cafeNotices";
 import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
+import { decodeBgm, fetchBgm } from "@/lib/bgm";
+import { BGM } from "@/lib/bgmTracks";
 import { preloadSfx, sfxPress } from "@/lib/sfx";
 import "./Sidebar.css";
 
@@ -44,6 +46,21 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
 const MENU_SFX = "/sfx/menu.mp3";
 const BUTTON_SFX = "/sfx/button.mp3";
 const CLOSE_SFX = "/sfx/close.mp3";
+
+// 배경음악이 있는 화면. 메뉴에 올려놓으면 파일을 받고, 누르기 시작하면 디코드해서 들어가자마자 튼다
+const PAGE_BGM: Record<string, string> = { "/simulator": BGM.gachaMain.src };
+function bgmWarmProps(href: string, press: ReturnType<typeof sfxPress>) {
+  const src = PAGE_BGM[href];
+  if (!src) return press;
+  return {
+    ...press,
+    onPointerEnter: () => void fetchBgm(src),
+    onPointerDown: (e: { pointerType: string; button: number }) => {
+      void decodeBgm(src);
+      press.onPointerDown(e);
+    },
+  };
+}
 
 function NavIcon({ it }: { it: Item }) {
   if (!it.img) return <Icon name={it.icon} />;
@@ -185,7 +202,7 @@ export function Sidebar() {
                     className="nav-link"
                     aria-current={isActive(it.href) ? "page" : undefined}
                     title={it.label}
-                    {...sfxPress(MENU_SFX, isActive(it.href))}
+                    {...bgmWarmProps(it.href, sfxPress(MENU_SFX, isActive(it.href)))}
                   >
                     <NavIcon it={it} />
                     <span className="nav-label">{it.label}</span>

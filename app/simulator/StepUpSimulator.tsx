@@ -8,7 +8,7 @@ import type { PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, buildStepOdds, pullStep, STEP_UP_PICKS, type StepBonus } from "@/lib/stepUp";
 import { useToday } from "@/lib/useToday";
-import { GachaReveal, useRevealFx, type RevealRun } from "./GachaReveal";
+import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 
 const STORAGE_KEY = "umanote:stepup:v1";
 const RARITY_NAME: Record<Lane, string[]> = { train: ["", "★1", "★2", "★3"], support: ["", "R", "SR", "SSR"] };
@@ -111,6 +111,7 @@ export function StepUpSimulator({
   const [rec, setRec] = useState<Record_>(empty);
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
+  useRevealBgmWarm(banner.lane);
   const closeReveal = useCallback(() => setReveal(null), []);
   const [query, setQuery] = useState("");
   const names = RARITY_NAME[banner.lane];
