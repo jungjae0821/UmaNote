@@ -68,8 +68,9 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
   useEffect(() => {
     let ctx: AudioContext;
     try {
-      // 디코드를 32kHz로 하니 재생도 같은 빠르기로 맞춰 다시 샘플링하지 않게 한다
-      ctx = new AudioContext({ sampleRate: 32000 });
+      // 디코드를 32kHz로 하니 재생도 같은 빠르기로 맞춰 다시 샘플링하지 않게 한다.
+      // 배경음악은 늦게 나와도 상관없으니 출력 버퍼를 크게 잡아 화면을 바꾸느라 바쁠 때도 끊기지 않게 한다
+      ctx = new AudioContext({ sampleRate: 32000, latencyHint: "playback" });
     } catch {
       try {
         ctx = new AudioContext();

@@ -4,9 +4,17 @@ type Clip = { buf: AudioBuffer; offset: number };
 let ctx: AudioContext | null = null;
 const clips = new Map<string, Promise<Clip | null>>();
 
+// 기본 출력 버퍼는 10ms쯤이라, 휴대폰에서 메뉴를 눌러 다음 페이지를 그리는 동안 버퍼가 비어 소리가 중간에 잘린다.
+// 50ms로 넉넉히 잡아 누를 때 늦는 느낌 없이 끊기지 않게 한다
+const LATENCY = 0.05;
+
 function context() {
   if (!ctx) {
-    ctx = new AudioContext();
+    try {
+      ctx = new AudioContext({ latencyHint: LATENCY });
+    } catch {
+      ctx = new AudioContext();
+    }
     watchUnlock(ctx);
   }
   return ctx;
