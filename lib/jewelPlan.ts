@@ -222,7 +222,8 @@ export function plan(input: PlanInput): Plan {
   const dailyDays = days === 0 ? 0 : days + (input.todayDailyDone ? 0 : 1);
   const daily = dailyDays * DAILY_MISSION_JEWELS;
   const monthlyFree = input.monthly ? dailyDays * MONTHLY.freePerDay : 0;
-  const monthlyPaid = input.monthly ? Math.ceil(dailyDays / MONTHLY.days) * MONTHLY.paidOnBuy : 0;
+  // 월정액은 이미 쓰고 있다고 보고, 30일마다 다시 살 때만 유료 500을 더한다. 오늘 산 몫은 보유 쥬얼에 들어 있다
+  const monthlyPaid = input.monthly ? Math.floor(dailyDays / MONTHLY.days) * MONTHLY.paidOnBuy : 0;
   const freeOf = (sources: IncomeSource[]) => incomes.filter((i) => sources.includes(i.source)).reduce((a, i) => a + i.free, 0);
   const competitionFree = freeOf(COMPETITION);
   const giftFree = freeOf(GIFT);

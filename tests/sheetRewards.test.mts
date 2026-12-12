@@ -88,7 +88,7 @@ test("트레이닝 패스 총량은 시트 값이며 일일·로그인·월정�
     assert.equal(p.passSupportTickets, expected.supportTickets);
     assert.equal(p.earnedMaterials.rainbowShards, expected.rainbowShards);
     assert.equal(p.daily, 31 * 50); assert.equal(p.login, 440);
-    assert.equal(p.monthlyFree, 31 * 50); assert.equal(p.monthlyPaid, 1000);
+    assert.equal(p.monthlyFree, 31 * 50); assert.equal(p.monthlyPaid, 500);
     assert.ok(p.teamTrials > 0);
     assert.equal(p.passPaid, pass === "premium" ? 350 : 0);
   }

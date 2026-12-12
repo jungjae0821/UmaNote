@@ -133,7 +133,7 @@ test("기존 정기 수입에 이벤트·운영 지급을 더하고 추가 수�
  const gift={...event,id:'broadcast',name:'파카라이브 보상',source:'gift' as const,free:300,trainTickets:0,supportTickets:0,rainbowShards:0};
  const p=plan({...base,monthly:true,pass:'premium',teamClass:6,incomes:[event,gift,...unrelated]});
  assert.deepEqual(p.incomes.map(r=>r.id),['lab','broadcast']);
- assert.equal(p.free,11*50+11*50+1850+110+250+1200+300);assert.equal(p.paid,850);
+ assert.equal(p.free,11*50+11*50+1850+110+250+1200+300);assert.equal(p.paid,350);
  assert.equal(p.trainTickets,5);assert.equal(p.supportTickets,6);assert.equal(p.rainbowShards,2);
  assert.equal(Object.values(p.specialTickets??{}).reduce((s,n)=>s+n,0),0);
  assert.ok(rows.every(isEventReward));
