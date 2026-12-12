@@ -5,6 +5,8 @@ import { createPortal } from "react-dom";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
+import { useBgmOverride } from "@/lib/bgm";
+import { BGM } from "@/lib/bgmTracks";
 import "./reveal.css";
 
 const FX_KEY = "umanote:sim:fx";
@@ -88,6 +90,8 @@ export function GachaReveal({
   /** 결과 화면에서 바로 한 번 더 뽑기. 더 뽑을 수 없으면 null */
   retry: { label: string; onClick: () => void } | null;
 }) {
+  // 뽑기 결과 화면이 떠 있는 동안은 육성·서포트 전용 곡을 튼다
+  useBgmOverride(lane === "train" ? BGM.gachaTrain : BGM.gachaSupport);
   const [all, setAll] = useState(run.instant ?? false);
   const [done, setDone] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
