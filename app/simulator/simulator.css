@@ -483,3 +483,25 @@
     grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
   }
 }
+
+/* 기록 초기화 확인 창 */
+.sim-confirm {
+  width: min(360px, calc(100vw - 32px));
+  margin: auto;
+  padding: 20px;
+  border-radius: 18px;
+  color: var(--text);
+}
+.sim-confirm::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.sim-confirm p {
+  margin: 0;
+  line-height: 1.5;
+}
+.sim-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
