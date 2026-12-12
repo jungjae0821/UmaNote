@@ -539,7 +539,7 @@
   padding: 0 14px;
   border-radius: 8px;
   border: 1px solid var(--glass-line);
-  background: var(--glass);
+  background: var(--glass-strong);
   color: var(--ink);
   font-family: var(--title);
   font-size: 13px;
@@ -547,7 +547,7 @@
   transition: background var(--dur-fast) var(--ease);
 }
 .bgm-mute:hover {
-  background: var(--glass-strong);
+  background: var(--glass-line);
 }
 .bgm-mute .i {
   width: 18px;
