@@ -73,10 +73,17 @@ test("목표 시작일 당일에 열리는 주년 기념 상점 교환분은 넣
   assert.equal(p.supportTickets, 3);
 });
 
-test("월정액은 30일마다 유료 500, 매일 무료 50", () => {
+test("월정액은 30일마다 다시 살 때 유료 500, 매일 무료 50", () => {
   const p = plan({ ...base, target: 131, monthly: true });
   assert.equal(p.monthlyFree, 32 * 50);
-  assert.equal(p.monthlyPaid, 1000);
+  assert.equal(p.monthlyPaid, 500);
+});
+
+test("월정액 유료 500은 목표가 가까우면 더하지 않는다", () => {
+  const p = plan({ ...base, target: 101, monthly: true });
+  assert.equal(p.monthlyFree, 2 * 50);
+  assert.equal(p.monthlyPaid, 0);
+  assert.equal(plan({ ...base, target: 129, monthly: true }).monthlyPaid, 500);
 });
 
 test("목표가 오늘이거나 지났으면 늘어나는 쥬얼이 없다", () => {
