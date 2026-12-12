@@ -26,6 +26,8 @@ export default async function CalculatorPage() {
     .filter((b) => !b.paidOnly && b.end >= today && b.start <= until && (b.pickups.length > 0 || b.pickupNames.length > 0 || b.selectPickup))
     .map((b) => toViewBanner(b, freePulls[b.id] ?? 0));
 
+  // 보상·대회는 오늘 날짜 것도 넘긴다. 자정~05:00에는 게임 날짜가 아직 전날이라, 오늘 주는 선물·로그인 보너스도 앞으로 받을 몫이다.
+  // 이미 받았을 몫은 브라우저에서 게임 날짜로 다시 거른다 (incomesBetween)
   return (
     <>
       <div className="page-head">
@@ -37,9 +39,9 @@ export default async function CalculatorPage() {
         <Calculator
           today={today}
           targets={targets}
-          incomes={incomes.filter((i) => i.startKr > today && i.startKr <= until)}
+          incomes={incomes.filter((i) => (i.claimKr ?? i.startKr) >= today && i.startKr <= until)}
           packs={packs.filter((s) => s.endKr >= today && s.startKr <= until)}
-          schedule={competitionSchedule(events).filter((s) => s.endKr > today && s.startKr <= until)}
+          schedule={competitionSchedule(events).filter((s) => s.endKr >= today && s.startKr <= until)}
         />
       )}
     </>
