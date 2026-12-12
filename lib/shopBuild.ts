@@ -637,3 +637,34 @@ export const announceOfUrl = (url: string): number | null => {
   const m = url.match(/umamusume\.jp\/news\/detail\?id=(\d+)/);
   return m ? Number(m[1]) : null;
 };
+
+/** 유료 선택권 패키지에 판매 기간이 없을 때 볼 판매 일수 (흑우팩과 같은 값) */
+const SELECT_PACK_DEFAULT_DAYS = 30;
+
+/**
+ * 유료 선택권 패키지(예: "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)")를 사료계산기의 흑우팩 판매로 바꾼다.
+ * 패키지에 든 유료 쥬얼만 계산에 넣는다. 쥬얼을 쓰기만 하는 랜덤뽑기권은 넣지 않는다
+ */
+export function selectPackSales(items: readonly ShopItem[]): JewelPackSale[] {
+  return items.flatMap((i) => {
+    if (!i.paid || i.kind !== "select") return [];
+    const jewels = i.how.match(/쥬얼 ([\d,]+)개 포함/);
+    const won = i.how.match(/(\d+)만원 패키지/);
+    if (!jewels || !won) return [];
+    const ticket = i.lane === "train" ? "★3 선택권" : "SSR 선택권";
+    return [
+      {
+        id: i.id,
+        sale: i.name.replace(/\s*(★3|SSR) 선택권$/, ""),
+        startJp: i.startJp,
+        startKr: i.startKr,
+        endKr: i.endKr ?? i.startKr + SELECT_PACK_DEFAULT_DAYS - 1,
+        jewels: Number(jewels[1].replace(/,/g, "")),
+        count: i.count,
+        url: i.url,
+        title: `${ticket} ${won[1]}만원 패키지`,
+        priceKrw: Number(won[1]) * 10_000,
+      },
+    ];
+  });
+}

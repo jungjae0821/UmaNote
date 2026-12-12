@@ -5,7 +5,8 @@ import { SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
 import { getFreePulls } from "@/lib/freePulls.server";
 import { getBanners, getCards, getEvents } from "@/lib/gametora";
 import { competitionSchedule, getJewelIncomes } from "@/lib/jewelIncome";
-import { getJewelPacks } from "@/lib/shop.server";
+import { getJewelPacks, getShopData } from "@/lib/shop.server";
+import { selectPackSales } from "@/lib/shopBuild";
 import { Calculator } from "./Calculator";
 import "./calculator.css";
 
@@ -15,12 +16,14 @@ export const revalidate = 21600;
 
 export default async function CalculatorPage() {
   const today = todayKr();
-  // 목표로 고를 수 있는 범위: 지금 일본서버에서 진행 중인 픽업까지 (한국 예상일 = 일본 날짜 + 476일)
+  // 목표로 고를 수 있는 범위: 아직 끝나지 않은 픽업부터 지금 일본서버에서 진행 중인 픽업까지 (한국 예상일 = 일본 날짜 + 476일)
   const until = today + SERVER_GAP_DAYS;
   const cards = await getCards();
-  const [banners, events, incomes, freePulls, packs] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes(), getFreePulls(), getJewelPacks()]);
+  const [banners, events, incomes, freePulls, jewelPacks, shop] = await Promise.all([getBanners(cards, { jpProjection: true }), getEvents(cards), getJewelIncomes(), getFreePulls(), getJewelPacks(), getShopData()]);
+  // 흑우팩과 쥬얼이 든 유료 선택권 패키지를 한 목록으로, 판매 시작 순서대로
+  const packs = [...jewelPacks, ...selectPackSales(shop.items)].sort((a, b) => a.startKr - b.startKr || a.id.localeCompare(b.id));
   const targets = banners
-    .filter((b) => !b.paidOnly && b.start > today && b.start <= until && (b.pickups.length > 0 || b.pickupNames.length > 0 || b.selectPickup))
+    .filter((b) => !b.paidOnly && b.end >= today && b.start <= until && (b.pickups.length > 0 || b.pickupNames.length > 0 || b.selectPickup))
     .map((b) => toViewBanner(b, freePulls[b.id] ?? 0));
 
   return (

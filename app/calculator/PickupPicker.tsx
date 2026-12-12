@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
-import { formatDday, formatMd, monthOf, showEstimate, weekday } from "@/lib/dates";
+import { formatMd, formatPickupDday, monthOf, showEstimate, weekday } from "@/lib/dates";
 import type { Lane } from "@/lib/gametora";
 import { fit } from "@/lib/img";
 import "@/components/PickDialog.css";
@@ -130,7 +130,7 @@ function PickerBody({ onClose, targets, today, chosenIds, wishIds, onToggle }: O
                           {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
                           {wishIds.has(b.id) && <span className="tag pick-wish">찜</span>}
                           <span className="pick-date">
-                            {formatMd(b.start)} ({weekday(b.start)}) · {formatDday(b.start - today)}
+                            {formatMd(b.start)} ({weekday(b.start)}) · {formatPickupDday(b.start, b.end, today)}
                           </span>
                         </span>
                       </span>

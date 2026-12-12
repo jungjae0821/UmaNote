@@ -339,7 +339,8 @@ export type PlanStep = {
 export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarget[]): PlanStep[] {
   const spent = { free: 0, paid: 0, trainTickets: 0, supportTickets: 0 };
   return targets.map((t) => {
-    const p = plan({ ...input, target: t.start });
+    // 이미 시작한 픽업은 오늘 가진 양으로 돌린다
+    const p = plan({ ...input, target: Math.max(t.start, input.today) });
     const before = {
       free: p.free - spent.free,
       paid: p.paid - spent.paid,

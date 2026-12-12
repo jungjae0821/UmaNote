@@ -133,3 +133,37 @@ test("판매 예정 흑우팩은 시작 4달 전부터 보인다", () => {
   assert.equal(jewelPackVisible(newYear, dayOfYmd(2026, 12, 15), null), false);
   assert.equal(jewelPackVisible(newYear, dayOfYmd(2026, 12, 16), null), true);
 });
+
+test("유료 선택권 패키지의 쥬얼과 가격을 흑우팩 판매로 바꾸고 랜덤뽑기권은 넣지 않는다", async () => {
+  const { selectPackSales } = await import("../lib/shopBuild.ts");
+  const item = {
+    id: "paid-select-train-20324-3만원",
+    lane: "train" as const,
+    kind: "select" as const,
+    paid: true,
+    name: "4.5주년 기념 ★3 선택권",
+    how: "3만원 패키지 (쥬얼 1,500개 포함, 1회 구매)",
+    startJp: 20324,
+    endJp: 20360,
+    startKr: 20800,
+    endKr: 20836,
+    krConfirmed: false,
+    count: 1,
+    scope: null,
+    url: "u",
+    sourceLabel: "보상 시트",
+  };
+  const random = { ...item, id: "confirmed-train-1", kind: "random" as const, how: "유료 쥬얼 1,500개 10연 · 1인 1회" };
+  const [s, ...rest] = selectPackSales([item, random, { ...item, id: "b", how: "10만원 패키지 (쥬얼 5,000개 포함, 1회 구매)", endKr: null }]);
+  assert.deepEqual(
+    { id: s.id, sale: s.sale, jewels: s.jewels, count: s.count, priceKrw: s.priceKrw, title: s.title, startKr: s.startKr, endKr: s.endKr },
+    { id: item.id, sale: "4.5주년 기념", jewels: 1500, count: 1, priceKrw: 30_000, title: "★3 선택권 3만원 패키지", startKr: 20800, endKr: 20836 },
+  );
+  assert.equal(rest.length, 1);
+  assert.equal(rest[0].jewels, 5000);
+  assert.equal(rest[0].priceKrw, 100_000);
+  assert.equal(rest[0].endKr, 20800 + 29);
+  // 계산에는 유료 쥬얼로 들어간다
+  const p = plan({ today: 20790, target: 20810, paid: 0, free: 0, trainTickets: 0, supportTickets: 0, monthly: false, pass: "none", teamClass: 0, incomes: [], jewelPacks: [s], jewelPackBuys: { [s.id]: 1 } });
+  assert.equal(p.packPaid, 1500);
+});
