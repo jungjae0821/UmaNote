@@ -41,13 +41,13 @@ const kstDay = (ts: number) => Math.floor((ts + 9 * 3600) / 86400);
 
 export type MaintenanceChip = { live: boolean; text: string; url: string };
 
-/** 점검 중이면 "점검 중 · ~16:00", 오늘 점검이 아직 시작 전이면 "오늘 12:00 점검", 그 밖에는 띄우지 않는다 */
+/** 점검 중이면 "점검 중 ~16:00", 오늘 점검이 아직 시작 전이면 "오늘 12:00 점검", 그 밖에는 띄우지 않는다 */
 export function maintenanceChip(windows: MaintenanceWindow[], now: number): MaintenanceChip | null {
   const sorted = [...windows].sort((a, b) => a.startTs - b.startTs);
   for (const w of sorted) {
     const end = w.endTs ?? w.startTs + OPEN_END_LIMIT;
     if (now >= w.startTs && now < end) {
-      return { live: true, text: w.endTs === null ? "점검 중" : `점검 중 · ~${hhmm(w.endTs)}`, url: w.url };
+      return { live: true, text: w.endTs === null ? "점검 중" : `점검 중 ~${hhmm(w.endTs)}`, url: w.url };
     }
   }
   for (const w of sorted) {
