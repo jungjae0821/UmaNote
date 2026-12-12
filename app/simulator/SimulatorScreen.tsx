@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BgmMuteButton } from "@/components/BgmMuteButton";
 import { isSimulatable, pickupLabel, toViewBanner } from "@/lib/bannerView";
 import { formatFull, formatMd, todayKr, showEstimate } from "@/lib/dates";
 import { buildPool } from "@/lib/gachaPool";
@@ -19,6 +20,7 @@ export function SimulatorHead({ current }: { current: Lane | "stepup" }) {
     <>
       <div className="page-head">
         <h1>가챠 시뮬레이터</h1>
+        <BgmMuteButton />
       </div>
       <nav className="seg sim-tabs" aria-label="가챠 종류">
         {TABS.map((t) => (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { decodeBgm, fetchBgm, onBgmOverride, releaseBgm } from "@/lib/bgm";
+import { decodeBgm, fetchBgm, isBgmMuted, onBgmMuted, onBgmOverride, releaseBgm } from "@/lib/bgm";
 import type { BgmTrack } from "@/lib/bgmTracks";
 
 /** 곡을 바꿀 때 서로 겹쳐 넘기는 시간 (초) */
@@ -61,6 +61,7 @@ function writeResume(r: Resume | null) {
 /**
  * 화면에 머무는 동안 반복 재생하는 배경음악. Web Audio의 loopStart·loopEnd로 반복 구간을 샘플 단위로 잇는다.
  * 브라우저가 소리 자동재생을 막으면 첫 클릭·키 입력 때 시작한다.
+ * 음소거하면 소리를 멈춰 두었다가, 풀면 멈춘 곳부터 잇는다.
  * useBgmOverride로 다른 곡을 요청하면 잠시 그 곡을 처음부터 틀고, 요청이 풀리면 원래 곡을 멈춘 곳부터 잇는다.
  * preload: 나중에 요청될 곡. 파일만 미리 받아 두고 디코드는 useBgmWarm이나 처음 틀 때 한다 (디코드한 소리는 메모리를 많이 쓴다)
  */
@@ -79,8 +80,9 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       }
     }
     const master = ctx.createGain();
-    master.gain.value = volume;
+    master.gain.value = isBgmMuted() ? 0 : volume;
     master.connect(ctx.destination);
+    if (isBgmMuted()) void ctx.suspend().catch(() => {});
 
     let disposed = false;
     let token = 0;
@@ -136,7 +138,7 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       );
     // iOS는 다른 소리나 선택 창에 밀리면 suspended가 아닌 interrupted로 멈춘다
     function wake() {
-      if (!document.hidden && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {});
+      if (!isBgmMuted() && !document.hidden && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {});
     }
     ctx.onstatechange = () => listen(ctx.state !== "running" && !disposed);
     // 다른 탭으로 가면 멈추고, 돌아오면 이어서 튼다
@@ -144,6 +146,17 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       if (document.hidden) void ctx.suspend().catch(() => {});
       else wake();
     };
+
+    // 음소거는 소리를 끄는 데서 그치지 않고 재생을 멈춰 배터리도 아낀다
+    const offMuted = onBgmMuted(() => {
+      if (isBgmMuted()) {
+        master.gain.value = 0;
+        void ctx.suspend().catch(() => {});
+      } else {
+        master.gain.value = volume;
+        wake();
+      }
+    });
 
     const offOverride = onBgmOverride((next) => void (next ? play(next, 0) : play(track, mainAt)));
 
@@ -167,6 +180,7 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       writeResume(null);
       listen(false);
       offOverride();
+      offMuted();
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("pagehide", save);
       void ctx.close().catch(() => {});
