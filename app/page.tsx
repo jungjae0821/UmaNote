@@ -113,7 +113,7 @@ export default async function Home() {
       .filter(Boolean);
     return colors.length ? `linear-gradient(120deg, ${colors[0]} 0%, ${colors[1] ?? colors[0]} 100%)` : undefined;
   };
-  // 스토리 이벤트와 배너가 있는 다른 이벤트 중 끝나지 않은 것. 진행 중인 것이 3개보다 적으면 화면에서 다음 예정으로 채운다
+  // 스토리 이벤트와 배너가 있는 다른 이벤트 중 끝나지 않은 것. 진행 중인 것이 5개보다 적으면 화면에서 다음 예정으로 채운다
   const heroSlides: HeroSlide[] = events
     .filter((e) => (e.kind === "story" || e.banner) && e.endTs >= now)
     .slice(0, 12)
