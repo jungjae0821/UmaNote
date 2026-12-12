@@ -282,7 +282,7 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
                       </b>
                       <span>
                         {swapped > 0 && <small>교환 {num(swapped)}</small>}
-                        {total === 0 ? "미획득" : lane === "support" ? <LimitBreak total={total} /> : `${num(total)}장`}
+                        {total === 0 ? "미획득" : lane === "support" ? <LimitBreak total={total} /> : `${num(total)}회`}
                       </span>
                     </li>
                   );
