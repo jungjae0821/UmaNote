@@ -18,7 +18,7 @@ const TABS: { value: Lane | "stepup"; label: string }[] = [
 export function SimulatorHead({ current }: { current: Lane | "stepup" }) {
   return (
     <>
-      <div className="page-head">
+      <div className="page-head with-tag">
         <h1>가챠 시뮬레이터</h1>
         <BgmMuteButton />
       </div>

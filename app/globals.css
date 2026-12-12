@@ -228,6 +228,11 @@ dialog.glass,
 .page-head h1 {
   font-size: 24px;
 }
+/* 제목에 딸린 작은 버튼·칩은 넓은 화면에서도 화면 끝이 아니라 제목 바로 옆에 둔다 */
+.page-head.with-tag {
+  justify-content: flex-start;
+  gap: 12px;
+}
 .page-head .aside-link {
   display: inline-flex;
   align-items: center;
