@@ -127,6 +127,7 @@ export type Income = Rewards & {
 };
 
 export type PlanInput = Materials & {
+  /** 오늘 게임 날짜. 05:00 초기화에 바뀌므로 자정~05:00에는 전날이다 */
   today: number;
   /** 목표 픽업 시작일. 픽업은 12:00에 열리므로 그날 05:00 초기화로 받는 데일리까지 모은 쥬얼로 계산한다 */
   target: number;
@@ -306,8 +307,20 @@ export function pullsFor(p: Plan, lane: "train" | "support", paidOnly: boolean) 
   return { fromJewels, fromTickets, total: fromJewels + fromTickets };
 }
 
-/** 여러 픽업 계획에서 픽업 하나. pulls는 그 픽업에서 돌릴 생각인 횟수(0이면 확인만), freePulls는 그 픽업 전용 무료 뽑기 횟수 */
-export type PlanTarget = { start: number; lane: "train" | "support"; paidOnly: boolean; pulls: number; freePulls?: number };
+/**
+ * 여러 픽업 계획에서 픽업 하나. pulls는 그 픽업에서 돌릴 생각인 횟수(0이면 확인만), freePulls는 그 픽업 전용 무료 뽑기 횟수.
+ * end는 픽업 마지막 날(그날 11:59 종료). 없으면 시작일로 본다
+ */
+export type PlanTarget = { start: number; end?: number; lane: "train" | "support"; paidOnly: boolean; pulls: number; freePulls?: number };
+
+/**
+ * 그 픽업에서 뽑는다고 보는 날. 아직 시작하지 않은 픽업은 시작일(12:00 시작)에 뽑는다.
+ * 이미 시작한 픽업은 마지막 날 11:59까지 뽑을 수 있고 그 전에 05:00 초기화가 오므로, 마지막 날 데일리·선물까지 받고 뽑는다고 본다.
+ * today는 게임 날짜(05:00에 바뀜)다
+ */
+export function pullDay(t: Pick<PlanTarget, "start" | "end">, today: number): number {
+  return t.start > today ? t.start : Math.max(t.end ?? t.start, today);
+}
 
 export type PlanStep = {
   /** 이 픽업 시작일까지 받은 보상만 더한 계획 (앞 픽업에서 쓴 양은 빼지 않음) */
@@ -334,13 +347,12 @@ export type PlanStep = {
  * 그 픽업의 무료 뽑기를 가장 먼저 쓰고, 다음으로 픽업 레인의 티켓, 마지막으로 쥬얼을 무료부터 쓴다. 유료 전용 가챠는 유료 쥬얼만 쓴다.
  * 무료 뽑기는 그 픽업에서만 쓸 수 있어서 남아도 다음 픽업으로 넘어가지 않는다.
  * 모자라면 돌릴 수 있는 만큼만 돌리고 다음 픽업으로 넘어간다.
- * targets는 날짜 순으로 넘긴다. 같은 날이면 넘긴 순서대로 돌린다.
+ * targets는 뽑는 날(pullDay) 순으로 넘긴다. 같은 날이면 넘긴 순서대로 돌린다.
  */
 export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarget[]): PlanStep[] {
   const spent = { free: 0, paid: 0, trainTickets: 0, supportTickets: 0 };
   return targets.map((t) => {
-    // 이미 시작한 픽업은 오늘 가진 양으로 돌린다
-    const p = plan({ ...input, target: Math.max(t.start, input.today) });
+    const p = plan({ ...input, target: pullDay(t, input.today) });
     const before = {
       free: p.free - spent.free,
       paid: p.paid - spent.paid,

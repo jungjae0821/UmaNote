@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatFull, formatPickupDday, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, jewelPackVisible, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
+import { CEILING, DAILY_MISSION_JEWELS, jewelPackVisible, JEWELS_PER_PULL, MONTHLY, planTargets, pullDay, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -23,7 +23,7 @@ import { CIRCLE_RANKS, packPrice, packTitle, type CircleRank } from "@/lib/calcO
 import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
 import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
-import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels } from "@/lib/dailyReset";
+import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels, gameDay } from "@/lib/dailyReset";
 import { allOf, atLeastOne, exchanges, expectedCount, formatChance } from "@/lib/pullOdds";
 import { formatRate } from "@/lib/gachaPool";
 import { useWishlist } from "@/lib/useWishlist";
@@ -147,6 +147,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const owned = saved ? currentJewels(saved, form, now) : { paid: 0, free: 0, accrual: { days: 0, jewels: 0 }, circle: { months: 0, jewels: 0 } };
   // 입력한 게임 날짜 안이면 오늘 데일리는 입력값에 들어 있으므로 앞으로 받을 몫에서 뺀다
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
+  // 계산은 게임 날짜(05:00에 바뀜)로 한다. 자정~05:00에는 아직 전날이라 그날 05:00에 받을 데일리·선물을 앞으로 받을 몫으로 센다
+  const planToday = serverNow !== null ? gameDay(serverNow * 1000) : now > 0 ? gameDay(now) : today;
 
   // 끝나지 않은 픽업은 시작한 뒤에도 남겨 둔다 (서버 시각을 받기 전에는 날짜로)
   const targets = useMemo(() => allTargets.filter((g) => (serverNow === null ? g.end >= today : serverNow < g.endTs)), [allTargets, today, serverNow]);
@@ -174,7 +176,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }));
   }
 
-  // 고른 픽업을 날짜 순으로. 이미 끝나서 목록에서 빠진 픽업은 계산하지 않는다
+  // 고른 픽업을 뽑는 날 순으로 (아직 시작 안 한 픽업은 시작일, 진행 중인 픽업은 마지막 날). 이미 끝나서 목록에서 빠진 픽업은 계산하지 않는다
   const chosen = useMemo(() => {
     const byId = new Map(targets.map((g) => [g.id, g]));
     return form.plans
@@ -182,8 +184,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
         const g = byId.get(pp.id);
         return g ? [{ banner: g, pulls: pp.pulls, order }] : [];
       })
-      .sort((a, b) => a.banner.start - b.banner.start || a.order - b.order);
-  }, [targets, form.plans]);
+      .sort((a, b) => pullDay(a.banner, planToday) - pullDay(b.banner, planToday) || a.banner.start - b.banner.start || a.order - b.order);
+  }, [targets, form.plans, planToday]);
 
   function setPlans(plans: CalcInput["plans"]) {
     // 이미 지난 픽업은 저장값에서도 정리한다
@@ -204,7 +206,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     if (chosen.length === 0) return [];
     return planTargets(
       {
-        today,
+        today: planToday,
       paid: owned.paid,
       free: owned.free,
       trainTickets: form.trainTickets,
@@ -221,9 +223,9 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       incomes: [...incomes, ...GIFT_INCOMES, ...competitionIncomes(schedule, form)],
       todayDailyDone,
       },
-      chosen.map((c) => ({ start: c.banner.start, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls, freePulls: c.banner.freePulls })),
+      chosen.map((c) => ({ start: c.banner.start, end: c.banner.end, lane: c.banner.lane, paidOnly: c.banner.paidOnly, pulls: c.pulls, freePulls: c.banner.freePulls })),
     );
-  }, [chosen, today, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, packs]);
+  }, [chosen, planToday, form, owned.paid, owned.free, todayDailyDone, incomes, schedule, packs]);
 
   const selectedIndex = Math.max(0, chosen.findIndex((c) => c.banner.id === selectedId));
   const selected = chosen[selectedIndex];
@@ -673,7 +675,7 @@ function Result({
 
       <div className="res-big">
         <p>
-          <b>{num(b.free + b.paid)}</b> 쥬얼
+          약 <b>{num(b.free + b.paid)}</b> 쥬얼
         </p>
         <p>
           <b>{num(pulls.total)}</b>회
