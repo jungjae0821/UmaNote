@@ -3,7 +3,7 @@
 import { HoverLink } from "./HoverLink";
 import Image from "next/image";
 import horseshoe from "@/app/icon.png";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { InstallButton } from "./InstallButton";
@@ -74,6 +74,11 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   useEffect(() => setOpen(false), [pathname]);
+  // 휴대폰은 올려놓기가 없어 누르는 순간에야 다음 페이지를 받기 시작한다. 메뉴를 펼치면 메뉴의 페이지를 미리 받아 둔다
+  const router = useRouter();
+  useEffect(() => {
+    if (open) for (const g of GROUPS) for (const it of g.items) router.prefetch(it.href);
+  }, [open, router]);
   useEffect(() => {
     preloadSfx(MENU_SFX);
     preloadSfx(BUTTON_SFX);
