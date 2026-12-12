@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planTargets, type PlanInput } from "../lib/jewelPlan.ts";
+import { planTargets, pullDay, type PlanInput } from "../lib/jewelPlan.ts";
 
 const base: Omit<PlanInput, "target"> = {
   today: 100,
@@ -105,4 +105,20 @@ test("이미 시작한 픽업은 오늘 가진 양으로 계산한다", () => {
   assert.equal(a.after.free, 0);
   // 다음 픽업에는 오늘·시작일 데일리 100만 남는다
   assert.equal(b.before.free, 100);
+});
+
+test("진행 중인 픽업은 마지막 날 05:00 데일리·선물까지 받고 뽑는다", () => {
+  const gift = { id: "g", source: "gift" as const, name: "선물", startKr: 101, endKr: 101, free: 600, trainTickets: 0, supportTickets: 0 };
+  // 오늘(게임 날짜) 100, 오늘 데일리는 이미 받음. 픽업은 99일에 시작해 101일 11:59에 끝난다
+  const [a] = planTargets({ ...base, free: 1_000, todayDailyDone: true, incomes: [gift] }, [{ start: 99, end: 101, lane: "train", paidOnly: false, pulls: 10 }]);
+  assert.equal(a.plan.dailyDays, 1);
+  assert.equal(a.plan.giftFree, 600);
+  assert.equal(a.before.free, 1_000 + 50 + 600);
+});
+
+test("pullDay: 시작 전이면 시작일, 시작했으면 마지막 날", () => {
+  assert.equal(pullDay({ start: 105, end: 110 }, 100), 105);
+  assert.equal(pullDay({ start: 100, end: 110 }, 100), 110);
+  assert.equal(pullDay({ start: 95, end: 110 }, 100), 110);
+  assert.equal(pullDay({ start: 95 }, 100), 100);
 });
