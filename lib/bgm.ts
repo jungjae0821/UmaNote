@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import type { BgmTrack } from "./bgmTracks";
 
 // 화면 일부가 잠시 다른 배경음악을 요청한다. 가장 나중의 요청이 이기고, 모두 풀리면 원래 곡으로 돌아간다
@@ -32,6 +32,43 @@ export function onBgmOverride(listener: Listener) {
   return () => {
     listeners.delete(listener);
   };
+}
+
+// 배경음악 음소거. 기본은 소리를 내고, 끄면 이 기기에 기억해 다음에 들어와도 꺼 둔다
+const MUTED_KEY = "bgm-muted";
+const muteListeners = new Set<() => void>();
+let muted: boolean | null = null;
+
+export function isBgmMuted() {
+  if (muted === null) {
+    try {
+      muted = localStorage.getItem(MUTED_KEY) === "1";
+    } catch {
+      muted = false;
+    }
+  }
+  return muted;
+}
+
+// 버튼을 누른 그 순간에 듣는 쪽이 곧바로 소리를 다시 깨워야 iOS가 막지 않으니 리스너를 동기로 부른다
+export function setBgmMuted(next: boolean) {
+  muted = next;
+  try {
+    if (next) localStorage.setItem(MUTED_KEY, "1");
+    else localStorage.removeItem(MUTED_KEY);
+  } catch {}
+  muteListeners.forEach((l) => l());
+}
+
+export function onBgmMuted(listener: () => void) {
+  muteListeners.add(listener);
+  return () => {
+    muteListeners.delete(listener);
+  };
+}
+
+export function useBgmMuted() {
+  return useSyncExternalStore(onBgmMuted, isBgmMuted, () => false);
 }
 
 // 받은 파일과 디코드한 소리를 화면끼리 나눠 쓴다. 링크에 올려놓았을 때 미리 받아 두면 들어가자마자 튼다

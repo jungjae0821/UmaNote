@@ -7,9 +7,9 @@
 .maint-chip {
   display: inline-flex;
   align-items: center;
-  height: 32px;
+  height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 8px;
   border: 1px solid var(--glass-line);
   background: var(--glass-strong);
   font-family: var(--title);

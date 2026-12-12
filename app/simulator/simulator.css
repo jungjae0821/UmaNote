@@ -529,3 +529,30 @@
   gap: 8px;
   margin-top: 16px;
 }
+
+/* 제목 줄의 배경음악 버튼. 꺼지면 아이콘이 바뀌고 글자가 옅어진다 */
+.bgm-mute {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  color: var(--ink);
+  font-family: var(--title);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease);
+}
+.bgm-mute:hover {
+  background: var(--glass-strong);
+}
+.bgm-mute .i {
+  width: 18px;
+  height: 18px;
+}
+.bgm-mute[aria-pressed="true"] {
+  color: var(--sub);
+}
