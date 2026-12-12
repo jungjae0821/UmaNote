@@ -12,6 +12,7 @@ import { SearchModal } from "./SearchModal";
 import { hasUnseen, type LatestIds } from "@/lib/cafeNotices";
 import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
+import { preloadSfx, sfxPress } from "@/lib/sfx";
 import "./Sidebar.css";
 
 // img: public/nav/의 그림(게임 그림 저작권: Cygames, Inc.). 없으면 선 아이콘을 쓴다
@@ -40,6 +41,9 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
   },
 ];
 
+const MENU_SFX = "/sfx/menu.mp3";
+const BUTTON_SFX = "/sfx/button.mp3";
+
 function NavIcon({ it }: { it: Item }) {
   if (!it.img) return <Icon name={it.icon} />;
   return <Image src={it.img} alt="" width={24} height={24} className="nav-img" unoptimized />;
@@ -52,6 +56,10 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    preloadSfx(MENU_SFX);
+    preloadSfx(BUTTON_SFX);
+  }, []);
 
   // PC에서 사이드바를 아이콘만 남기고 접는다. 첫 값은 layout의 인라인 스크립트가 붙인 data-nav에서 읽는다
   const [navCollapsed, setNavCollapsed] = useState(false);
@@ -103,6 +111,7 @@ export function Sidebar() {
           type="button"
           className="icon-btn menu-btn"
           onClick={() => setOpen(true)}
+          {...sfxPress(BUTTON_SFX)}
           aria-label={unseen ? "메뉴 열기, 새 공지 있음" : "메뉴 열기"}
         >
           <Icon name="menu" />
@@ -112,7 +121,13 @@ export function Sidebar() {
           <Image src={horseshoe} alt="" width={36} height={36} className="logo-mark" />
           <span>우마노트</span>
         </HoverLink>
-        <button type="button" className="icon-btn" onClick={() => setSearchOpen(true)} aria-label="검색">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => setSearchOpen(true)}
+          aria-label="검색"
+          {...sfxPress(BUTTON_SFX)}
+        >
           <Icon name="search" />
         </button>
       </header>
@@ -169,6 +184,7 @@ export function Sidebar() {
                     className="nav-link"
                     aria-current={isActive(it.href) ? "page" : undefined}
                     title={it.label}
+                    {...sfxPress(MENU_SFX, isActive(it.href))}
                   >
                     <NavIcon it={it} />
                     <span className="nav-label">{it.label}</span>

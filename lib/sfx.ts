@@ -1,0 +1,76 @@
+// 짧은 효과음. Web Audio로 미리 받아 디코드해 두고, 누를 때마다 지연 없이 겹쳐 재생한다
+type Clip = { buf: AudioBuffer; offset: number };
+
+let ctx: AudioContext | null = null;
+const clips = new Map<string, Promise<Clip | null>>();
+
+function context() {
+  ctx ??= new AudioContext();
+  return ctx;
+}
+
+// 파일 앞의 무음 구간. 이만큼 건너뛰고 재생해야 누르자마자 소리가 난다
+function leadingSilence(buf: AudioBuffer) {
+  let first = buf.length;
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < first; i++) {
+      if (Math.abs(d[i]) > 0.01) {
+        first = i;
+        break;
+      }
+    }
+  }
+  return Math.max(0, first / buf.sampleRate - 0.005);
+}
+
+function load(src: string) {
+  let p = clips.get(src);
+  if (!p) {
+    const c = context();
+    p = fetch(src)
+      .then((r) => r.arrayBuffer())
+      .then((b) => c.decodeAudioData(b))
+      .then((buf) => ({ buf, offset: leadingSilence(buf) }))
+      .catch(() => null);
+    clips.set(src, p);
+  }
+  return p;
+}
+
+export function preloadSfx(src: string) {
+  try {
+    void load(src);
+  } catch {}
+}
+
+export function playSfx(src: string, volume = 0.5) {
+  try {
+    const c = context();
+    if (c.state === "suspended") void c.resume();
+    void load(src).then((clip) => {
+      if (!clip) return;
+      const gain = c.createGain();
+      gain.gain.value = volume;
+      const node = c.createBufferSource();
+      node.buffer = clip.buf;
+      node.connect(gain).connect(c.destination);
+      node.start(0, clip.offset);
+    });
+  } catch {}
+}
+
+/**
+ * 누르면 효과음이 나게 붙이는 props. 마우스는 누르는 순간 울리고,
+ * 터치·키보드는 스크롤과 구분하려고 click에서 울린다. 기존 onClick과 겹치지 않게 capture 단계를 쓴다
+ */
+export function sfxPress(src: string, skip = false) {
+  return {
+    onPointerDown: (e: { pointerType: string; button: number }) => {
+      if (!skip && e.pointerType === "mouse" && e.button === 0) playSfx(src);
+    },
+    onClickCapture: (e: { nativeEvent: Event }) => {
+      if (!skip && (e.nativeEvent as PointerEvent).pointerType !== "mouse") playSfx(src);
+    },
+  };
+}
