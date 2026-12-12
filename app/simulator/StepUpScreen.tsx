@@ -1,4 +1,4 @@
-import { formatFull, noonTimestamp, todayKr, showEstimate } from "@/lib/dates";
+import { noonTimestamp, todayKr, showEstimate } from "@/lib/dates";
 import type { PoolCard } from "@/lib/gachaPool";
 import { getCards, type Card } from "@/lib/gametora";
 import { getShopData } from "@/lib/shop.server";
@@ -46,14 +46,6 @@ export async function StepUpScreen({ bannerId }: { bannerId: number | null }) {
         <p className="panel glass empty">셀렉트 스텝업 가챠 자료가 없습니다.</p>
       ) : (
         <>
-          <BannerSelect
-            lane="stepup"
-            selected={selected.id}
-            options={newest.map((s) => ({
-              id: s.id,
-              label: `${formatFull(s.startKr)} ~ ${formatFull(s.endKr)} · ${s.name}${showEstimate(true, s.startKr) ? " (예상)" : ""}`,
-            }))}
-          />
           <StepUpSimulator
             key={selected.id}
             banner={{ id: selected.id, lane: selected.lane, name: selected.name, startKr: selected.startKr, endKr: selected.endKr, startJp: selected.startJp, art: selected.art, laps: selected.laps, steps: selected.steps, url: selected.url, topCutoffJp: selected.topCutoffJp }}
@@ -66,6 +58,24 @@ export async function StepUpScreen({ bannerId }: { bannerId: number | null }) {
             })}
             today={today}
             topName={laneName(selected.lane)}
+            switcher={
+              <BannerSelect
+                key="switcher"
+                lane="stepup"
+                selected={selected.id}
+                options={newest.map((s) => ({
+                  id: s.id,
+                  title: s.name,
+                  start: s.startKr,
+                  end: s.endKr,
+                  art: s.art,
+                  faces: [],
+                  tags: [s.lane === "train" ? "육성" : "서포트", ...(showEstimate(true, s.startKr) ? ["날짜 예상"] : [])],
+                  live: opens(s) <= now && now <= closes(s),
+                  search: s.name,
+                }))}
+              />
+            }
           />
         </>
       )}

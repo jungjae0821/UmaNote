@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { ViewBanner } from "@/lib/bannerView";
 import { formatMdTime, relative } from "@/lib/dates";
@@ -99,7 +99,7 @@ function persist(store: Store) {
 
 const num = (n: number) => n.toLocaleString("ko-KR");
 
-export function Simulator({ lane, banner, pool, today: serverToday }: { lane: Lane; banner: ViewBanner; pool: PoolCard[]; today: number }) {
+export function Simulator({ lane, banner, pool, today: serverToday, switcher }: { lane: Lane; banner: ViewBanner; pool: PoolCard[]; today: number; switcher?: ReactNode }) {
   const today = useToday(serverToday);
   const [store, setStore] = useState<Store>({});
   const [reveal, setReveal] = useState<RevealRun | null>(null);
@@ -167,8 +167,11 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
         {banner.art ? <img {...fit(banner.art, 360)} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} {...fit(c.art, 96)} alt="" />)}</span>}
         <div>
           <div className="sim-b-top">
-            <span className="sim-period">
-              {formatMdTime(banner.startTs)} ~ {formatMdTime(banner.endTs)}
+            <span className="sim-b-when">
+              <span className="sim-period">
+                {formatMdTime(banner.startTs)} ~ {formatMdTime(banner.endTs)}
+              </span>
+              {switcher}
             </span>
             {status.state !== "ended" && <span className={`chip${status.urgent ? " urgent" : ""}`}>{status.text}</span>}
           </div>
