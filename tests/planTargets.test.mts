@@ -92,3 +92,17 @@ test("유료 전용 픽업에는 무료 뽑기를 넣지 않는다", () => {
   assert.equal(a.available, 10);
   assert.equal(a.fromFree, 0);
 });
+
+test("이미 시작한 픽업은 오늘 가진 양으로 계산한다", () => {
+  // 시작일(95)이 오늘(100)보다 앞이어도 지난 날을 빼지 않고 지금 보유량 그대로 쓴다
+  const [a, b] = planTargets({ ...base, free: 1_500 }, [
+    { start: 95, lane: "train", paidOnly: false, pulls: 10 },
+    { start: 101, lane: "train", paidOnly: false, pulls: 0 },
+  ]);
+  assert.equal(a.plan.days, 0);
+  assert.equal(a.before.free, 1_500);
+  assert.equal(a.pulled, 10);
+  assert.equal(a.after.free, 0);
+  // 다음 픽업에는 오늘·시작일 데일리 100만 남는다
+  assert.equal(b.before.free, 100);
+});

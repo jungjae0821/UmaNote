@@ -128,4 +128,13 @@ export type JewelPackSale = {
   /** 구매 가능 횟수 (시트의 같은 행 수) */
   count: number;
   url: string;
+  /** 쥬얼팩이 아닌 패키지(유료 선택권 등)의 이름. 없으면 "쥬얼 N개 팩" */
+  title?: string;
+  /** 1회 한국 가격(원). 없으면 쥬얼 수로 정한 흑우팩 가격 */
+  priceKrw?: number;
 };
+
+/** 판매 하나의 1회 한국 가격. 모르면 null */
+export const packPrice = (s: Pick<JewelPackSale, "jewels" | "priceKrw">): number | null => s.priceKrw ?? jewelPackPrice(s.jewels);
+/** 화면에 쓰는 판매 상품 이름 */
+export const packTitle = (s: Pick<JewelPackSale, "jewels" | "title">): string => s.title ?? `쥬얼 ${s.jewels.toLocaleString("ko-KR")}개 팩`;

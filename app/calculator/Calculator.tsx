@@ -1,8 +1,8 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
-import { formatDday, formatFull, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
+import { formatFull, formatPickupDday, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/useToday";
 import { CEILING, DAILY_MISSION_JEWELS, jewelPackVisible, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
@@ -19,7 +19,7 @@ import {
   type Scheduled,
   type TeamClass,
 } from "@/lib/jewelSources";
-import { CIRCLE_RANKS, jewelPackPrice, type CircleRank } from "@/lib/calcOptions";
+import { CIRCLE_RANKS, packPrice, packTitle, type CircleRank } from "@/lib/calcOptions";
 import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
 import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
@@ -33,8 +33,8 @@ import { fit } from "@/lib/img";
 const num = (n: number) => n.toLocaleString("ko-KR");
 const LANE_NAME = { train: "육성", support: "서포트" } as const;
 /** 흑우팩 n회 값: 한국 가격을 아는 크기만 "198,000원"처럼, 모르면 빈 글 */
-const wonOf = (jewels: number, n: number) => {
-  const price = jewelPackPrice(jewels);
+const wonOf = (s: JewelPackSale, n: number) => {
+  const price = packPrice(s);
   return price === null ? "" : `${num(price * n)}원`;
 };
 
@@ -91,7 +91,7 @@ function NumberField({ id, label, unit, value, onChange }: { id: string; label: 
   );
 }
 
-function SelectField({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+function SelectField({ id, label, value, options, onChange }: { id: string; label: ReactNode; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
   return (
     <label className="field" htmlFor={id}>
       <span>{label}</span>
@@ -125,7 +125,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     const params = new URLSearchParams(window.location.search);
     const add = Number(params.get("add"));
     if (params.has("add")) {
-      const target = allTargets.find((g) => g.id === add && g.start > serverToday);
+      const target = allTargets.find((g) => g.id === add && g.end >= serverToday);
       if (target && !calc.plans.some((pp) => pp.id === add)) {
         calc = { ...calc, plans: [...calc.plans, { id: add, pulls: DEFAULT_PLAN_PULLS }] };
         writeCalc(calc);
@@ -148,7 +148,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   // 입력한 게임 날짜 안이면 오늘 데일리는 입력값에 들어 있으므로 앞으로 받을 몫에서 뺀다
   const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
 
-  const targets = useMemo(() => allTargets.filter((g) => g.start > today), [allTargets, today]);
+  // 끝나지 않은 픽업은 시작한 뒤에도 남겨 둔다 (서버 시각을 받기 전에는 날짜로)
+  const targets = useMemo(() => allTargets.filter((g) => (serverNow === null ? g.end >= today : serverNow < g.endTs)), [allTargets, today, serverNow]);
   // 판매가 끝난 흑우팩과 시작 4달 전이 안 된 판매는 보이지 않는다 (jewelPackVisible). 저장한 구매 횟수는 숨겨져도 지우지 않는다
   const packs = useMemo(() => allPacks.filter((s) => jewelPackVisible(s, today, serverNow)), [allPacks, today, serverNow]);
   const packBuys = (s: JewelPackSale) => Math.min(s.count, form.jewelPacks[s.id] ?? 0);
@@ -173,7 +174,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }));
   }
 
-  // 고른 픽업을 날짜 순으로. 이미 시작해서 목록에서 빠진 픽업은 계산하지 않는다
+  // 고른 픽업을 날짜 순으로. 이미 끝나서 목록에서 빠진 픽업은 계산하지 않는다
   const chosen = useMemo(() => {
     const byId = new Map(targets.map((g) => [g.id, g]));
     return form.plans
@@ -340,11 +341,11 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
           <details className="panel glass calc-packs">
             {/* 판매가 많아 기본은 접어 두고, 접힌 상태에서도 고른 양은 제목 옆에 보여 준다 */}
             <summary className="calc-h">
-              <h2>흑우팩 (기간 한정 쥬얼팩)</h2>
+              <h2>흑우팩 (기간 한정 패키지)</h2>
               <small>
                 {(() => {
                   const n = packs.reduce((a, s) => a + packBuys(s), 0);
-                  const won = packs.reduce((a, s) => a + packBuys(s) * (jewelPackPrice(s.jewels) ?? 0), 0);
+                  const won = packs.reduce((a, s) => a + packBuys(s) * (packPrice(s) ?? 0), 0);
                   return n > 0 ? `${n}회${won > 0 ? ` · ${num(won)}원` : ""} · 유료 쥬얼 ${num(packs.reduce((a, s) => a + packBuys(s) * s.jewels, 0))}개` : "사지 않음";
                 })()}
               </small>
@@ -355,14 +356,27 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <SelectField
                   key={s.id}
                   id={`c-${s.id}`}
-                  label={`${s.sale} ${formatFull(s.startKr)}~${formatMd(s.endKr)} · 쥬얼 ${num(s.jewels)}개 팩`}
+                  label={
+                    <>
+                      {s.sale} {formatFull(s.startKr)}~{formatMd(s.endKr)} ·{" "}
+                      {s.title ? (
+                        <>
+                          {s.title} (쥬얼 <b className="calc-pack-jewels">{num(s.jewels)}개</b>)
+                        </>
+                      ) : (
+                        <>
+                          쥬얼 <b className="calc-pack-jewels">{num(s.jewels)}개</b> 팩
+                        </>
+                      )}
+                    </>
+                  }
                   value={String(packBuys(s))}
                   options={Array.from({ length: s.count + 1 }, (_, n) => ({
                     value: String(n),
                     label:
                       n === 0
-                        ? `사지 않음 (최대 ${s.count}회${jewelPackPrice(s.jewels) !== null ? ` · 1회 ${wonOf(s.jewels, 1)}` : ""})`
-                        : `${n}회${n === s.count ? "(최대)" : ""} · ${[wonOf(s.jewels, n), `유료 쥬얼 ${num(s.jewels * n)}개`].filter(Boolean).join(" · ")}`,
+                        ? `사지 않음 (최대 ${s.count}회${packPrice(s) !== null ? ` · 1회 ${wonOf(s, 1)}` : ""})`
+                        : `${n}회${n === s.count ? "(최대)" : ""} · ${[wonOf(s, n), `유료 쥬얼 ${num(s.jewels * n)}개`].filter(Boolean).join(" · ")}`,
                   }))}
                   onChange={(v) => setPackBuys({ [s.id]: Number(v) })}
                 />
@@ -397,7 +411,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                       {c.banner.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
                       {c.banner.selectPickup && <span className="tag">셀렉트</span>}
                       {c.banner.freePulls > 0 && <span className="tag">무료 {num(c.banner.freePulls)}회</span>}
-                      {formatFull(c.banner.start)} · {formatDday(c.banner.start - today)}
+                      {formatFull(c.banner.start)} · {formatPickupDday(c.banner.start, c.banner.end, today)}
                       {showEstimate(c.banner.estimated, c.banner.start) && " · 날짜 예상"}
                     </small>
                   </span>
@@ -455,7 +469,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       {selected && selectedStep && (
         <a href="#calc-result" className="calc-sticky glass">
           <span>
-            {pickupLabel(selected.banner, 1)} · {formatDday(selected.banner.start - today)}
+            {pickupLabel(selected.banner, 1)} · {formatPickupDday(selected.banner.start, selected.banner.end, today)}
           </span>
           <b>
             {num(selectedStep.available)}회 · {num(selectedStep.before.free + selectedStep.before.paid)} 쥬얼
@@ -613,7 +627,7 @@ function Result({
           {
             label: "흑우팩",
             note: [`${p.packs.reduce((a, s) => a + s.bought, 0)}회`, (() => {
-              const won = p.packs.reduce((a, s) => a + s.bought * (jewelPackPrice(s.jewels) ?? 0), 0);
+              const won = p.packs.reduce((a, s) => a + s.bought * (packPrice(s) ?? 0), 0);
               return won > 0 ? `${num(won)}원` : "";
             })(), "유료"].filter(Boolean).join(" · "),
             value: p.packPaid,
@@ -652,7 +666,7 @@ function Result({
           <p className="res-when">
             <span className={`tag ${target.lane}`}>{LANE_NAME[target.lane]}</span>
             {target.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
-            {formatFull(target.start)} ({weekday(target.start)}) 시작 · {formatDday(target.start - today)}
+            {formatFull(target.start)} ({weekday(target.start)}) 시작 · {formatPickupDday(target.start, target.end, today)}
           </p>
         </div>
       </div>
@@ -768,13 +782,13 @@ function Result({
               <span className="rr-date">{formatMd(s.startKr)}</span>
               <div className="rr-body">
                 <p className="rr-name">
-                  {s.sale} 쥬얼 {num(s.jewels)}개 팩 × {s.bought}회
+                  {s.sale} {packTitle(s)} × {s.bought}회
                 </p>
                 <p className="rr-gain">
                   <span>유료 쥬얼 {num(s.jewels * s.bought)}</span>
-                  {jewelPackPrice(s.jewels) !== null && <span>{wonOf(s.jewels, s.bought)}</span>}
+                  {packPrice(s) !== null && <span>{wonOf(s, s.bought)}</span>}
                 </p>
-                <p className="rr-src">흑우팩 구매 · 보상 시트 일정, 한국 날짜 예상</p>
+                <p className="rr-src">{s.title ? "유료 선택권 패키지 구매" : "흑우팩 구매"} · 보상 시트 일정, 한국 날짜 예상</p>
               </div>
             </li>
           ))}
