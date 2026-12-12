@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { ViewBanner } from "@/lib/bannerView";
 import { formatMdTime, relative } from "@/lib/dates";
@@ -11,6 +10,7 @@ import type { Lane } from "@/lib/gametora";
 import { useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 import { fit } from "@/lib/img";
+import { ConfirmReset } from "./ConfirmReset";
 
 const STORAGE_KEY = "umanote:sim:v2";
 const JEWELS_PER_PULL = 150;
@@ -133,7 +133,6 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
   }
 
   function reset() {
-    if (!window.confirm("이 배너의 뽑기 기록과 천장 포인트를 지울까요?")) return;
     setStore((prev) => {
       const next = { ...prev };
       delete next[banner.id];
@@ -226,10 +225,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
         <div className="side-head">
           <h2 id="stat-title">이 배너 기록</h2>
           {rec.pulls > 0 && (
-            <button type="button" className="btn" onClick={reset}>
-              <Icon name="reset" />
-              초기화
-            </button>
+            <ConfirmReset message="이 배너의 뽑기 기록과 천장 포인트를 지울까요?" onConfirm={reset} />
           )}
         </div>
         <dl className="stats">

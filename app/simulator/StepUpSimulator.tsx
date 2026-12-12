@@ -10,6 +10,7 @@ import { bonusLabel, buildStepOdds, pullStep, STEP_UP_PICKS, type StepBonus } fr
 import { useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 import { fit } from "@/lib/img";
+import { ConfirmReset } from "./ConfirmReset";
 
 const STORAGE_KEY = "umanote:stepup:v1";
 const RARITY_NAME: Record<Lane, string[]> = { train: ["", "★1", "★2", "★3"], support: ["", "R", "SR", "SSR"] };
@@ -173,7 +174,6 @@ export function StepUpSimulator({
   }
 
   function reset() {
-    if (!window.confirm("이 스텝업의 뽑기 기록과 고른 카드를 지울까요?")) return;
     saveOne(banner.id, null);
     setRec(empty());
   }
@@ -253,10 +253,7 @@ export function StepUpSimulator({
         <div className="side-head">
           <h2 id="su-stat-title">이 스텝업 기록</h2>
           {(rec.pulls > 0 || rec.chosen.length > 0) && (
-            <button type="button" className="btn" onClick={reset}>
-              <Icon name="reset" />
-              초기화
-            </button>
+            <ConfirmReset message="이 스텝업의 뽑기 기록과 고른 카드를 지울까요?" onConfirm={reset} />
           )}
         </div>
         <dl className="stats">
