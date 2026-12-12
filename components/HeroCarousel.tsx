@@ -22,7 +22,7 @@ export type HeroSlide = {
   story: boolean;
 };
 
-const INTERVAL = 5000;
+const INTERVAL = 4000;
 /** 보여 줄 최대 장 수. 진행 중인 이벤트가 이보다 적으면 다음 예정 이벤트로 채운다 */
 const MAX_SLIDES = 5;
 

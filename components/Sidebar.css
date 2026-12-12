@@ -144,6 +144,10 @@
 .nav-scrim {
   display: none;
 }
+/* 탑바에서 로고를 가운데에 두려고 메뉴 버튼과 같은 폭을 비워 둔다 */
+.topbar-spacer {
+  width: 36px;
+}
 
 @media (max-width: 767px) {
   .topbar {

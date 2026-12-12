@@ -43,6 +43,7 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
 
 const MENU_SFX = "/sfx/menu.mp3";
 const BUTTON_SFX = "/sfx/button.mp3";
+const CLOSE_SFX = "/sfx/close.mp3";
 
 function NavIcon({ it }: { it: Item }) {
   if (!it.img) return <Icon name={it.icon} />;
@@ -59,6 +60,7 @@ export function Sidebar() {
   useEffect(() => {
     preloadSfx(MENU_SFX);
     preloadSfx(BUTTON_SFX);
+    preloadSfx(CLOSE_SFX);
   }, []);
 
   // PC에서 사이드바를 아이콘만 남기고 접는다. 첫 값은 layout의 인라인 스크립트가 붙인 data-nav에서 읽는다
@@ -121,15 +123,7 @@ export function Sidebar() {
           <Image src={horseshoe} alt="" width={36} height={36} className="logo-mark" />
           <span>우마노트</span>
         </HoverLink>
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => setSearchOpen(true)}
-          aria-label="검색"
-          {...sfxPress(BUTTON_SFX)}
-        >
-          <Icon name="search" />
-        </button>
+        <span className="topbar-spacer" aria-hidden />
       </header>
 
       {open && <div className="nav-scrim" onClick={() => setOpen(false)} aria-hidden />}
@@ -147,10 +141,17 @@ export function Sidebar() {
             aria-label={navCollapsed ? "사이드바 펼치기" : "사이드바 접기"}
             aria-expanded={!navCollapsed}
             title={navCollapsed ? "사이드바 펼치기" : "사이드바 접기"}
+            {...sfxPress(BUTTON_SFX)}
           >
             <Icon name="sidebar" />
           </button>
-          <button type="button" className="icon-btn nav-close" onClick={() => setOpen(false)} aria-label="메뉴 닫기">
+          <button
+            type="button"
+            className="icon-btn nav-close"
+            onClick={() => setOpen(false)}
+            aria-label="메뉴 닫기"
+            {...sfxPress(CLOSE_SFX)}
+          >
             <Icon name="close" />
           </button>
         </div>
