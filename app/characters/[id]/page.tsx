@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
 import { pageMeta } from "@/lib/site";
-import Link from "next/link";
 import { HoverLink } from "@/components/HoverLink";
 import { notFound, redirect } from "next/navigation";
 import { Icon } from "@/components/Icon";
@@ -18,6 +17,7 @@ import { IntroVideo } from "@/components/IntroVideo";
 import { getGrade, getIntroVideo } from "@/lib/umapyoi";
 import { getKrIntroVideo, getVictoryShort } from "@/lib/youtube";
 import "./detail.css";
+import { fit } from "@/lib/img";
 
 // 날짜·픽업이 바뀌는 한국시간 0시·6시·12시·18시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
 export const revalidate = 21600;
@@ -319,15 +319,15 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
     <>
       <BreadcrumbJsonLd items={[{ name: "도감", path: "/characters" }, { name: card.name, path: `/characters/${id}` }]} />
       <div className="page-head">
-        <Link href="/characters" className="aside-link">
+        <HoverLink href="/characters" className="aside-link">
           <Icon name="chevronLeft" />
           도감
-        </Link>
+        </HoverLink>
       </div>
       <div className="cd-wrap">
         <div className="cd">
           <div className="cd-art glass">
-            <img src={card.art} alt={`${card.name} ${card.title}`} />
+            <img {...fit(card.art, 300)} alt={`${card.name} ${card.title}`} />
           </div>
           <div className="stack">
             <section>
@@ -422,7 +422,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                   return (
                     <li key={b.id}>
                       <HoverLink href={`/futures?banner=${b.id}`}>
-                        <img src={b.art ?? card.art} alt="" loading="lazy" className={b.art ? undefined : "cd-noart"} />
+                        <img {...fit(b.art ?? card.art, 160)} alt="" loading="lazy" className={b.art ? undefined : "cd-noart"} />
                         <span className="cd-b-main">
                           <b>
                             {formatFull(b.start)} {formatTime(b.startTs)} ~ {formatMd(b.end)} {formatTime(b.endTs)}
@@ -468,15 +468,15 @@ async function PendingDetail({ p }: { p: PendingCard }) {
     <>
       <BreadcrumbJsonLd items={[{ name: "도감", path: "/characters" }, { name: p.name, path: p.href }]} />
       <div className="page-head">
-        <Link href="/characters" className="aside-link">
+        <HoverLink href="/characters" className="aside-link">
           <Icon name="chevronLeft" />
           도감
-        </Link>
+        </HoverLink>
       </div>
       <div className="cd-wrap">
         <div className="cd">
           <div className="cd-art glass cd-pending-art">
-            {p.art ? <img src={p.art} alt="" /> : <span className="cd-pending-rarity">{rarity}</span>}
+            {p.art ? <img {...fit(p.art, 300)} alt="" /> : <span className="cd-pending-rarity">{rarity}</span>}
             <span className="cd-pending-label">{p.lane === "train" ? "새 의상 준비 중" : "새 카드 준비 중"}</span>
           </div>
           <div className="stack">
@@ -535,7 +535,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
           <ul className="panel glass cd-banners">
             <li>
               <HoverLink href={`/futures?banner=${p.bannerId}`}>
-                {p.bannerArt && <img src={p.bannerArt} alt="" loading="lazy" />}
+                {p.bannerArt && <img {...fit(p.bannerArt, 160)} alt="" loading="lazy" />}
                 <span className="cd-b-main">
                   <b>
                     {formatFull(p.start)} {formatTime(p.startTs)} ~ {formatMd(p.end)} {formatTime(p.endTs)}

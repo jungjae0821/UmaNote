@@ -24,6 +24,7 @@ import { LegendRivals } from "./LegendRivals";
 import { MastersRaces, mastersEdition } from "./MastersRaces";
 import "../events.css";
 import "./detail.css";
+import { fit } from "@/lib/img";
 
 // 날짜·픽업이 바뀌는 한국시간 0시·6시·12시·18시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
 export const revalidate = 21600;
@@ -106,7 +107,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
       </div>
       <div className="stack">
         <section className="evd-top">
-          {e.banner && <img className="evd-banner" src={e.banner} alt="" />}
+          {e.banner && <img className="evd-banner" {...fit(e.banner, 800)} alt="" />}
           <div className={isRace && e.race ? "evd-boxes evd-pair" : "evd-boxes"}>
             <div className="panel glass evd-box">
               <div className="ev-card-top">

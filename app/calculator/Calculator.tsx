@@ -28,6 +28,7 @@ import { allOf, atLeastOne, exchanges, expectedCount, formatChance } from "@/lib
 import { formatRate } from "@/lib/gachaPool";
 import { useWishlist } from "@/lib/useWishlist";
 import { PickupPicker } from "./PickupPicker";
+import { fit } from "@/lib/img";
 
 const num = (n: number) => n.toLocaleString("ko-KR");
 const LANE_NAME = { train: "육성", support: "서포트" } as const;
@@ -386,7 +387,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <li key={c.banner.id}>
                   <span className="res-faces">
                     {c.banner.pickups.slice(0, 2).map((pk) => (
-                      <img key={pk.id} src={pk.art} alt="" />
+                      <img key={pk.id} {...fit(pk.art, 44)} alt="" />
                     ))}
                   </span>
                   <span className="plan-name">
@@ -495,7 +496,7 @@ function PickupOdds({ target, pulls, planned }: { target: ViewBanner; pulls: num
       <ul>
         {known.map((p) => (
           <li key={p.id}>
-            <img src={p.art} alt="" />
+            <img {...fit(p.art, 40)} alt="" />
             <span className="ro-name">
               <small>{p.title}</small>
               {p.name}
@@ -633,7 +634,7 @@ function Result({
       <div className="res-target">
         <span className="res-faces">
           {target.pickups.slice(0, 3).map((pk) => (
-            <img key={pk.id} src={pk.art} alt="" />
+            <img key={pk.id} {...fit(pk.art, 44)} alt="" />
           ))}
         </span>
         <div>

@@ -14,6 +14,7 @@ import "./futures.css";
 import { useToday } from "@/lib/useToday";
 import { useWishlist } from "@/lib/useWishlist";
 import { readWish, refreshWish, writeWish } from "@/lib/wishlist";
+import { fit } from "@/lib/img";
 
 const KEY = "umanote:futures:v1";
 /** lanes가 비어 있으면 전부 보여 준다. 칩을 누르면 그 종류만 보이도록 좁힌다 */
@@ -43,7 +44,7 @@ function ArtFallback({ b, className }: { b: ViewBanner; className?: string }) {
   return (
     <span className={`art-fallback ${className ?? ""}`} aria-hidden>
       {b.pickups.slice(0, 4).map((p) => (
-        <img key={p.id} src={p.art} alt="" loading="lazy" />
+        <img key={p.id} {...fit(p.art, 96)} alt="" loading="lazy" />
       ))}
     </span>
   );
@@ -174,7 +175,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
           return (
             <div key={b.id} className="fut-row">
               <button type="button" className="fut-item glass" onClick={() => setSelected(b)}>
-                {b.art ? <img className="fut-art" src={b.art} alt="" loading="lazy" /> : <ArtFallback b={b} className="fut-art" />}
+                {b.art ? <img className="fut-art" {...fit(b.art, 300)} alt="" loading="lazy" /> : <ArtFallback b={b} className="fut-art" />}
                 <div className="fut-body">
                   <div className="fut-top">
                     <span className={`tag ${b.lane}`}>{b.lane === "train" ? "육성" : "서포트"}</span>
@@ -192,7 +193,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                   </span>
                   <span className="fut-faces">
                     {b.pickups.slice(0, 6).map((p) => (
-                      <img key={p.id} src={p.art} alt="" loading="lazy" />
+                      <img key={p.id} {...fit(p.art, 40)} alt="" loading="lazy" />
                     ))}
                   </span>
                 </div>
@@ -219,7 +220,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
         {selected && (
           <>
             <div className="fd-art">
-              {selected.art ? <img src={selected.art} alt="" /> : <ArtFallback b={selected} />}
+              {selected.art ? <img {...fit(selected.art, 560)} alt="" /> : <ArtFallback b={selected} />}
               <button type="button" className="icon-btn fd-close" onClick={() => setSelected(null)} aria-label="닫기">
                 <Icon name="close" />
               </button>
@@ -253,7 +254,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                 {selected.pickups.map((p) => (
                   <li key={p.id}>
                     <HoverLink href={`/characters/${p.lane === "train" ? "t" : "s"}${p.id}`}>
-                      <img src={p.art} alt="" loading="lazy" />
+                      <img {...fit(p.art, 48)} alt="" loading="lazy" />
                       <span>
                         <small>{p.title}</small>
                         <b>
@@ -272,7 +273,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                   <li key={p.href}>
                     <HoverLink href={p.href}>
                       {p.art ? (
-                        <img src={p.art} alt="" loading="lazy" className="fd-pick-old" />
+                        <img {...fit(p.art, 48)} alt="" loading="lazy" className="fd-pick-old" />
                       ) : (
                         <span className="fd-pick-blank" aria-hidden="true">
                           {p.lane === "train" ? "★".repeat(p.rarity) : ["", "R", "SR", "SSR"][p.rarity]}

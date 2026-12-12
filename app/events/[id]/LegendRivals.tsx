@@ -3,6 +3,7 @@ import { Live } from "@/components/Live";
 import { statArt } from "@/lib/art";
 import { formatMdTime } from "@/lib/dates";
 import type { Card, LegendRival } from "@/lib/gametora";
+import { fit } from "@/lib/img";
 
 const STATS = ["스피드", "스태미나", "파워", "근성", "지능"];
 
@@ -12,7 +13,7 @@ function Face({ card }: { card?: Card }) {
   if (!card) return <span className="evd-face" aria-hidden />;
   return (
     <HoverLink href={cardHref(card)} className="evd-face">
-      <img src={card.art} alt="" loading="lazy" />
+      <img {...fit(card.art, 44)} alt="" loading="lazy" />
     </HoverLink>
   );
 }

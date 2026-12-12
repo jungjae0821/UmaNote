@@ -8,6 +8,7 @@ import type { Lane, SupportType } from "@/lib/gametora";
 import "./characters.css";
 import { shineDelay } from "@/lib/shine";
 import { useNow } from "@/lib/useToday";
+import { fit } from "@/lib/img";
 
 export type ListCard = {
   id: number;
@@ -285,7 +286,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
                   <HoverLink href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
                     <span className="art">
                       {c.art ? (
-                        <img src={c.art} alt="" loading="lazy" />
+                        <img {...fit(c.art, 140)} alt="" loading="lazy" />
                       ) : (
                         <span className="art-blank" aria-hidden="true">
                           {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}

@@ -13,6 +13,7 @@ import { EVENT_KIND_NAME, getBanners, getCards, getCharacters, getEvents, hasEve
 import { upcomingBirthdays } from "@/lib/birthdays";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./home.css";
+import { fit } from "@/lib/img";
 
 // 홈은 1시간마다 다시 그린다 (최근 영상도 1시간마다 새로 받음)
 export const metadata: Metadata = {
@@ -155,7 +156,7 @@ export default async function Home() {
                   <div className="yt-fill">
                     {videos.map((v) => (
                       <a key={v.id} href={v.url} target="_blank" rel="noreferrer" className="yt">
-                        <img src={v.thumbnail} alt="" loading="lazy" />
+                        <img {...fit(v.thumbnail, 120)} alt="" loading="lazy" />
                         <div>
                           <b>{v.title}</b>
                           <span>{formatMdTime(v.published)}</span>
@@ -183,7 +184,7 @@ export default async function Home() {
                 <div className="bd-items">
                   {birthdays.map((b) => (
                     <div key={b.charId} className="bd">
-                      <img src={charIcon(b.charId)} alt="" loading="lazy" />
+                      <img {...fit(charIcon(b.charId), 40)} alt="" loading="lazy" />
                       <div>
                         <b>{b.name}</b>
                         <span>

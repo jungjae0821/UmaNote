@@ -5,6 +5,7 @@ import { getSkillsByJpName, type Skill } from "@/lib/cardDetail";
 import type { Card } from "@/lib/gametora";
 import { namuSkill, norm } from "@/lib/namuKo";
 import data from "@/lib/data/mastersChallenge.json";
+import { fit } from "@/lib/img";
 
 type Boss = {
   name: string;
@@ -104,7 +105,7 @@ function RaceCard({ race, byName, byJp }: { race: Race; byName: Map<string, Card
 
       <ul className="mc-rivals" aria-label="출전 강적">
         {rivals.map((r, i) => {
-          const face = r.card ? <img src={r.card.art} alt="" loading="lazy" /> : null;
+          const face = r.card ? <img {...fit(r.card.art, 44)} alt="" loading="lazy" /> : null;
           return (
             <li key={i} className={i === 0 ? "main" : undefined}>
               {r.card ? (

@@ -10,6 +10,7 @@ import { useWishlist } from "@/lib/useWishlist";
 import { byStart } from "@/lib/wishlist";
 import { Icon } from "./Icon";
 import { Live } from "./Live";
+import { fit } from "@/lib/img";
 
 const n = (v: number) => v.toLocaleString("ko-KR");
 const MAX = 5;
@@ -49,7 +50,7 @@ export function HomeWish({ today: serverToday, serverNow }: { today: number; ser
                   <HoverLink href={`/futures?banner=${w.id}`} className="wish-main">
                     <span className="wish-faces">
                       {w.faces.slice(0, 2).map((f) => (
-                        <img key={f} src={f} alt="" loading="lazy" />
+                        <img key={f} {...fit(f, 40)} alt="" loading="lazy" />
                       ))}
                     </span>
                     <span className="wish-body">
@@ -81,10 +82,10 @@ export function HomeWish({ today: serverToday, serverNow }: { today: number; ser
             })}
           </ul>
         )}
-        <Link href="/futures" className="more">
+        <HoverLink href="/futures" className="more">
           {rows.length > MAX ? `미래시 (찜 ${rows.length - MAX}개 더 있음)` : "미래시"}
           <Icon name="chevronRight" />
-        </Link>
+        </HoverLink>
       </div>
     </section>
   );

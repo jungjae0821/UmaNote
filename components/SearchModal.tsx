@@ -6,6 +6,7 @@ import { SEARCH_GROUPS, searchItems, type SearchItem } from "@/lib/search";
 import { Icon } from "./Icon";
 import { SupportTypeIcon } from "./SupportTypeIcon";
 import "./SearchModal.css";
+import { fit } from "@/lib/img";
 
 let cache: SearchItem[] | null = null;
 
@@ -131,7 +132,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                     onMouseEnter={() => setActive(i)}
                     onClick={() => go(r)}
                   >
-                    {r.img ? <img src={r.img} alt="" loading="lazy" /> : <span className="sr-dot" />}
+                    {r.img ? <img {...fit(r.img, 40)} alt="" loading="lazy" /> : <span className="sr-dot" />}
                     <span>
                       <b>
                         <SupportTypeIcon type={r.supportType} />
