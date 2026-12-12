@@ -3,6 +3,7 @@ import { WebSiteJsonLd } from "@/components/JsonLd";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { Snow } from "@/components/Snow";
 import { HomeWish } from "@/components/HomeWish";
+import { MaintenanceChip } from "@/components/MaintenanceChip";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
 import { getFreePulls } from "@/lib/freePulls.server";
@@ -140,6 +141,7 @@ export default async function Home() {
       <div className="home-wrap">
         <div className="page-head">
           <h1>진행 중인 컨텐츠</h1>
+          <MaintenanceChip />
         </div>
 
         <div className="home">

@@ -3,6 +3,34 @@
   max-width: 1680px;
   margin-inline: auto;
 }
+/* 제목 줄 오른쪽의 점검 칩. 점검 중이면 강조색, 당일 시작 전이면 차분하게 */
+.maint-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  font-family: var(--title);
+  font-size: 13px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease);
+}
+.maint-chip:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.maint-chip.live {
+  color: var(--live);
+  border-color: rgba(255, 138, 140, 0.45);
+  background: rgba(255, 138, 140, 0.12);
+}
+.maint-chip.live:hover {
+  background: rgba(255, 138, 140, 0.2);
+}
+
 /* 왼쪽은 이벤트 배너·픽업 가챠·경기·유튜브가 쌓이고, 오른쪽 열(그 외 컨텐츠·생일·찜한 픽업)은 고정하지 않고 페이지와 함께 스크롤된다 */
 .home {
   display: grid;
