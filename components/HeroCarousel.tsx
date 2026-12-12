@@ -22,9 +22,9 @@ export type HeroSlide = {
   story: boolean;
 };
 
-const INTERVAL = 3000;
-/** 진행 중인 이벤트가 이보다 적으면 다음 예정 이벤트로 채운다 */
-const MIN_SLIDES = 3;
+const INTERVAL = 5000;
+/** 보여 줄 최대 장 수. 진행 중인 이벤트가 이보다 적으면 다음 예정 이벤트로 채운다 */
+const MAX_SLIDES = 5;
 
 /**
  * 지금 시각에 보여 줄 장. 끝난 이벤트는 빼고, 진행 중인 것(스토리 먼저, 일찍 끝나는 순) 뒤에
@@ -32,13 +32,13 @@ const MIN_SLIDES = 3;
  */
 function pickSlides(candidates: HeroSlide[], now: number): HeroSlide[] {
   const live = candidates.filter((s) => s.startTs <= now && now <= s.endTs).sort((a, b) => Number(b.story) - Number(a.story) || a.endTs - b.endTs);
-  if (live.length >= MIN_SLIDES) return live;
+  if (live.length >= MAX_SLIDES) return live.slice(0, MAX_SLIDES);
   const upcoming = candidates.filter((s) => s.startTs > now).sort((a, b) => a.startTs - b.startTs);
-  return [...live, ...upcoming.slice(0, MIN_SLIDES - live.length)];
+  return [...live, ...upcoming.slice(0, MAX_SLIDES - live.length)];
 }
 
 /**
- * 홈 이벤트 박스. 여러 개면 가로로 넘기고, 3초마다 다음 장으로 간다.
+ * 홈 이벤트 박스. 여러 개면 가로로 넘기고, 5초마다 다음 장으로 간다.
  * 캐시된 페이지에서도 끝난 이벤트가 남지 않게, 서버 시각으로 1분마다 다시 고른다
  */
 export function HeroCarousel({
