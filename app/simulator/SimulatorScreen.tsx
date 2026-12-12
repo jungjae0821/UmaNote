@@ -80,7 +80,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
                     art: v.art,
                     faces: v.pickups.map((p) => p.art),
                     tags,
-                    live: b.startTs <= now && now <= b.endTs,
+                    state: now < b.startTs ? "future" : now > b.endTs ? "ended" : "live",
                     search: [pickupLabel(v, 99), ...v.pickups.map((p) => p.title), ...v.pickupNames.map((p) => p.title)].join(" "),
                   };
                 })}
