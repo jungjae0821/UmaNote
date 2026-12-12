@@ -17,8 +17,8 @@ export type BannerOption = {
   /** 배너 그림이 없을 때 대신 보여 줄 픽업 얼굴 */
   faces: string[];
   tags: string[];
-  /** 지금 열려 있는 배너 */
-  live: boolean;
+  /** 지금 열려 있는지, 앞으로 열리는지, 이미 끝났는지 */
+  state: "live" | "future" | "ended";
   /** 검색에 쓰는 이름들 */
   search: string;
 };
@@ -75,18 +75,24 @@ function PickerBody({ lane, selected, options, onClose }: { lane: string; select
   const [query, setQuery] = useState("");
   const listRef = useRef<HTMLDivElement>(null);
 
-  const months = useMemo(() => {
+  // 진행 중 → 다가올 배너(가까운 순). 이미 끝난 배너는 따로 "지난 배너" 묶음에 최근 순으로
+  const parts = useMemo(() => {
     const q = norm(query);
-    const groups = new Map<string, BannerOption[]>();
-    for (const o of options) {
-      if (q && !norm(o.search).includes(q)) continue;
-      const { y, m } = monthOf(o.start);
-      const key = `${y}년 ${m}월`;
-      const group = groups.get(key);
-      if (group) group.push(o);
-      else groups.set(key, [o]);
-    }
-    return [...groups];
+    const list = options.filter((o) => !q || norm(o.search).includes(q));
+    const byMonth = (items: BannerOption[]) => {
+      const groups = new Map<string, BannerOption[]>();
+      for (const o of items) {
+        const { y, m } = monthOf(o.start);
+        const key = o.state === "live" ? "진행 중" : `${y}년 ${m}월`;
+        const group = groups.get(key);
+        if (group) group.push(o);
+        else groups.set(key, [o]);
+      }
+      return [...groups];
+    };
+    const upcoming = list.filter((o) => o.state !== "ended").sort((a, b) => (a.state === "live" ? 0 : 1) - (b.state === "live" ? 0 : 1) || a.start - b.start || a.id - b.id);
+    const ended = list.filter((o) => o.state === "ended").sort((a, b) => b.start - a.start || b.id - a.id);
+    return { upcoming: byMonth(upcoming), ended: byMonth(ended) };
   }, [options, query]);
 
   // 처음 열 때 지금 배너가 보이는 곳에서 시작한다
@@ -112,44 +118,58 @@ function PickerBody({ lane, selected, options, onClose }: { lane: string; select
       </div>
 
       <div className="pick-list" ref={listRef}>
-        {months.length === 0 && <p className="empty">맞는 배너가 없습니다.</p>}
-        {months.map(([month, list]) => (
-          <section key={month}>
-            <h3>{month}</h3>
-            <ul>
-              {list.map((o) => {
-                const on = o.id === selected;
-                return (
-                  <li key={o.id}>
-                    <button type="button" className="pick-card" aria-current={on || undefined} onClick={() => choose(o.id)}>
-                      <span className="pick-art">
-                        <Art o={o} width={300} />
-                      </span>
-                      {on && (
-                        <span className="pick-check" aria-hidden="true">
-                          <Icon name="check" />
-                        </span>
-                      )}
-                      <span className="pick-body">
-                        <b>{o.title}</b>
-                        <span className="pick-meta">
-                          {o.live && <span className="tag pick-live">진행 중</span>}
-                          {o.tags.map((t) => (
-                            <span key={t} className="tag">
-                              {t}
-                            </span>
-                          ))}
-                          <span className="pick-date">{period(o)}</span>
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+        {parts.upcoming.length + parts.ended.length === 0 && <p className="empty">맞는 배너가 없습니다.</p>}
+        {parts.upcoming.map(([month, list]) => (
+          <MonthGroup key={month} month={month} list={list} selected={selected} onChoose={choose} />
         ))}
+        {parts.ended.length > 0 && (
+          <div className="pick-past">
+            <h3 className="pick-part">지난 배너</h3>
+            {parts.ended.map(([month, list]) => (
+              <MonthGroup key={month} month={month} list={list} selected={selected} onChoose={choose} />
+            ))}
+          </div>
+        )}
       </div>
     </>
+  );
+}
+
+function MonthGroup({ month, list, selected, onChoose }: { month: string; list: BannerOption[]; selected: number; onChoose: (id: number) => void }) {
+  return (
+    <section>
+      <h3>{month}</h3>
+      <ul>
+        {list.map((o) => {
+          const on = o.id === selected;
+          return (
+            <li key={o.id}>
+              <button type="button" className="pick-card" aria-current={on || undefined} onClick={() => onChoose(o.id)}>
+                <span className="pick-art">
+                  <Art o={o} width={300} />
+                </span>
+                {on && (
+                  <span className="pick-check" aria-hidden="true">
+                    <Icon name="check" />
+                  </span>
+                )}
+                <span className="pick-body">
+                  <b>{o.title}</b>
+                  <span className="pick-meta">
+                    {o.state === "live" && <span className="tag pick-live">진행 중</span>}
+                    {o.tags.map((t) => (
+                      <span key={t} className="tag">
+                        {t}
+                      </span>
+                    ))}
+                    <span className="pick-date">{period(o)}</span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
