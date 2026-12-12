@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatFull, formatPickupDday, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/useToday";
@@ -91,7 +91,7 @@ function NumberField({ id, label, unit, value, onChange }: { id: string; label: 
   );
 }
 
-function SelectField({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+function SelectField({ id, label, value, options, onChange }: { id: string; label: ReactNode; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
   return (
     <label className="field" htmlFor={id}>
       <span>{label}</span>
@@ -356,7 +356,20 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                 <SelectField
                   key={s.id}
                   id={`c-${s.id}`}
-                  label={`${s.sale} ${formatFull(s.startKr)}~${formatMd(s.endKr)} · ${packTitle(s)}${s.title ? ` (쥬얼 ${num(s.jewels)}개)` : ""}`}
+                  label={
+                    <>
+                      {s.sale} {formatFull(s.startKr)}~{formatMd(s.endKr)} ·{" "}
+                      {s.title ? (
+                        <>
+                          {s.title} (쥬얼 <b className="calc-pack-jewels">{num(s.jewels)}개</b>)
+                        </>
+                      ) : (
+                        <>
+                          쥬얼 <b className="calc-pack-jewels">{num(s.jewels)}개</b> 팩
+                        </>
+                      )}
+                    </>
+                  }
                   value={String(packBuys(s))}
                   options={Array.from({ length: s.count + 1 }, (_, n) => ({
                     value: String(n),
