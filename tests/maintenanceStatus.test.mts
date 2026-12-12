@@ -32,7 +32,7 @@ test("점검 중이면 끝 시각, 당일 시작 전이면 시작 시각, 그 �
   const w = { startTs: ts("2026-12-13T12:00:00"), endTs: ts("2026-12-13T16:00:00"), url: URL };
   assert.equal(maintenanceChip([w], ts("2026-12-12T23:00:00")), null);
   assert.deepEqual(maintenanceChip([w], ts("2026-12-13T09:00:00")), { live: false, text: "오늘 12:00 점검", url: URL });
-  assert.deepEqual(maintenanceChip([w], ts("2026-12-13T12:00:00")), { live: true, text: "점검 중 · ~16:00", url: URL });
+  assert.deepEqual(maintenanceChip([w], ts("2026-12-13T12:00:00")), { live: true, text: "점검 중 ~16:00", url: URL });
   assert.equal(maintenanceChip([w], ts("2026-12-13T16:00:00")), null);
 });
 
