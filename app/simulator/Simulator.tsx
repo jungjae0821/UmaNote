@@ -10,6 +10,7 @@ import { formatRate, type PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
+import { fit } from "@/lib/img";
 
 const STORAGE_KEY = "umanote:sim:v2";
 const JEWELS_PER_PULL = 150;
@@ -150,7 +151,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
   return (
     <div className="sim">
       <section className="sim-banner panel glass">
-        {banner.art ? <img src={banner.art} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} src={c.art} alt="" />)}</span>}
+        {banner.art ? <img {...fit(banner.art, 360)} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} {...fit(c.art, 96)} alt="" />)}</span>}
         <div>
           <div className="sim-b-top">
             <span className="sim-period">
@@ -161,7 +162,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
           <ul className="sim-picks">
             {pickups.map((c) => (
               <li key={c.id}>
-                <img src={c.art} alt="" loading="lazy" />
+                <img {...fit(c.art, 40)} alt="" loading="lazy" />
                 <span>
                   <small>{c.title}</small>
                   <b>
@@ -260,7 +261,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
                   const swapped = rec.exchanged[c.id] ?? 0;
                   return (
                     <li key={c.id} className={pulled + swapped === 0 ? "none" : undefined}>
-                      <img src={c.art} alt="" loading="lazy" />
+                      <img {...fit(c.art, 32)} alt="" loading="lazy" />
                       <b title={`${c.name} ${c.title}`}>
                         <SupportTypeIcon type={c.supportType} />
                         {c.name}

@@ -7,6 +7,7 @@ import type { SupportType } from "@/lib/gametora";
 import { useNow, useToday } from "@/lib/useToday";
 import { Live } from "./Live";
 import { SupportTypeIcon } from "./SupportTypeIcon";
+import { fit } from "@/lib/img";
 
 type Period = { start: number; end: number; startTs: number; endTs: number };
 
@@ -45,7 +46,7 @@ function Faces({ urls }: { urls: string[] }) {
   return (
     <span className="next-faces">
       {urls.slice(0, 3).map((u) => (
-        <img key={u} src={u} alt="" loading="lazy" />
+        <img key={u} {...fit(u, 32)} alt="" loading="lazy" />
       ))}
     </span>
   );

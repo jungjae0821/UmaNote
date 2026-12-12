@@ -1,0 +1,24 @@
+import { getImageProps } from "next/image";
+
+/** next.config.ts의 images.remotePatterns와 같은 곳. 그 밖의 주소는 서버가 줄여 주지 않으니 그대로 쓴다 */
+const ALLOWED = /^https:\/\/(gametora\.com\/images\/umamusume\/|media\.gametora\.com\/umamusume\/|prd-info-umamusume\.akamaized\.net\/announce\/|[a-z0-9]+\.ytimg\.com\/vi\/)/;
+
+/** Next 기본 imageSizes·deviceSizes. 서버는 이 폭으로만 줄여 준다 */
+const WIDTHS = [16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840];
+const atLeast = (w: number) => WIDTHS.find((x) => x >= w) ?? WIDTHS[WIDTHS.length - 1];
+
+/**
+ * 바깥 사이트 그림은 512px·936px 원본이라 작은 칸에 그대로 쓰면 몇 배를 더 받는다.
+ * 화면에 보이는 폭(CSS px)을 주면 서버가 줄이고 webp로 바꾼 주소를 준다. 화면 배율 1·1.5·2배에 맞는 폭 가운데 브라우저가 고른다.
+ * <img {...fit(src, 40)} alt="" />처럼 쓴다
+ */
+export function fit(src: string, width: number): { src: string; srcSet?: string; sizes?: string } {
+  if (!ALLOWED.test(src)) return { src };
+  // getImageProps의 src는 2배 폭 주소라, 주소 모양만 받아 폭(w=)을 바꿔 쓴다
+  const base = getImageProps({ src, width, height: width, alt: "" }).props.src;
+  // 예비 서버(Vercel)에서는 줄이지 않아 원본 주소가 그대로 온다
+  if (base === src) return { src };
+  const url = (w: number) => base.replace(/([?&]w=)\d+/, `$1${w}`);
+  const widths = [...new Set([atLeast(width), atLeast(width * 1.5), atLeast(width * 2)])];
+  return { src: url(widths[0]), srcSet: widths.map((w) => `${url(w)} ${w}w`).join(", "), sizes: `${width}px` };
+}

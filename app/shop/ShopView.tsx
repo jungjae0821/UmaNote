@@ -9,6 +9,7 @@ import type { Lane } from "@/lib/gametora";
 import type { ShopItem } from "@/lib/shop";
 import { cardsForRule, type ScopeCard } from "@/lib/shopScope";
 import { useToday } from "@/lib/useToday";
+import { fit } from "@/lib/img";
 
 const KEY = "umanote:shop:v1";
 const LANES: { value: Lane; label: string }[] = [
@@ -219,7 +220,7 @@ function ScopeDialog({ item, cards, today, onClose }: { item: ShopItem | null; c
                           {shown.map((c) => (
                             <li key={c.id}>
                               <HoverLink href={`/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} title={`${c.name} ${c.title}`}>
-                                <img src={c.art} alt="" loading="lazy" />
+                                <img {...fit(c.art, 128)} alt="" loading="lazy" />
                                 <span>
                                   <SupportTypeIcon type={c.supportType} />
                                   {c.name}

@@ -2,6 +2,7 @@ import { HoverLink } from "./HoverLink";
 import { formatRate } from "@/lib/gachaPool";
 import type { Card } from "@/lib/gametora";
 import { SupportTypeIcon } from "./SupportTypeIcon";
+import { fit } from "@/lib/img";
 
 const RARITY = { train: ["", "★1", "★2", "★3"], support: ["", "R", "SR", "SSR"] } as const;
 
@@ -25,7 +26,7 @@ export function PickupCard({
   return (
     <figure className="ccard">
       <HoverLink href={cardHref(card)} className="art">
-        <img src={card.art} alt="" loading="lazy" />
+        <img {...fit(card.art, 180)} alt="" loading="lazy" />
         {badgeText && <span className="badge">{badgeText}</span>}
       </HoverLink>
       <small title={card.title}>

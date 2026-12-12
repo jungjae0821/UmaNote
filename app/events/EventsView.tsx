@@ -8,6 +8,7 @@ import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { EventKind, Lane, SupportType } from "@/lib/gametora";
 import "./events.css";
 import { useNow, useToday } from "@/lib/useToday";
+import { fit } from "@/lib/img";
 
 type MiniCard = { id: number; name: string; art: string; lane: Lane; supportType?: SupportType };
 export type ViewEvent = {
@@ -47,7 +48,7 @@ function Faces({ label, cards }: { label: string; cards: MiniCard[] }) {
       <span>{label}</span>
       {cards.map((c) => (
         <HoverLink key={c.id} href={href(c)} title={c.name}>
-          <img src={c.art} alt={c.name} loading="lazy" />
+          <img {...fit(c.art, 44)} alt={c.name} loading="lazy" />
         </HoverLink>
       ))}
     </div>

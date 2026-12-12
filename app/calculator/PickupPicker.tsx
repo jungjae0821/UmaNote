@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatMd, monthOf, showEstimate, weekday } from "@/lib/dates";
 import type { Lane } from "@/lib/gametora";
+import { fit } from "@/lib/img";
 
 const LANES: { value: Lane | null; label: string }[] = [
   { value: null, label: "전체" },
@@ -107,11 +108,11 @@ function PickerBody({ onClose, targets, today, chosenIds, wishIds, onToggle }: O
                     <button type="button" className="pick-card" aria-pressed={on} onClick={() => onToggle(b.id)}>
                       <span className="pick-art">
                         {b.art ? (
-                          <img src={b.art} alt="" loading="lazy" />
+                          <img {...fit(b.art, 300)} alt="" loading="lazy" />
                         ) : (
                           <span className="art-fallback" aria-hidden="true">
                             {b.pickups.slice(0, 4).map((p) => (
-                              <img key={p.id} src={p.art} alt="" loading="lazy" />
+                              <img key={p.id} {...fit(p.art, 96)} alt="" loading="lazy" />
                             ))}
                           </span>
                         )}

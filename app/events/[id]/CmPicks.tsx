@@ -1,6 +1,7 @@
 import { HoverLink } from "@/components/HoverLink";
 import type { Card } from "@/lib/gametora";
 import cmPicks from "@/lib/data/cmPicks.json";
+import { fit } from "@/lib/img";
 
 type Entry = { article: number; picks: { card: number; style: string }[] };
 const DATA = cmPicks.picks as Record<string, Entry>;
@@ -25,7 +26,7 @@ export function CmPicks({ entry, train }: { entry: Entry; train: Map<number, Car
         {picks.map(({ card, style }) => (
           <HoverLink key={card.id} href={cardHref(card)} className="evd-pick">
             <span className="evd-face">
-              <img src={card.art} alt="" loading="lazy" />
+              <img {...fit(card.art, 44)} alt="" loading="lazy" />
             </span>
             <span className="evd-pick-text">
               <span className="evd-card-title">[{card.title}]</span>

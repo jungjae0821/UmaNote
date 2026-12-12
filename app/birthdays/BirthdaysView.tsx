@@ -5,6 +5,7 @@ import { upcomingBirthdays } from "@/lib/birthdays";
 import { useToday } from "@/lib/useToday";
 import { dayOfMonth, formatDday, monthOf, monthStart, weekdayIndex } from "@/lib/dates";
 import "./birthdays.css";
+import { fit } from "@/lib/img";
 
 export type BdChar = { charId: number; name: string; month: number; day: number; icon: string; art: string };
 
@@ -41,7 +42,7 @@ export function BirthdaysView({ list, today: serverToday }: { list: BdChar[]; to
           <h2 className="section-title">다음 생일</h2>
           <div className="bd-next">
           <article className="bd-hero glass">
-            <img className="bd-hero-art" src={firstNext.art} alt="" />
+            <img className="bd-hero-art" {...fit(firstNext.art, 220)} alt="" />
             <div className="bd-hero-body">
               <h3>{firstNext.name}</h3>
               <p className="bd-hero-date">
@@ -53,7 +54,7 @@ export function BirthdaysView({ list, today: serverToday }: { list: BdChar[]; to
           <ol className="bd-after panel glass">
             {next.slice(1).map((b) => (
               <li key={b.charId}>
-                <img src={b.icon} alt="" loading="lazy" />
+                <img {...fit(b.icon, 48)} alt="" loading="lazy" />
                 <span>
                   <b>{b.name}</b>
                   <small>
@@ -94,7 +95,7 @@ export function BirthdaysView({ list, today: serverToday }: { list: BdChar[]; to
                   <span className="bd-num">{dayOfMonth(d)}</span>
                   {people.map((p) => (
                     <span key={p.charId} className="bd-person">
-                      <img src={p.icon} alt="" loading="lazy" />
+                      <img {...fit(p.icon, 32)} alt="" loading="lazy" />
                       <span>{p.name}</span>
                     </span>
                   ))}

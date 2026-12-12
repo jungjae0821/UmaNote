@@ -9,6 +9,7 @@ import type { Lane } from "@/lib/gametora";
 import { bonusLabel, buildStepOdds, pullStep, STEP_UP_PICKS, type StepBonus } from "@/lib/stepUp";
 import { useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
+import { fit } from "@/lib/img";
 
 const STORAGE_KEY = "umanote:stepup:v1";
 const RARITY_NAME: Record<Lane, string[]> = { train: ["", "★1", "★2", "★3"], support: ["", "R", "SR", "SSR"] };
@@ -187,7 +188,7 @@ export function StepUpSimulator({
   return (
     <div className="sim">
       <section className="sim-banner panel glass">
-        {banner.art ? <img src={banner.art} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden />}
+        {banner.art ? <img {...fit(banner.art, 360)} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden />}
         <div>
           <div className="sim-b-top">
             <span className="sim-period">
@@ -284,7 +285,7 @@ export function StepUpSimulator({
             <ul className="sim-pick-got" aria-label="고른 카드별 획득">
               {chosenCards.map((c) => (
                 <li key={c.id} className={(rec.got[c.id] ?? 0) === 0 ? "none" : undefined}>
-                  <img src={c.art} alt="" loading="lazy" />
+                  <img {...fit(c.art, 32)} alt="" loading="lazy" />
                   <b title={`${c.name} ${c.title}`}>
                     <SupportTypeIcon type={c.supportType} />
                     {c.name}
@@ -327,7 +328,7 @@ export function StepUpSimulator({
           <ul className="su-chosen" aria-label="고른 카드">
             {chosenCards.map((c) => (
               <li key={c.id}>
-                <img src={c.art} alt="" loading="lazy" />
+                <img {...fit(c.art, 36)} alt="" loading="lazy" />
                 <b title={`${c.name} ${c.title}`}>
                   <SupportTypeIcon type={c.supportType} />
                   {c.name}
@@ -364,7 +365,7 @@ export function StepUpSimulator({
             return (
               <li key={c.id}>
                 <button type="button" aria-pressed={on} disabled={locked || finished || (!on && rec.chosen.length >= STEP_UP_PICKS)} onClick={() => toggle(c.id)} title={`${c.name} ${c.title}`}>
-                  <img src={c.art} alt="" loading="lazy" />
+                  <img {...fit(c.art, 128)} alt="" loading="lazy" />
                   <span>
                     <SupportTypeIcon type={c.supportType} />
                     {c.name}

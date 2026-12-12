@@ -98,6 +98,55 @@ export function toViewBanner(b: Banner, freePulls = 0): ViewBanner {
   };
 }
 
+/** 카드 목록의 번호, 제공 비율, 신규 여부(1·0) */
+type PackedPickup = [number, number, 0 | 1];
+const BANNER_DEFAULTS = {
+  paidOnly: false,
+  star3Up: false,
+  estimated: false,
+  freePulls: 0,
+  selectPickup: false,
+  simulatable: false,
+  pickupNames: [] as PickupName[],
+  noticeFix: null as NoticeFix | null,
+};
+type Defaulted = keyof typeof BANNER_DEFAULTS;
+type PackedBanner = Omit<ViewBanner, "pickups" | Defaulted> & Partial<Pick<ViewBanner, Defaulted>> & { pickups: PackedPickup[] };
+export type PackedBanners = { cards: ViewCard[]; banners: PackedBanner[] };
+
+/** 기본값과 같은 항목은 빼서 보낸다 */
+function dropDefaults(b: Omit<ViewBanner, "pickups">) {
+  const out: Partial<Omit<ViewBanner, "pickups">> = { ...b };
+  for (const k of Object.keys(BANNER_DEFAULTS) as Defaulted[]) {
+    const v = out[k];
+    if (v === BANNER_DEFAULTS[k] || v === undefined || (Array.isArray(v) && v.length === 0)) delete out[k];
+  }
+  return out as Omit<PackedBanner, "pickups">;
+}
+
+/** 배너 수백 개에 같은 카드가 되풀이되니, 카드는 한 번만 담고 배너에는 카드 번호만 남긴다 */
+export function packBanners(list: ViewBanner[]): PackedBanners {
+  const cards: ViewCard[] = [];
+  const index = new Map<string, number>();
+  const banners = list.map(({ pickups, ...b }) => ({
+    ...dropDefaults(b),
+    pickups: pickups.map(({ rate, isNew, ...card }): PackedPickup => {
+      const key = `${card.lane}${card.id}`;
+      let i = index.get(key);
+      if (i === undefined) {
+        i = cards.push(card) - 1;
+        index.set(key, i);
+      }
+      return [i, rate, isNew ? 1 : 0];
+    }),
+  }));
+  return { cards, banners };
+}
+
+export function unpackBanners({ cards, banners }: PackedBanners): ViewBanner[] {
+  return banners.map((b) => ({ ...BANNER_DEFAULTS, ...b, pickups:b.pickups.map(([i, rate, isNew]) => ({ ...cards[i], rate, isNew: isNew === 1 })) }));
+}
+
 /** 픽업 이름을 한 번씩만 이어 붙인다. 많으면 "외 n명" */
 export function pickupLabel(b: ViewBanner, max = 3): string {
   const names = [...new Set([...b.pickups.map((p) => p.name), ...b.pickupNames.map((p) => p.name)])];

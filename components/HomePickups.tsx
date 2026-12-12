@@ -6,6 +6,7 @@ import type { Banner, Card } from "@/lib/gametora";
 import { useNow, useToday } from "@/lib/useToday";
 import { Live } from "./Live";
 import { PickupCard } from "./PickupCard";
+import { fit } from "@/lib/img";
 
 export type HomeRace = {
   id: string;
@@ -107,7 +108,7 @@ export function HomePickups({
                       </span>
                       <span className="next-faces">
                         {b.pickups.slice(0, 3).map((p) => (
-                          <img key={p.card.id} src={p.card.art} alt="" />
+                          <img key={p.card.id} {...fit(p.card.art, 32)} alt="" />
                         ))}
                       </span>
                       <b>{[...new Set(b.pickups.map((p) => p.card.name))].join(", ") || "픽업 정보 없음"}</b>
@@ -144,7 +145,7 @@ export function HomePickups({
                 {e.rivals && e.rivals.length > 0 && (
                   <span className="race-rivals">
                     {e.rivals.map((c) => (
-                      <img key={c.id} src={c.art} alt={c.name} title={c.name} />
+                      <img key={c.id} {...fit(c.art, 40)} alt={c.name} title={c.name} />
                     ))}
                   </span>
                 )}

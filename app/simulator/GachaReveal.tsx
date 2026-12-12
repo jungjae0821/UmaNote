@@ -8,6 +8,7 @@ import type { Lane } from "@/lib/gametora";
 import { useBgmOverride, useBgmWarm } from "@/lib/bgm";
 import { BGM } from "@/lib/bgmTracks";
 import "./reveal.css";
+import { fit } from "@/lib/img";
 
 const FX_KEY = "umanote:sim:fx";
 /** 카드 공개 타임라인 (초). 문·카드가 한번에 깔린 뒤 첫 장이 열리기까지 잠깐 둔다 */
@@ -156,7 +157,7 @@ export function GachaReveal({
             <li key={i} className={`gr-card r${card.rarity}`} style={{ "--t": `${times[i].t}s`, "--u1": `${times[i].u1}s`, "--u2": `${times[i].u2}s` } as CSSProperties}>
               <span className="gr-flip">
                 <span className="gr-face">
-                  <img src={card.art} alt="" />
+                  <img {...fit(card.art, 128)} alt="" />
                   <i className="gr-border" aria-hidden />
                   <span className="gr-rarity">{names[card.rarity]}</span>
                   {tag && <span className="gr-tag">{tag}</span>}

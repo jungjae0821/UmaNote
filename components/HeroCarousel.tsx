@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatMd } from "@/lib/dates";
 import { Live } from "./Live";
 import { useNow, useToday } from "@/lib/useToday";
+import { fit } from "@/lib/img";
 
 export type HeroSlide = {
   id: string;
@@ -115,14 +116,14 @@ export function HeroCarousel({
               {s.art && (
                 <>
                   {/* 좁은 칸에서만 보인다. 일러스트를 자르지 않고 가운데 두면 남는 양옆을 같은 그림을 흐리게 깔아 채운다 */}
-                  <img className="hero-bg" src={s.art} alt="" aria-hidden loading="lazy" />
-                  <img className="hero-art" src={s.art} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                  <img className="hero-bg" {...fit(s.art, 480)} alt="" aria-hidden loading="lazy" />
+                  <img className="hero-art" {...fit(s.art, 480)} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
                 </>
               )}
               {s.banner && (
                 <>
-                  <img className="hero-bg" src={s.banner} alt="" aria-hidden loading={i === 0 ? undefined : "lazy"} />
-                  <img className="hero-banner" src={s.banner} alt={s.name} loading={i === 0 ? undefined : "lazy"} />
+                  <img className="hero-bg" {...fit(s.banner, 480)} alt="" aria-hidden loading={i === 0 ? undefined : "lazy"} />
+                  <img className="hero-banner" {...fit(s.banner, 480)} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
                 </>
               )}
               <div className="hero-over">
