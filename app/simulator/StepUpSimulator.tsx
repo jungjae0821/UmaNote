@@ -225,7 +225,7 @@ export function StepUpSimulator({
           {banner.steps.map((s, i) => (
             <li key={i} className={!finished && i === rec.step ? "now" : !finished && i < rec.step ? "done" : undefined}>
               <b>STEP {i + 1}</b>
-              <span>{num(s.cost)}</span>
+              <span>{num(s.cost)}개</span>
               <small>{bonusLabel(s.bonus, banner.lane)}</small>
             </li>
           ))}
@@ -235,7 +235,7 @@ export function StepUpSimulator({
             {finished ? "모든 바퀴를 뽑았습니다" : `STEP ${rec.step + 1} 10연차`}
             {!finished && (
               <small>
-                유료 쥬얼 {num(current.cost)} · 10번째 {bonusLabel(current.bonus, banner.lane)}
+                유료 쥬얼 {num(current.cost)}개 · 10번째 {bonusLabel(current.bonus, banner.lane)}
               </small>
             )}
           </button>
@@ -268,7 +268,7 @@ export function StepUpSimulator({
           </div>
           <div>
             <dt>쓴 유료 쥬얼</dt>
-            <dd>{num(rec.spent)}</dd>
+            <dd>{num(rec.spent)}개</dd>
           </div>
           <div>
             <dt>{names[3]}</dt>
