@@ -62,6 +62,20 @@ function toRecord(v: unknown): BannerRecord | null {
   };
 }
 
+/** 서포트 카드 돌파 단계. 첫 장은 0돌, 한 장 더 얻을 때마다 보석이 하나씩 차서 5장이면 풀돌 */
+function LimitBreak({ total }: { total: number }) {
+  const lb = Math.min(total - 1, 4);
+  const extra = total - 5;
+  return (
+    <i className="lb" role="img" aria-label={`${lb}돌${extra > 0 ? `, 여분 ${extra}장` : ""}`}>
+      {[0, 1, 2, 3].map((i) => (
+        <img key={i} src={i < lb ? "/gacha/lb-full.png" : "/gacha/lb-empty.png"} alt="" />
+      ))}
+      {extra > 0 && <small>+{extra}</small>}
+    </i>
+  );
+}
+
 function load(): Store {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -255,8 +269,9 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
                 {pickups.map((c) => {
                   const pulled = rec.got[c.id] ?? 0;
                   const swapped = rec.exchanged[c.id] ?? 0;
+                  const total = pulled + swapped;
                   return (
-                    <li key={c.id} className={pulled + swapped === 0 ? "none" : undefined}>
+                    <li key={c.id} className={total === 0 ? "none" : undefined}>
                       <img {...fit(c.art, 32)} alt="" loading="lazy" />
                       <b title={`${c.name} ${c.title}`}>
                         <SupportTypeIcon type={c.supportType} />
@@ -264,7 +279,7 @@ export function Simulator({ lane, banner, pool, today: serverToday }: { lane: La
                       </b>
                       <span>
                         {swapped > 0 && <small>교환 {num(swapped)}</small>}
-                        {num(pulled + swapped)}장
+                        {total === 0 ? "미획득" : lane === "support" ? <LimitBreak total={total} /> : `${num(total)}장`}
                       </span>
                     </li>
                   );

@@ -263,6 +263,30 @@
   font-size: 16px;
   color: var(--ink);
 }
+.sim-pick-got span {
+  display: inline-flex;
+  align-items: center;
+}
+.sim-pick-got li.none span {
+  font-size: 13px;
+  color: var(--sub);
+}
+.sim-pick-got .lb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-style: normal;
+}
+.sim-pick-got .lb img {
+  width: 15px;
+  height: 19px;
+  border-radius: 0;
+  background: none;
+  object-fit: contain;
+}
+.sim-pick-got .lb small {
+  margin: 0 0 0 4px;
+}
 .sim-pick-got small {
   margin-right: 6px;
   font-family: var(--body);
