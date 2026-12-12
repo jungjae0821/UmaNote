@@ -31,6 +31,34 @@ function leadingSilence(buf: AudioBuffer) {
 type Playing = { track: BgmTrack; node: AudioBufferSourceNode; gain: GainNode; startedAt: number; offset: number };
 
 /**
+ * 홈 화면 앱(특히 iOS)은 배너를 바꿀 때 페이지를 통째로 다시 여는 일이 있어 곡이 처음부터 다시 나온다.
+ * 듣던 위치를 적어 두고, 곧바로 다시 열리면 그 자리부터 잇는다. 다른 메뉴로 나가면 지워서 다음엔 처음부터 튼다
+ */
+const RESUME_KEY = "bgm-resume";
+const RESUME_WITHIN_MS = 15_000;
+type Resume = { src: string; at: number; savedAt: number };
+
+function readResume(t: BgmTrack) {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RESUME_KEY) ?? "null") as Resume | null;
+    if (!r || r.src !== t.src) return 0;
+    const gap = Date.now() - r.savedAt;
+    if (gap < 0 || gap > RESUME_WITHIN_MS) return 0;
+    const pos = r.at + gap / 1000;
+    return pos < t.loopEnd ? pos : t.loopStart + ((pos - t.loopStart) % (t.loopEnd - t.loopStart));
+  } catch {
+    return 0;
+  }
+}
+
+function writeResume(r: Resume | null) {
+  try {
+    if (r) sessionStorage.setItem(RESUME_KEY, JSON.stringify(r));
+    else sessionStorage.removeItem(RESUME_KEY);
+  } catch {}
+}
+
+/**
  * 화면에 머무는 동안 반복 재생하는 배경음악. Web Audio의 loopStart·loopEnd로 반복 구간을 샘플 단위로 잇는다.
  * 브라우저가 소리 자동재생을 막으면 첫 클릭·키 입력 때 시작한다.
  * useBgmOverride로 다른 곡을 요청하면 잠시 그 곡을 처음부터 틀고, 요청이 풀리면 원래 곡을 멈춘 곳부터 잇는다.
@@ -105,8 +133,9 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       events.forEach((e) =>
         on ? window.addEventListener(e, wake, { capture: true }) : window.removeEventListener(e, wake, { capture: true }),
       );
+    // iOS는 다른 소리나 선택 창에 밀리면 suspended가 아닌 interrupted로 멈춘다
     function wake() {
-      if (!document.hidden && ctx.state === "suspended") void ctx.resume().catch(() => {});
+      if (!document.hidden && ctx.state !== "running" && ctx.state !== "closed") void ctx.resume().catch(() => {});
     }
     ctx.onstatechange = () => listen(ctx.state !== "running" && !disposed);
     // 다른 탭으로 가면 멈추고, 돌아오면 이어서 튼다
@@ -117,16 +146,28 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
 
     const offOverride = onBgmOverride((next) => void (next ? play(next, 0) : play(track, mainAt)));
 
+    // 원래 곡의 듣던 위치. 다른 곡이 잠시 나오는 동안은 멈춘 곳을 적는다. 아직 아무것도 틀지 못했으면 적지 않는다
+    const save = () => {
+      if (!playing) return;
+      const at = playing.track.src === track.src ? position(playing) : mainAt;
+      writeResume({ src: track.src, at, savedAt: Date.now() });
+    };
+    const saveTimer = setInterval(save, 1000);
+
     listen(true);
     wake();
     document.addEventListener("visibilitychange", onVisible);
-    void play(track, 0).then(() => preload.forEach((t) => void fetchBgm(t.src)));
+    window.addEventListener("pagehide", save);
+    void play(track, readResume(track)).then(() => preload.forEach((t) => void fetchBgm(t.src)));
 
     return () => {
       disposed = true;
+      clearInterval(saveTimer);
+      writeResume(null);
       listen(false);
       offOverride();
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pagehide", save);
       void ctx.close().catch(() => {});
       releaseBgm();
     };
