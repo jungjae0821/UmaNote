@@ -34,6 +34,8 @@ export function articleText(html: string): string {
   return body
     .replace(/<script[\s\S]*?<\/script>/g, "")
     .replace(/<style[\s\S]*?<\/style>/g, "")
+    // 조기 종료·연장 때 예전 시각은 취소선으로 남기고 새 시각을 옆에 쓴다: "12:00 ~ <s>15:00</s> 13:40"
+    .replace(/<(s|strike|del)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|div|li|tr|h\d)>/gi, "\n")
     .replace(/<[^>]+>/g, "")
