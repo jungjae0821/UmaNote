@@ -1,12 +1,6 @@
 .sim-tabs {
   margin-bottom: 14px;
 }
-.sim-select {
-  margin-bottom: 16px;
-}
-.sim-select .input {
-  background-color: var(--glass);
-}
 /* 배너 → 뽑기(천장 포함) → 기록 순으로 위에서 아래로 읽힌다 */
 .sim {
   display: grid;
@@ -34,6 +28,21 @@
   gap: 8px;
   margin-bottom: 8px;
   flex-wrap: wrap;
+}
+/* 기간 바로 옆에 배너 바꾸기 버튼을 붙인다 */
+.sim-b-when {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+.sim-select-btn {
+  min-height: 36px;
+}
+@media (max-width: 639px) {
+  .sim-select-btn {
+    min-height: 44px;
+  }
 }
 .sim-period {
   font-size: 12px;

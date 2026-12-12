@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { formatFull, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
@@ -98,6 +98,7 @@ export function StepUpSimulator({
   excluded,
   today: serverToday,
   topName,
+  switcher,
 }: {
   banner: StepUpBanner;
   candidates: PoolCard[];
@@ -106,6 +107,7 @@ export function StepUpSimulator({
   excluded: string[];
   today: number;
   topName: string;
+  switcher?: ReactNode;
 }) {
   const today = useToday(serverToday);
   const ids = useMemo(() => new Set(candidates.map((c) => c.id)), [candidates]);
@@ -191,8 +193,11 @@ export function StepUpSimulator({
         {banner.art ? <img {...fit(banner.art, 360)} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden />}
         <div>
           <div className="sim-b-top">
-            <span className="sim-period">
-              {formatFull(banner.startKr)} ~ {formatFull(banner.endKr)}
+            <span className="sim-b-when">
+              <span className="sim-period">
+                {formatFull(banner.startKr)} ~ {formatFull(banner.endKr)}
+              </span>
+              {switcher}
             </span>
             {showEstimate(true, banner.startKr) && <span className="tag">날짜 예상</span>}
             {status.state !== "ended" && <span className={`chip${status.urgent ? " urgent" : ""}`}>{status.text}</span>}

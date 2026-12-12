@@ -6,6 +6,7 @@ import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatDday, formatMd, monthOf, showEstimate, weekday } from "@/lib/dates";
 import type { Lane } from "@/lib/gametora";
 import { fit } from "@/lib/img";
+import "@/components/PickDialog.css";
 
 const LANES: { value: Lane | null; label: string }[] = [
   { value: null, label: "전체" },

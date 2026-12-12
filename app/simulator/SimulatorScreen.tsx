@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BgmMuteButton } from "@/components/BgmMuteButton";
 import { isSimulatable, pickupLabel, toViewBanner } from "@/lib/bannerView";
-import { formatFull, formatMd, todayKr, showEstimate } from "@/lib/dates";
+import { todayKr, showEstimate } from "@/lib/dates";
 import { buildPool } from "@/lib/gachaPool";
 import { cardIndex, getBannerLineup, getBanners, getCards, type Lane } from "@/lib/gametora";
 import { BannerSelect } from "./BannerSelect";
@@ -58,15 +58,35 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
         <p className="panel glass empty">gametora.com에서 배너 정보를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p>
       ) : (
         <>
-          <BannerSelect
+          <Simulator
+            key={`${lane}-${selected.id}`}
             lane={lane}
-            selected={selected.id}
-            options={newest.map((b) => {
-              const v = toViewBanner(b);
-              return { id: b.id, label: `${formatFull(b.start)} ~ ${formatMd(b.end)} · ${pickupLabel(v)}${showEstimate(b.estimated, b.start) ? " (예상)" : ""}` };
-            })}
+            banner={toViewBanner(selected)}
+            pool={buildPool(selected, lineup, idx.get)}
+            today={today}
+            switcher={
+              <BannerSelect
+                key="switcher"
+                lane={lane}
+                selected={selected.id}
+                options={newest.map((b) => {
+                  const v = toViewBanner(b);
+                  const tags = [v.selectPickup && "셀렉트", v.paidOnly && "유료 전용", showEstimate(b.estimated, b.start) && "날짜 예상"].filter((t): t is string => !!t);
+                  return {
+                    id: b.id,
+                    title: pickupLabel(v),
+                    start: b.start,
+                    end: b.end,
+                    art: v.art,
+                    faces: v.pickups.map((p) => p.art),
+                    tags,
+                    live: b.startTs <= now && now <= b.endTs,
+                    search: [pickupLabel(v, 99), ...v.pickups.map((p) => p.title), ...v.pickupNames.map((p) => p.title)].join(" "),
+                  };
+                })}
+              />
+            }
           />
-          <Simulator key={`${lane}-${selected.id}`} lane={lane} banner={toViewBanner(selected)} pool={buildPool(selected, lineup, idx.get)} today={today} />
         </>
       )}
     </>
