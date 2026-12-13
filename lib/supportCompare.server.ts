@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { dayFromTimestamp } from "./dates";
 import { logFailure } from "./fetchJson";
 import { dataUrl, load, type SupportType } from "./gametora";
+import { JP_GACHA_TAG } from "./jpGacha.server";
 import {
   effectsAtLevel,
   limitBreakLevels,
@@ -77,7 +78,8 @@ export const getCompareCards = unstable_cache(
     }
   },
   ["support-compare-v3"],
-  { revalidate: 21_600 },
+  // 카드 목록(getCards)과 같은 태그로 비워, 일본서버 새 카드가 목록에 들어올 때 비교 수치도 함께 들어오게 한다
+  { revalidate: 21_600, tags: [JP_GACHA_TAG] },
 );
 
 type RawScenario = { id: number; start_ko?: number };

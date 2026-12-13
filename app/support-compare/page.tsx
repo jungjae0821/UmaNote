@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
-import { todayKr } from "@/lib/dates";
-import { getCards } from "@/lib/gametora";
+import { noonTimestamp, todayKr } from "@/lib/dates";
+import { getBanners, getCards, getPredictedReleases, type Card } from "@/lib/gametora";
+import { krRelease, releaseState } from "@/lib/release";
 import {
   getCompareCards,
   getScenarioStartsKr,
@@ -23,11 +24,22 @@ export const revalidate = 21600;
 
 export default async function SupportComparePage() {
   const today = todayKr();
-  const [cards, compare, starts] = await Promise.all([
+  const [cards, compare, starts, predicted] = await Promise.all([
     getCards(),
     getCompareCards(),
     getScenarioStartsKr(),
+    getPredictedReleases(),
   ]);
+  // gametora의 release_ko는 출시 뒤 늦게 채워지므로 도감과 같이 픽업 일정으로도 출시를 판단한다.
+  // 픽업이 아닌 R·SR(배너에 같이 풀리는 카드)과 이벤트 보상 카드는 픽업 일정에 없어서 한국 출시 예상일 정오로 본다
+  const banners = await getBanners(cards);
+  const now = Math.floor(Date.now() / 1000);
+  const isReleased = (card: Card) => {
+    const kr = krRelease(card, banners);
+    if (kr.day !== null) return releaseState(kr, now) !== "upcoming";
+    const day = predicted.get(`support:${card.id}`);
+    return day !== undefined && noonTimestamp(day) <= now;
+  };
   const info = new Map(
     cards.filter((c) => c.lane === "support").map((c) => [c.id, c]),
   );
@@ -41,7 +53,7 @@ export default async function SupportComparePage() {
         name: card.name,
         title: card.title,
         art: card.art,
-        released: card.releaseKr !== null && card.releaseKr <= today,
+        released: isReleased(card),
       },
     ];
   });
