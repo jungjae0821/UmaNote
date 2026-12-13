@@ -240,3 +240,17 @@ test("서클 월간 보상은 사이에 낀 매달 1일마다 랭크 보상", ()
   // 고르지 않으면 넣지 않는다
   assert.equal(plan({ ...base, today: 10, target: 60 }).circle, 0);
 });
+
+test("하루 육성 쥬얼은 데일리와 같은 날 수만큼 더하고, 음수면 무료 쥬얼에서 뺀다", () => {
+  const plus = plan({ ...base, free: 1000, trainingPerDay: 200 });
+  assert.equal(plus.training, plus.dailyDays * 200);
+  assert.equal(plus.free - plan({ ...base, free: 1000 }).free, plus.dailyDays * 200);
+
+  const minus = plan({ ...base, free: 1000, trainingPerDay: -30 });
+  assert.equal(minus.training, -minus.dailyDays * 30);
+  assert.equal(plan({ ...base, free: 1000 }).free - minus.free, minus.dailyDays * 30);
+
+  // 쥬얼로 TP를 회복하는 양이 커도 무료 쥬얼은 0개 아래로 내려가지 않는다
+  assert.equal(plan({ ...base, free: 0, trainingPerDay: -9999 }).free, 0);
+  assert.equal(plan({ ...base, trainingPerDay: 200, todayDailyDone: true, target: base.today }).training, 0);
+});
