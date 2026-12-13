@@ -91,7 +91,7 @@ function NumberField({ id, label, unit, value, onChange }: { id: string; label: 
   );
 }
 
-/** 하루 육성 쥬얼처럼 음수도 넣는 칸. "-"만 친 상태도 입력 중으로 보여 준다 */
+/** 하루 추가 쥬얼처럼 음수도 넣는 칸. "-"만 친 상태도 입력 중으로 보여 준다 */
 function SignedField({ id, label, unit, value, onChange }: { id: string; label: string; unit: string; value: number; onChange: (n: number) => void }) {
   const [minus, setMinus] = useState(false);
   const shown = value === 0 ? (minus ? "-" : "") : num(value);
@@ -348,7 +348,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
             <SelectField id="c-loh" label="리그 오브 히어로즈 최종 랭크" value={String(form.lohRank)} options={LOH_OPTIONS} onChange={(v) => update({ lohRank: Number(v) })} />
           </div>
           <div className="calc-grid2 calc-selects">
-            <SignedField id="c-train" label="하루 육성 쥬얼 (데일리·월정액·이벤트 제외)" unit="개" value={form.trainingPerDay} onChange={(trainingPerDay) => update({ trainingPerDay })} />
+            <SignedField id="c-train" label="하루 추가 쥬얼 (데일리·월정액·이벤트 제외)" unit="개" value={form.trainingPerDay} onChange={(trainingPerDay) => update({ trainingPerDay })} />
           </div>
         </section>
 
@@ -655,7 +655,7 @@ function Result({
   const rows: { label: string; note?: string; value: number }[] = [
     { label: "보유 쥬얼", value: owned },
     { label: "데일리 미션", note: `${p.dailyDays}일 × ${DAILY_MISSION_JEWELS}`, value: p.daily },
-    ...(p.training !== 0 ? [{ label: "하루 육성 쥬얼", note: `${p.dailyDays}일 × ${num(p.training / Math.max(1, p.dailyDays))}`, value: p.training }] : []),
+    ...(p.training !== 0 ? [{ label: "하루 추가 쥬얼", note: `${p.dailyDays}일 × ${num(p.training / Math.max(1, p.dailyDays))}`, value: p.training }] : []),
     { label: "로그인 보너스", note: `${Math.floor(p.days / LOGIN_BONUS.days)}주 × ${LOGIN_BONUS.jewels}`, value: p.login },
     ...(p.monthlyFree + p.monthlyPaid > 0 ? [{ label: "월정액", note: `무료 ${num(p.monthlyFree)} · 유료 ${num(p.monthlyPaid)}`, value: p.monthlyFree + p.monthlyPaid }] : []),
     ...(p.passPeriods > 0 ? [{ label: "시즌 패스", note: `${p.passPeriods}기간`, value: p.passFree + p.passPaid }] : []),
