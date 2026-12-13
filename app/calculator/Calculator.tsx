@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatFull, formatPickupDday, formatMd, formatMdTime, weekday, showEstimate } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/useToday";
-import { CEILING, DAILY_MISSION_JEWELS, jewelPackVisible, JEWELS_PER_PULL, MONTHLY, planTargets, pullDay, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
+import { CEILING, DAILY_MISSION_JEWELS, jewelPackVisible, JEWELS_PER_PULL, MONTHLY, planTargets, SHOP_MONTHLY, TRAINING_PASS, type Income, type JewelPackSale, type PassPlan, type PlanStep } from "@/lib/jewelPlan";
 import {
   competitionIncomes,
   giftIncomes,
@@ -176,7 +176,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }));
   }
 
-  // 고른 픽업을 뽑는 날 순으로 (아직 시작 안 한 픽업은 시작일, 진행 중인 픽업은 마지막 날). 이미 끝나서 목록에서 빠진 픽업은 계산하지 않는다
+  // 고른 픽업을 시작일 순으로 (진행 중인 픽업이 맨 위). 이미 끝나서 목록에서 빠진 픽업은 계산하지 않는다
   const chosen = useMemo(() => {
     const byId = new Map(targets.map((g) => [g.id, g]));
     return form.plans
@@ -184,8 +184,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
         const g = byId.get(pp.id);
         return g ? [{ banner: g, pulls: pp.pulls, order }] : [];
       })
-      .sort((a, b) => pullDay(a.banner, planToday) - pullDay(b.banner, planToday) || a.banner.start - b.banner.start || a.order - b.order);
-  }, [targets, form.plans, planToday]);
+      .sort((a, b) => a.banner.start - b.banner.start || a.banner.end - b.banner.end || a.order - b.order);
+  }, [targets, form.plans]);
 
   function setPlans(plans: CalcInput["plans"]) {
     // 이미 지난 픽업은 저장값에서도 정리한다

@@ -348,12 +348,16 @@ export type PlanStep = {
  * 그 픽업의 무료 뽑기를 가장 먼저 쓰고, 다음으로 픽업 레인의 티켓, 마지막으로 쥬얼을 무료부터 쓴다. 유료 전용 가챠는 유료 쥬얼만 쓴다.
  * 무료 뽑기는 그 픽업에서만 쓸 수 있어서 남아도 다음 픽업으로 넘어가지 않는다.
  * 모자라면 돌릴 수 있는 만큼만 돌리고 다음 픽업으로 넘어간다.
- * targets는 뽑는 날(pullDay) 순으로 넘긴다. 같은 날이면 넘긴 순서대로 돌린다.
+ * targets는 시작일 순으로 넘기고, 넘긴 순서대로 돌린다.
+ * 진행 중인 픽업은 마지막 날에 뽑는다고 보지만, 뒤에 고른 픽업이 그보다 먼저 뽑히면 그날까지 받은 몫으로만 뽑는다고 본다
+ * (앞 픽업에서 아직 받지 않은 쥬얼을 미리 쓰지 않게).
  */
 export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarget[]): PlanStep[] {
   const spent = { free: 0, paid: 0, trainTickets: 0, supportTickets: 0 };
-  return targets.map((t) => {
-    const p = plan({ ...input, target: pullDay(t, input.today) });
+  const days = targets.map((t) => pullDay(t, input.today));
+  for (let i = days.length - 2; i >= 0; i--) days[i] = Math.min(days[i], days[i + 1]);
+  return targets.map((t, i) => {
+    const p = plan({ ...input, target: days[i] });
     const before = {
       free: p.free - spent.free,
       paid: p.paid - spent.paid,
