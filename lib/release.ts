@@ -18,7 +18,10 @@ export type KrRelease = {
 
 /** banners는 시작일 오름차순이어야 한다 (getBanners가 그렇게 돌려준다) */
 export function krRelease(card: Card, banners: Banner[]): KrRelease {
-  const first = banners.find((b) => b.lane === card.lane && b.pickups.some((p) => p.card.id === card.id));
+  // 픽업이 아니어도 그 배너에서 처음 뽑기 풀에 들어온 카드(같이 풀리는 R·SR 등)는 그 배너를 첫 배너로 본다
+  const first = banners.find(
+    (b) => b.lane === card.lane && (b.pickups.some((p) => p.card.id === card.id) || !!b.debuts?.includes(card.id)),
+  );
   const day = card.releaseKr ?? first?.start ?? null;
   if (day === null) return { day: null, releaseAt: null, newUntil: null, estimated: false };
   const sameTime = first && first.start <= day + 1 && first.end >= day;

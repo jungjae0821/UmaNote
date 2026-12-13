@@ -74,3 +74,11 @@ test("픽업 배너 없는 카드는 출시 후 14일 동안 신규", () => {
 test("일정이 전혀 없으면 예정", () => {
   assert.equal(stateAt(krRelease(card(null), []), 500), "upcoming");
 });
+
+test("픽업이 아니어도 배너에서 처음 풀에 들어온 카드는 그 픽업 시각에 출시", () => {
+  const b = { ...banner(200, 210), pickups: [], debuts: [1] } as unknown as Banner;
+  const r = krRelease(card(null), [b]);
+  assert.equal(r.day, 200);
+  assert.equal(stateAt(r, 200, 11), "upcoming");
+  assert.equal(stateAt(r, 200, 12), "new");
+});

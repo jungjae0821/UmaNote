@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
-import { noonTimestamp, todayKr } from "@/lib/dates";
+import { dayFromTimestamp, noonTimestamp } from "@/lib/dates";
 import { getBanners, getCards, getPredictedReleases, type Card } from "@/lib/gametora";
 import { krRelease, releaseState } from "@/lib/release";
 import {
   getCompareCards,
-  getScenarioStartsKr,
+  getCompareScenarios,
 } from "@/lib/supportCompare.server";
-import { TRAINING_SCENARIOS } from "@/lib/trainingValues";
 import {
   SupportCompare,
   type CompareRow,
@@ -23,20 +22,19 @@ export const metadata: Metadata = pageMeta(
 export const revalidate = 21600;
 
 export default async function SupportComparePage() {
-  const today = todayKr();
-  const [cards, compare, starts, predicted] = await Promise.all([
+  const [cards, compare, scenarioList, predicted] = await Promise.all([
     getCards(),
     getCompareCards(),
-    getScenarioStartsKr(),
+    getCompareScenarios(),
     getPredictedReleases(),
   ]);
-  // gametora의 release_ko는 출시 뒤 늦게 채워지므로 도감과 같이 픽업 일정으로도 출시를 판단한다.
-  // 픽업이 아닌 R·SR(배너에 같이 풀리는 카드)과 이벤트 보상 카드는 픽업 일정에 없어서 한국 출시 예상일 정오로 본다
+  // gametora의 release_ko는 출시 뒤 늦게 채워지므로 도감과 같이 가챠 일정으로도 출시를 판단한다.
+  // 이벤트 보상 카드는 가챠 일정에 없어서 한국 출시 예상일 정오로 본다
   const banners = await getBanners(cards);
   const now = Math.floor(Date.now() / 1000);
   const isReleased = (card: Card) => {
     const kr = krRelease(card, banners);
-    if (kr.day !== null) return releaseState(kr, now) !== "upcoming";
+    if (kr.day !== null || card.obtained === "gacha") return releaseState(kr, now) !== "upcoming";
     const day = predicted.get(`support:${card.id}`);
     return day !== undefined && noonTimestamp(day) <= now;
   };
@@ -58,20 +56,25 @@ export default async function SupportComparePage() {
     ];
   });
 
-  const scenarios: ScenarioOption[] = TRAINING_SCENARIOS.map((s) => ({
+  // 시나리오는 미래시와 같이 한국 카페 일정 공지로 옮겨진 픽업이 있으면 그 날짜를 따르고, 시작 시각(보통 12:00)에 출시로 본다
+  const scenarioStart = (ts: number | null) => {
+    if (ts === null) return null;
+    const moved = banners.find(
+      (b) => b.noticeFix && dayFromTimestamp(b.noticeFix.prevStartTs) === dayFromTimestamp(ts),
+    );
+    return moved ? moved.startTs : ts;
+  };
+  const withStart = scenarioList.map((s) => ({ ...s, startTs: scenarioStart(s.startTs) }));
+  const scenarios: ScenarioOption[] = withStart.map((s) => ({
     key: s.key,
     name: s.name,
-    released:
-      starts[s.scenarioId] !== undefined && starts[s.scenarioId] <= today,
+    released: s.startTs !== null && s.startTs <= now,
     values: s.values,
   }));
   // 처음 고르는 시나리오: 한국서버에 가장 최근에 나온 것
-  const latest = [...TRAINING_SCENARIOS]
-    .filter(
-      (s) =>
-        starts[s.scenarioId] !== undefined && starts[s.scenarioId] <= today,
-    )
-    .sort((a, b) => starts[b.scenarioId] - starts[a.scenarioId])[0];
+  const latest = withStart
+    .filter((s) => s.startTs !== null && s.startTs <= now)
+    .sort((a, b) => (b.startTs as number) - (a.startTs as number))[0];
 
   return (
     <>
