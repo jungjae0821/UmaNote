@@ -68,7 +68,7 @@ export type CalcInput = CompetitionInput & {
   rainbowShards: number;
   goldShards: number;
   monthly: boolean;
-  /** 하루 육성 쥬얼(데일리·월정액·이벤트 보상 제외). 쥬얼로 TP를 회복하면 음수 */
+  /** 하루 추가 쥬얼(데일리·월정액·이벤트 보상 제외). 쥬얼로 TP를 회복하면 음수 */
   trainingPerDay: number;
   pass: PassPlan;
   /** 매달 교환하는 상점 교환처 */
@@ -100,7 +100,7 @@ export const EMPTY_CALC: CalcInput = {
 
 const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
 
-/** 하루 육성 쥬얼 입력의 범위 (음수는 쥬얼로 TP를 회복하는 양) */
+/** 하루 추가 쥬얼 입력의 범위 (음수는 쥬얼로 TP를 회복하는 양) */
 export const TRAINING_PER_DAY_MAX = 9_999;
 const perDay = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-TRAINING_PER_DAY_MAX, Math.min(TRAINING_PER_DAY_MAX, Math.trunc(v))) : 0);
 

@@ -136,7 +136,7 @@ export type PlanInput = Materials & {
   trainTickets: number;
   supportTickets: number;
   monthly: boolean;
-  /** 사용자가 넣는 하루 육성 쥬얼(데일리·월정액·이벤트 보상 제외). 쥬얼로 TP를 회복하면 음수. dailyDays만큼 더한다 */
+  /** 사용자가 넣는 하루 추가 쥬얼(데일리·월정액·이벤트 보상 제외). 쥬얼로 TP를 회복하면 음수. dailyDays만큼 더한다 */
   trainingPerDay?: number;
   pass: PassPlan;
   /** 팀 경기장 클래스. 0이면 넣지 않음 */
@@ -162,7 +162,7 @@ export type Plan = Materials & {
   daily: number;
   monthlyFree: number;
   monthlyPaid: number;
-  /** 하루 육성 쥬얼 × dailyDays. 음수일 수 있다 */
+  /** 하루 추가 쥬얼 × dailyDays. 음수일 수 있다 */
   training: number;
   /** 트레이닝 패스 기간 수와 그동안 받는 보상 */
   passPeriods: number;
