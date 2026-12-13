@@ -310,17 +310,16 @@ export function pullsFor(p: Plan, lane: "train" | "support", paidOnly: boolean) 
 
 /**
  * 여러 픽업 계획에서 픽업 하나. pulls는 그 픽업에서 돌릴 생각인 횟수(0이면 확인만), freePulls는 그 픽업 전용 무료 뽑기 횟수.
- * end는 픽업 마지막 날(그날 11:59 종료). 없으면 시작일로 본다
+ * end는 픽업 마지막 날(그날 11:59 종료)
  */
 export type PlanTarget = { start: number; end?: number; lane: "train" | "support"; paidOnly: boolean; pulls: number; freePulls?: number };
 
 /**
- * 그 픽업에서 뽑는다고 보는 날. 아직 시작하지 않은 픽업은 시작일(12:00 시작)에 뽑는다.
- * 이미 시작한 픽업은 마지막 날 11:59까지 뽑을 수 있고 그 전에 05:00 초기화가 오므로, 마지막 날 데일리·선물까지 받고 뽑는다고 본다.
- * today는 게임 날짜(05:00에 바뀜)다
+ * 그 픽업에서 뽑는다고 보는 날. 픽업이 열리는 시작일 12:00까지 받는 쥬얼로 뽑는다고 본다.
+ * 이미 시작한 픽업은 그 시각이 지났으므로 오늘(지금 가진 쥬얼)로 본다. today는 게임 날짜(05:00에 바뀜)다
  */
-export function pullDay(t: Pick<PlanTarget, "start" | "end">, today: number): number {
-  return t.start > today ? t.start : Math.max(t.end ?? t.start, today);
+export function pullDay(t: Pick<PlanTarget, "start">, today: number): number {
+  return Math.max(t.start, today);
 }
 
 export type PlanStep = {
@@ -349,15 +348,11 @@ export type PlanStep = {
  * 무료 뽑기는 그 픽업에서만 쓸 수 있어서 남아도 다음 픽업으로 넘어가지 않는다.
  * 모자라면 돌릴 수 있는 만큼만 돌리고 다음 픽업으로 넘어간다.
  * targets는 시작일 순으로 넘기고, 넘긴 순서대로 돌린다.
- * 진행 중인 픽업은 마지막 날에 뽑는다고 보지만, 뒤에 고른 픽업이 그보다 먼저 뽑히면 그날까지 받은 몫으로만 뽑는다고 본다
- * (앞 픽업에서 아직 받지 않은 쥬얼을 미리 쓰지 않게).
  */
 export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarget[]): PlanStep[] {
   const spent = { free: 0, paid: 0, trainTickets: 0, supportTickets: 0 };
-  const days = targets.map((t) => pullDay(t, input.today));
-  for (let i = days.length - 2; i >= 0; i--) days[i] = Math.min(days[i], days[i + 1]);
-  return targets.map((t, i) => {
-    const p = plan({ ...input, target: days[i] });
+  return targets.map((t) => {
+    const p = plan({ ...input, target: pullDay(t, input.today) });
     const before = {
       free: p.free - spent.free,
       paid: p.paid - spent.paid,
