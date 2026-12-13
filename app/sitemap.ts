@@ -12,6 +12,7 @@ const STATIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: "/events", changeFrequency: "daily", priority: 0.8 },
   { path: "/characters", changeFrequency: "weekly", priority: 0.8 },
   { path: "/simulator", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/support-compare", changeFrequency: "weekly", priority: 0.7 },
   { path: "/notices", changeFrequency: "daily", priority: 0.6 },
   { path: "/shop", changeFrequency: "weekly", priority: 0.6 },
   { path: "/birthdays", changeFrequency: "monthly", priority: 0.5 },

@@ -346,7 +346,7 @@
 | GameWith | 챔피언스 미팅 추천 우마무스메(`lib/data/cmPicks.json`, 원문 출처 보존, 수동) |
 | [VIPでウマ娘 Wiki](https://wikiwiki.jp/vip_umamusu/) | [결정 조각 배포 이력](https://wikiwiki.jp/vip_umamusu/虹の結晶片（仮), [상점 교환](https://wikiwiki.jp/vip_umamusu/ショップ) 교차 확인 |
 | [Game8](https://game8.jp/umamusume/419913) | 사이트 아이콘: 무지개 편자 이미지에서 테두리·배경을 지운 투명 PNG(`app/icon.png`, 게임 이미지 저작권: Cygames, Inc.) |
-| [gametora.com](https://gametora.com/umamusume) · [uma.guide](https://uma.guide/) | 사이드바 메뉴 아이콘(`public/nav/`): gametora의 아이콘·아이템 그림과 uma.guide의 쥬얼·선택권 그림을 72px webp로 줄여 저장. 생일달력 컵케이크는 테두리·배경을 지운 것, 가챠 시뮬레이터는 `public/gacha/character.webp`의 무지개 문(게임 이미지 저작권: Cygames, Inc.). |
+| [gametora.com](https://gametora.com/umamusume) · [uma.guide](https://uma.guide/) | 사이드바 메뉴 아이콘(`public/nav/`): gametora의 아이콘·아이템 그림과 uma.guide의 쥬얼·선택권 그림을 72px webp로 줄여 저장. 생일달력 컵케이크와 서포트 비교의 무지개 해방 결정(item_icon_00144)은 테두리·배경을 지운 것, 가챠 시뮬레이터는 `public/gacha/character.webp`의 무지개 문(게임 이미지 저작권: Cygames, Inc.). |
 
 ## 캐시와 갱신 주기
 
