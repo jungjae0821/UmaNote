@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseWish, refreshWish, toggleWish, WISH_MAX, type WishBanner } from "../lib/wishlist.ts";
+import { dropStarted, parseWish, refreshWish, toggleWish, WISH_MAX, type WishBanner } from "../lib/wishlist.ts";
 
 const wish = (id: number, startTs = id * 100, extra: Partial<WishBanner> = {}): WishBanner => ({
   id,
@@ -53,4 +53,13 @@ test("refreshWish는 바뀐 배너만 고치고, 그대로면 같은 배열", ()
   assert.notEqual(moved, list);
   assert.equal(moved[1].startTs, 777);
   assert.equal(moved[0], list[0]);
+});
+
+test("dropStarted는 시작한 픽업만 빼고, 뺄 것이 없으면 같은 배열", () => {
+  const list = [wish(1), wish(2), wish(3)];
+  assert.deepEqual(
+    dropStarted(list, 200).map((w) => w.id),
+    [3],
+  );
+  assert.equal(dropStarted(list, 50), list);
 });
