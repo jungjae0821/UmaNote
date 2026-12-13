@@ -122,3 +122,14 @@ test("pullDay: 시작 전이면 시작일, 시작했으면 마지막 날", () =>
   assert.equal(pullDay({ start: 95, end: 110 }, 100), 110);
   assert.equal(pullDay({ start: 95 }, 100), 100);
 });
+
+test("진행 중인 픽업을 먼저 돌려도 뒤 픽업 시작일까지 받은 몫으로만 뽑는다", () => {
+  // 진행 중(90~120일)인 픽업을 먼저, 105일에 시작하는 픽업을 다음에 고른다
+  const [a, b] = planTargets({ ...base, free: 0 }, [
+    { start: 90, end: 120, lane: "train", paidOnly: false, pulls: 1000 },
+    { start: 105, lane: "support", paidOnly: false, pulls: 0 },
+  ]);
+  // 앞 픽업은 105일까지 받은 몫만 쓰므로 뒤 픽업 시작 때 쥬얼이 음수가 되지 않는다
+  assert.equal(a.plan.free, b.plan.free);
+  assert.ok(b.before.free >= 0 && b.before.free < 150);
+});
