@@ -1,0 +1,335 @@
+.sc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── 조건 ───────────────────────── */
+.sc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+.sc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sc-field > span {
+  font-family: var(--title);
+  font-size: 12px;
+  color: var(--sub);
+}
+.sc-field select.input {
+  min-width: 200px;
+}
+.sc-field .seg button {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.sc-search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 320px;
+}
+.sc-search .search-field {
+  position: relative;
+  display: block;
+  color: var(--sub);
+}
+.sc-search svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.sc-search .input {
+  padding-left: 36px;
+}
+
+/* 고른 카드 비교: 카드 추가 검색 결과. 아래 표 패널보다 위에 뜨도록 조건 패널을 한 겹 올린다 */
+.sc-controls {
+  position: relative;
+  z-index: 2;
+}
+.sc-adder {
+  position: relative;
+}
+.sc-adder > label {
+  font-family: var(--title);
+  font-size: 12px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.sc-add-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  min-width: 300px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--solid);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow);
+}
+.sc-add-results li + li {
+  border-top: 1px solid var(--glass-line);
+}
+.sc-add-results button {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.sc-add-results button:hover:not(:disabled) {
+  background: var(--glass-strong);
+}
+.sc-add-state {
+  margin-left: auto;
+  color: var(--ink);
+}
+
+/* ── 표 ─────────────────────────── */
+.sc-table-wrap {
+  overflow-x: auto;
+  /* 표가 들어갈 자리 폭(사이드바를 접었는지까지)에 맞춰 칸을 줄이도록 컨테이너 쿼리를 쓴다 */
+  container-type: inline-size;
+  padding: 6px 12px;
+}
+/* 설정 박스와 같은 폭을 다 쓴다 */
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sc-table th,
+.sc-table td {
+  padding: 8px 8px;
+  white-space: nowrap;
+  text-align: left;
+}
+.sc-table thead th {
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--sub);
+}
+.sc-table thead .stype {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  vertical-align: middle;
+}
+.sc-table tbody tr + tr {
+  border-top: 1px solid var(--glass-line);
+}
+.sc-table .num {
+  text-align: right;
+}
+.sc-table td.num {
+  font-family: var(--title);
+  font-size: 15px;
+  color: var(--ink);
+}
+.sc-table td.sc-total {
+  font-size: 17px;
+}
+.sc-table .sc-fx {
+  font-size: 13px;
+}
+.sc-table td.sc-fx {
+  font-size: 13px;
+  color: var(--text);
+}
+.sc-card {
+  width: 320px;
+}
+.sc-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+}
+.sc-card-link img {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.sc-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sc-title {
+  font-size: 12px;
+  color: var(--sub);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-rarity {
+  font-family: var(--title);
+  font-weight: 400;
+  color: var(--support);
+}
+.sc-char {
+  font-family: var(--title);
+  font-size: 15px;
+  color: var(--ink);
+}
+.sc-card-link:hover .sc-char {
+  text-decoration: underline;
+}
+.sc-char .stype {
+  width: 18px;
+  height: 18px;
+  margin: 0 4px 0 0;
+  vertical-align: -3px;
+}
+.sc-char .tag {
+  margin-left: 6px;
+  vertical-align: 2px;
+}
+
+/* 고른 카드 비교: 칸마다 가장 큰 값은 서포트 색으로 (제목 글꼴은 굵기가 하나뿐이라 굵게 하지 않는다) */
+.sc-table td.sc-best {
+  color: var(--support);
+}
+.sc-remove {
+  width: 1%;
+}
+.sc-remove .icon-btn {
+  width: 32px;
+  height: 32px;
+}
+
+.sc-table select.sc-lb {
+  width: auto;
+  padding: 5px 28px 5px 10px;
+  font-size: 13px;
+  background-position:
+    calc(100% - 14px) 55%,
+    calc(100% - 9px) 55%;
+}
+
+@media (max-width: 767px) {
+  .sc-search {
+    max-width: none;
+  }
+  .sc-field,
+  .sc-search,
+  .sc-field select.input {
+    width: 100%;
+  }
+  .sc-field .seg {
+    flex-wrap: wrap;
+  }
+  .sc-table-wrap {
+    padding-inline: 6px;
+  }
+}
+
+/* ── 고른 카드 비교: 좁은 화면은 카드를 열로 돌린 표 ── */
+.sc-pick-tall {
+  display: none;
+}
+@container (max-width: 879px) {
+  .sc-pick-wide {
+    display: none;
+  }
+  .sc-pick-tall {
+    display: table;
+    table-layout: fixed;
+  }
+  .sc-pick-tall th,
+  .sc-pick-tall td {
+    padding: 8px 2px;
+  }
+  .sc-pick-tall .sc-tall-label {
+    width: 52px;
+    font-family: var(--title);
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--sub);
+    text-align: left;
+  }
+  .sc-pick-tall tbody .stype {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    vertical-align: middle;
+  }
+  .sc-pick-tall td.num {
+    text-align: center;
+  }
+  .sc-pick-tall .sc-tall-fx td.num {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .sc-pick-tall .sc-tall-fx td.sc-best {
+    color: var(--support);
+  }
+  .sc-tall-card {
+    position: relative;
+    text-align: center !important;
+    vertical-align: top;
+  }
+  .sc-tall-face {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .sc-tall-face img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .sc-tall-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-family: var(--sans, inherit);
+    font-size: 11px;
+    color: var(--text);
+  }
+  .sc-tall-card select.sc-lb {
+    width: 100%;
+    min-width: 0;
+    margin-top: 6px;
+    padding: 4px 11px 4px 3px;
+    font-size: 11px;
+    background-position:
+      calc(100% - 7px) 55%,
+      calc(100% - 3px) 55%;
+  }
+  .sc-tall-remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--solid);
+    color: var(--sub);
+  }
+  .sc-tall-remove svg {
+    width: 12px;
+    height: 12px;
+  }
+}
