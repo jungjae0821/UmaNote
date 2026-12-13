@@ -31,7 +31,7 @@ export function HomeWish({ today: serverToday, serverNow }: { today: number; ser
   }, []);
 
   if (list === null) return null;
-  const rows = list.filter((w) => w.endTs >= now).sort(byStart);
+  const rows = list.filter((w) => w.startTs > now).sort(byStart);
 
   return (
     <section className="home-wish">
@@ -44,7 +44,7 @@ export function HomeWish({ today: serverToday, serverNow }: { today: number; ser
         ) : (
           <ul>
             {rows.slice(0, MAX).map((w) => {
-              const plan = w.startTs > now ? plans.get(w.id) : undefined;
+              const plan = plans.get(w.id);
               return (
                 <li key={w.id} className="wish">
                   <HoverLink href={`/futures?banner=${w.id}`} className="wish-main">

@@ -103,6 +103,9 @@
   gap: 8px;
   margin-top: 14px;
 }
+.fd-actions:empty {
+  display: none;
+}
 .fd-actions .btn {
   flex: 1;
 }

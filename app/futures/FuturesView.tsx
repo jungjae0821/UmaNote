@@ -11,7 +11,7 @@ import { formatRate } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, STEP_UP_PICKS } from "@/lib/stepUp";
 import "./futures.css";
-import { useToday } from "@/lib/useToday";
+import { useNow, useToday } from "@/lib/useToday";
 import { useWishlist } from "@/lib/useWishlist";
 import { readWish, refreshWish, writeWish } from "@/lib/wishlist";
 import { fit } from "@/lib/img";
@@ -97,6 +97,9 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
   useEffect(() => setPrefs(readPrefs()), []);
 
   const wish = useWishlist();
+  // 이미 시작한 픽업은 찜해도 곧바로 빠지므로 찜 버튼을 내지 않는다
+  const now = useNow();
+  const wishable = (b: ViewBanner) => wish.list !== null && now !== null && b.startTs > now;
   // 찜할 때 저장한 날짜·이름이 그 뒤 바뀌었으면(예상일 확정 등) 최신 일정으로 고쳐 둔다
   useEffect(() => {
     const saved = readWish();
@@ -198,7 +201,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                   </span>
                 </div>
               </button>
-              {wish.list && (
+              {wishable(b) && (
                 <button type="button" className="wish-btn" aria-pressed={wished} aria-label={`${pickupLabel(b, 1)} ${wished ? "찜 해제" : "찜하기"}`} onClick={() => wish.toggle(toWish(b))}>
                   <Icon name="star" />
                 </button>
@@ -296,10 +299,12 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
               </ul>
               )}
               <div className="fd-actions">
-                <button type="button" className="btn fd-wish" aria-pressed={wish.has(selected.id)} onClick={() => wish.toggle(toWish(selected))}>
-                  <Icon name="star" />
-                  {wish.has(selected.id) ? "찜한 픽업" : "찜하기"}
-                </button>
+                {wishable(selected) && (
+                  <button type="button" className="btn fd-wish" aria-pressed={wish.has(selected.id)} onClick={() => wish.toggle(toWish(selected))}>
+                    <Icon name="star" />
+                    {wish.has(selected.id) ? "찜한 픽업" : "찜하기"}
+                  </button>
+                )}
                 {calculable(selected, today) && (
                   <Link href={`/calculator?add=${selected.id}`} className="btn">
                     <Icon name="calc" />

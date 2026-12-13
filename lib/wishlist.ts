@@ -73,6 +73,12 @@ export function refreshWish(list: WishBanner[], fresh: WishBanner[]): WishBanner
   return changed ? next : list;
 }
 
+/** 이미 시작한 픽업을 뺀다(now는 유닉스 초). 뺀 것이 없으면 같은 배열을 돌려준다 */
+export function dropStarted(list: WishBanner[], now: number): WishBanner[] {
+  const next = list.filter((w) => w.startTs > now);
+  return next.length === list.length ? list : next;
+}
+
 export function readWish(): WishBanner[] {
   try {
     return parseWish(JSON.parse(localStorage.getItem(WISH_KEY) ?? "null"));
