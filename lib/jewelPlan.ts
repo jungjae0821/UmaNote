@@ -136,6 +136,8 @@ export type PlanInput = Materials & {
   trainTickets: number;
   supportTickets: number;
   monthly: boolean;
+  /** 사용자가 넣는 하루 육성 쥬얼(데일리·월정액·이벤트 보상 제외). 쥬얼로 TP를 회복하면 음수. dailyDays만큼 더한다 */
+  trainingPerDay?: number;
   pass: PassPlan;
   /** 팀 경기장 클래스. 0이면 넣지 않음 */
   teamClass: TeamClass;
@@ -160,6 +162,8 @@ export type Plan = Materials & {
   daily: number;
   monthlyFree: number;
   monthlyPaid: number;
+  /** 하루 육성 쥬얼 × dailyDays. 음수일 수 있다 */
+  training: number;
   /** 트레이닝 패스 기간 수와 그동안 받는 보상 */
   passPeriods: number;
   passFree: number;
@@ -224,6 +228,7 @@ export function plan(input: PlanInput): Plan {
   const monthlyFree = input.monthly ? dailyDays * MONTHLY.freePerDay : 0;
   // 월정액은 이미 쓰고 있다고 보고, 30일마다 다시 살 때만 유료 500을 더한다. 오늘 산 몫은 보유 쥬얼에 들어 있다
   const monthlyPaid = input.monthly ? Math.floor(dailyDays / MONTHLY.days) * MONTHLY.paidOnBuy : 0;
+  const training = dailyDays * Math.trunc(input.trainingPerDay ?? 0);
   const freeOf = (sources: IncomeSource[]) => incomes.filter((i) => sources.includes(i.source)).reduce((a, i) => a + i.free, 0);
   const competitionFree = freeOf(COMPETITION);
   const giftFree = freeOf(GIFT);
@@ -270,6 +275,7 @@ export function plan(input: PlanInput): Plan {
     daily,
     monthlyFree,
     monthlyPaid,
+    training,
     passPeriods,
     passFree,
     passPaid,
@@ -290,7 +296,8 @@ export function plan(input: PlanInput): Plan {
     giftFree,
     packs,
     packPaid,
-    free: input.free + daily + monthlyFree + passFree + eventFree + competitionFree + giftFree + login + teamTrials + circle,
+    // 쥬얼로 TP를 회복하는 값이 커도 무료 쥬얼은 0개 아래로 내려가지 않는다
+    free: Math.max(0, input.free + daily + training + monthlyFree + passFree + eventFree + competitionFree + giftFree + login + teamTrials + circle),
     paid: input.paid + monthlyPaid + passPaid + packPaid,
     trainTickets: input.trainTickets + passTrainTickets + shopTickets + sum("trainTickets"),
     supportTickets: input.supportTickets + passSupportTickets + shopTickets + sum("supportTickets"),
