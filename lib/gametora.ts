@@ -309,6 +309,8 @@ export type Banner = {
   art: string | null;
   /** 일본 공식 공지에는 있지만 카드 자료가 아직 없는 새 픽업 (카드 대신 이름만) */
   pickupNames: PickupName[];
+  /** 픽업은 아니지만 이 배너에서 처음 뽑기 풀에 들어온 카드 ID (같이 풀리는 R·SR, 픽업 없는 ★1·★2 등) */
+  debuts?: number[];
   /** 한국 카페 월간 스케줄 공지와 날짜가 달라 공지 날짜로 고친 배너. 원래(gametora) 일정과 공지 주소 */
   noticeFix: NoticeFix | null;
 };
@@ -466,7 +468,9 @@ const bannerCore = unstable_cache(
           }
           return banner;
         });
-      const kr = [...charStd.map((b) => toBanner(b, "train", false)), ...supStd.map((b) => toBanner(b, "support", false)), ...paid].filter(
+      const std = [...charStd.map((b) => toBanner(b, "train", false)), ...supStd.map((b) => toBanner(b, "support", false))];
+      markDebuts(std, [...charStd, ...supStd]);
+      const kr = [...std, ...paid].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
       await applyNoticeSchedule(kr, idx);
@@ -479,10 +483,29 @@ const bannerCore = unstable_cache(
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v8"],
+  ["banners-v9"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
+
+/**
+ * 픽업이 아닌데 그 배너에서 처음 뽑기 풀(lineup)에 들어온 카드를 표시한다.
+ * 원본 lineup은 커서 캐시에 두지 않고, 카드마다 처음 나온 배너 하나에만 ID를 남긴다
+ */
+function markDebuts(banners: CachedBanner[], raw: RawBanner[]): void {
+  const lineups = new Map(raw.map((b) => [b.id, Object.values(b.lineup ?? {}).flat()]));
+  const seen = { train: new Set<number>(), support: new Set<number>() };
+  for (const b of [...banners].sort((x, y) => x.startTs - y.startTs || x.id - y.id)) {
+    const picked = new Set(b.pickups.map(([id]) => id));
+    const debuts: number[] = [];
+    for (const id of lineups.get(b.id) ?? []) {
+      if (seen[b.lane].has(id)) continue;
+      seen[b.lane].add(id);
+      if (!picked.has(id)) debuts.push(id);
+    }
+    if (debuts.length) b.debuts = debuts;
+  }
+}
 
 /**
  * 한국 카페 월간 스케줄 공지와 시작일·종료일이 다른 배너를 공지 날짜로 고친다(공지가 공식 일정이다).
