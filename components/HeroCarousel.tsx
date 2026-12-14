@@ -16,6 +16,8 @@ export type HeroSlide = {
   endTs: number;
   /** 스토리 이벤트 일러스트(박스를 꽉 채운다) */
   art?: string;
+  /** 일러스트를 자르지 않고 통째로 보인다 (콜라보 배너처럼 글자가 든 그림) */
+  whole?: boolean;
   /** 공지 배너(936×228). 흐린 배경 위 가운데에 놓는다 */
   banner?: string;
   background?: string;
@@ -116,7 +118,7 @@ export function HeroCarousel({
           {slides.map((s, i) => (
             <article
               key={s.id}
-              className={`hero${s.banner ? " is-banner" : s.art ? " is-art" : ""}`}
+              className={`hero${s.banner ? " is-banner" : s.art ? " is-art" : ""}${s.art && s.whole ? " is-whole" : ""}`}
               style={s.background ? { background: s.background } : undefined}
               aria-roledescription={many ? "slide" : undefined}
               aria-label={many ? `${i + 1} / ${slides.length}` : undefined}

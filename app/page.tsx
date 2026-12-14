@@ -127,6 +127,7 @@ export default async function Home() {
       startTs: Date.UTC(2026, 11, 29, 15) / 1000,
       endTs: Date.UTC(2027, 1, 9, 15) / 1000 - 1,
       art: "/images/events/gs25-collab-2026.webp",
+      whole: true,
       background: "linear-gradient(120deg, #5b6fd6 0%, #c46ad8 55%, #e88fc2 100%)",
       story: false,
       pinned: true,
