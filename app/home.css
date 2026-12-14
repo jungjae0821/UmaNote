@@ -211,6 +211,15 @@
 .hero.is-art .hero-name {
   font-size: 24px;
 }
+/* 글자가 든 일러스트(콜라보 배너)는 자르지 않는다. 왼쪽 칸을 그림 비율만큼만 잡고 나머지를 글에 준다 */
+.hero.is-art.is-whole {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.hero.is-art.is-whole .hero-art {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
 .hero-kind {
   font-family: var(--title);
   font-size: 12px;
@@ -782,6 +791,19 @@
   }
   .hero.is-art .hero-name {
     font-size: 19px;
+  }
+  /* 원래 비율 그대로, 아래 글 띠에 가리지 않게 그 위 칸에 맞춰 가운데 둔다 */
+  .hero.is-art.is-whole .hero-art {
+    aspect-ratio: auto;
+    top: 8px;
+    height: calc(100% - 70px);
+    -webkit-mask-image: none;
+    mask-image: none;
+    border-radius: 10px;
+  }
+  .hero.is-art.is-whole .hero-over {
+    padding-top: 14px;
+    background: rgba(0, 0, 0, 0.32);
   }
 }
 @media (max-width: 767px) {
