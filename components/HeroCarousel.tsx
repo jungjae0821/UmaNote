@@ -21,6 +21,8 @@ export type HeroSlide = {
   background?: string;
   /** 스토리 이벤트. 진행 중인 것끼리는 맨 앞에 둔다 */
   story: boolean;
+  /** 콜라보처럼 직접 넣은 장. 끝나기 전까지는 예정이어도 늘 맨 앞에 둔다 */
+  pinned?: boolean;
 };
 
 const INTERVAL = 4000;
@@ -32,10 +34,16 @@ const MAX_SLIDES = 5;
  * 모자란 만큼 시작이 가까운 예정 이벤트를 붙인다
  */
 function pickSlides(candidates: HeroSlide[], now: number): HeroSlide[] {
+  const pinned = candidates.filter((s) => s.pinned && now <= s.endTs);
+  return [...pinned, ...pickRest(candidates.filter((s) => !s.pinned), now, MAX_SLIDES - pinned.length)];
+}
+
+function pickRest(candidates: HeroSlide[], now: number, max: number): HeroSlide[] {
+  if (max <= 0) return [];
   const live = candidates.filter((s) => s.startTs <= now && now <= s.endTs).sort((a, b) => Number(b.story) - Number(a.story) || a.endTs - b.endTs);
-  if (live.length >= MAX_SLIDES) return live.slice(0, MAX_SLIDES);
+  if (live.length >= max) return live.slice(0, max);
   const upcoming = candidates.filter((s) => s.startTs > now).sort((a, b) => a.startTs - b.startTs);
-  return [...live, ...upcoming.slice(0, MAX_SLIDES - live.length)];
+  return [...live, ...upcoming.slice(0, max - live.length)];
 }
 
 /**

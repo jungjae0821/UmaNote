@@ -8,7 +8,7 @@ import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
 import { getFreePulls } from "@/lib/freePulls.server";
 import { charIcon } from "@/lib/art";
-import { formatMdTime, todayKr, untilText } from "@/lib/dates";
+import { dayFromTimestamp, formatMdTime, todayKr, untilText } from "@/lib/dates";
 import { getUmaVideos, UMA_CHANNEL_URL } from "@/lib/youtube";
 import { EVENT_KIND_NAME, getBanners, getCards, getCharacters, getEvents, hasEventDetail, type GameEvent } from "@/lib/gametora";
 import { upcomingBirthdays } from "@/lib/birthdays";
@@ -115,8 +115,25 @@ export default async function Home() {
       .filter(Boolean);
     return colors.length ? `linear-gradient(120deg, ${colors[0]} 0%, ${colors[1] ?? colors[0]} 100%)` : undefined;
   };
+  // 직접 넣는 콜라보 장. 끝나기 전까지 맨 앞에 둔다 (공식카페 공지 기준, 한국 시간)
+  const collabSlides: HeroSlide[] = [
+    {
+      id: "collab-gs25-2026",
+      kindName: "콜라보",
+      name: "우마무스메 프리티 더비 × GS25 콜라보",
+      start: dayFromTimestamp(Date.UTC(2026, 11, 30) / 1000),
+      end: dayFromTimestamp(Date.UTC(2027, 1, 9) / 1000),
+      // 2026-12-30 00:00 ~ 2027-02-09 23:59:59 (UTC+9)
+      startTs: Date.UTC(2026, 11, 29, 15) / 1000,
+      endTs: Date.UTC(2027, 1, 9, 15) / 1000 - 1,
+      art: "/images/events/gs25-collab-2026.webp",
+      background: "linear-gradient(120deg, #5b6fd6 0%, #c46ad8 55%, #e88fc2 100%)",
+      story: false,
+      pinned: true,
+    },
+  ].filter((s) => s.endTs >= now);
   // 스토리 이벤트와 배너가 있는 다른 이벤트 중 끝나지 않은 것. 진행 중인 것이 5개보다 적으면 화면에서 다음 예정으로 채운다
-  const heroSlides: HeroSlide[] = events
+  const heroSlides: HeroSlide[] = [...collabSlides, ...events
     .filter((e) => (e.kind === "story" || e.banner) && e.endTs >= now)
     .slice(0, 12)
     .map((e) => ({
@@ -131,7 +148,7 @@ export default async function Home() {
       banner: e.banner,
       background: e.kind === "story" ? storyBackground(e) : undefined,
       story: e.kind === "story",
-    }));
+    }))];
 
   return (
     <>
