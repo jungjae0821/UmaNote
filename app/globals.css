@@ -443,6 +443,21 @@ select.input option {
     transform: scale(1.04);
   }
 }
+/* 서포트 카드 등급 테두리 (public/gacha/border-*.png). 9칸으로 잘라 붙여 세로 카드에서도 모서리가 찌그러지지 않는다 */
+.ccard .frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 9px solid transparent;
+  border-radius: inherit;
+  border-image: url(/gacha/border-silver.png) 24 stretch;
+}
+.ccard .frame.gold {
+  border-image-source: url(/gacha/border-gold.png);
+}
+.ccard .frame.rainbow {
+  border-image-source: url(/gacha/border-rainbow.png);
+}
 .ccard .badge {
   position: absolute;
   top: 5px;
