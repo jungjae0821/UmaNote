@@ -792,12 +792,11 @@
   .hero.is-art .hero-name {
     font-size: 19px;
   }
-  /* 원래 비율 그대로, 아래 글 띠(높이 고정)에 가리지 않게 그 위 칸에 맞춰 가운데 둔다.
-     이름이 두 줄로 늘면 띠가 그림을 덮으므로 한 줄로 줄인다 */
+  /* 이름·기간이 그림 안에 이미 적혀 있으니 글 띠 없이 그림만 원래 비율 그대로 칸 가운데에 크게 둔다 */
   .hero.is-art.is-whole .hero-art {
     aspect-ratio: auto;
     top: 8px;
-    height: calc(100% - 66px);
+    height: calc(100% - 16px);
     max-width: calc(100% - 16px);
     object-fit: contain;
     -webkit-mask-image: none;
@@ -805,25 +804,7 @@
     border-radius: 10px;
   }
   .hero.is-art.is-whole .hero-over {
-    inset: auto 0 0 0;
-    height: 54px;
-    padding: 0 14px;
-    flex-wrap: nowrap;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.32);
-  }
-  .hero.is-art.is-whole .hero-over > div {
-    min-width: 0;
-  }
-  .hero.is-art.is-whole .hero-kind {
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  .hero.is-art.is-whole .hero-name {
-    font-size: 16px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    display: none;
   }
 }
 @media (max-width: 767px) {
