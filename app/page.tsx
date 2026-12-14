@@ -132,6 +132,21 @@ export default async function Home() {
       story: false,
       pinned: true,
     },
+    {
+      id: "live-the-stage-seoul-2027",
+      kindName: "라이브",
+      name: "7th EVENT THE STAGE 서울 공연",
+      start: dayFromTimestamp(Date.UTC(2027, 2, 13) / 1000),
+      end: dayFromTimestamp(Date.UTC(2027, 2, 14) / 1000),
+      // 2027-03-13(토) ~ 03-14(일), 고려대학교 화정체육관 (UTC+9)
+      startTs: Date.UTC(2027, 2, 12, 15) / 1000,
+      endTs: Date.UTC(2027, 2, 14, 15) / 1000 - 1,
+      art: "/images/events/the-stage-seoul-2027.webp",
+      whole: true,
+      background: "linear-gradient(120deg, #2a1712 0%, #7a1e1a 55%, #3b2418 100%)",
+      story: false,
+      pinned: true,
+    },
   ].filter((s) => s.endTs >= now);
   // 스토리 이벤트와 배너가 있는 다른 이벤트 중 끝나지 않은 것. 진행 중인 것이 5개보다 적으면 화면에서 다음 예정으로 채운다
   const heroSlides: HeroSlide[] = [...collabSlides, ...events
