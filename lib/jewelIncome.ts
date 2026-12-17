@@ -10,7 +10,7 @@ import { catalogIncomes, mergeIncomes, type RewardRecord } from "./rewardCatalog
 import { supplementalIncomes } from "./rewardSupplement";
 import { hasRewards, itemRewards } from "./rewards";
 import snapshot from "./data/rewards.json";
-import { fixKo } from "./koName";
+import { storyNameKo } from "./storyNameKo";
 import { isEventReward } from "./rewardScope";
 import { applySheetRewards, applySheetSchedule } from "./sheetRewards";
 import { plannerRewardIncomes, storyScheduleIncomes, characterScheduleIncomes, type StorySchedule } from "./plannerEventSchedule";
@@ -137,7 +137,7 @@ export async function getJewelIncomes(): Promise<Income[]> {
       const s = byId.get(r.id);
       if (!s) return r;
       const krDates = s.start_ko && s.end_ko ? { startKr: dayFromTimestamp(s.start_ko), endKr: dayFromTimestamp(s.end_ko) } : {};
-      return { ...r, name: fixKo(s.name_ko) || s.name_ja || r.name, ...krDates };
+      return { ...r, name: storyNameKo(s) || r.name, ...krDates };
     });
     const live = results.flatMap((result, i) => {
       if (result.status === "rejected") {
