@@ -3,6 +3,7 @@ import { dayFromTimestamp, SERVER_GAP_DAYS } from "./dates.ts";
 import { latestSheetRow } from "./sheetRewards.ts";
 import { itemRewards, hasRewards, addRewards } from "./rewards.ts";
 import { isEventReward } from "./rewardScope.ts";
+import { storyNameKo } from "./storyNameKo.ts";
 
 /** Read data literals only. Calls, expressions and template interpolation are rejected. */
 function readLiteral(source: string, start: number): unknown {
@@ -148,7 +149,7 @@ export function plannerRewardIncomes(app: string, source: string): Income[] {
 export type StorySchedule = { id: number; name_ko?: string; name_ja?: string; start_ja?: number; end_ja?: number; start_ko?: number; end_ko?: number };
 export function storyScheduleIncomes(stories: StorySchedule[]): Income[] {
   return stories.filter(s => s.start_ja && s.end_ja && dayFromTimestamp(s.start_ja) > latestSheetRow("story").startJp).map(s => ({
-    id: `story-${s.id}`, source: "story", category: "story", name: s.name_ko || s.name_ja || `스토리 이벤트 #${s.id}`,
+    id: `story-${s.id}`, source: "story", category: "story", name: storyNameKo(s) || `스토리 이벤트 #${s.id}`,
     startKr: s.start_ko ? dayFromTimestamp(s.start_ko) : dayFromTimestamp(s.start_ja!) + SERVER_GAP_DAYS,
     endKr: s.end_ko ? dayFromTimestamp(s.end_ko) : dayFromTimestamp(s.end_ja!) + SERVER_GAP_DAYS,
     startJp: dayFromTimestamp(s.start_ja!), free: 0, trainTickets: 0, supportTickets: 0,

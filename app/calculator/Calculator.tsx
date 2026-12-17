@@ -22,6 +22,7 @@ import {
 import { CIRCLE_RANKS, packPrice, packTitle, type CircleRank } from "@/lib/calcOptions";
 import { Icon } from "@/components/Icon";
 import { CRYSTAL_FIELDS, CRYSTAL_NAMES } from "@/lib/rewards";
+import { rewardNameKo } from "@/lib/rewardNameKo";
 import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, TRAINING_PER_DAY_MAX, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
 import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels, gameDay } from "@/lib/dailyReset";
 import { allOf, atLeastOne, exchanges, expectedCount, formatChance } from "@/lib/pullOdds";
@@ -802,7 +803,7 @@ function Result({
             <li key={i.id}>
               <span className="rr-date">{formatMd(i.startKr)}</span>
               <div className="rr-body">
-                <p className="rr-name">{i.name}</p>
+                <p className="rr-name">{rewardNameKo(i.name)}</p>
                 <p className="rr-gain">
                   {[i.free > 0 && `쥬얼 ${num(i.free)}`, i.trainTickets > 0 && `육성 ${i.trainTickets}장`, i.supportTickets > 0 && `서포트 ${i.supportTickets}장`, ...CRYSTAL_FIELDS.map((k) => (i[k] ?? 0) > 0 && `${CRYSTAL_NAMES[k]} ${i[k]}개`)]
                     .filter((g): g is string => Boolean(g))

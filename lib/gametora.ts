@@ -8,7 +8,8 @@ import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
 import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { fetchJson, logFailure } from "./fetchJson";
 import { fixKo, stripBrackets } from "./koName";
-import { namuCardTitle, namuCharName, realKo } from "./namuKo";
+import { namuCardTitle, namuCharName, realKo, voiceNameKo } from "./namuKo";
+import { storyNameKo } from "./storyNameKo";
 import { plannerEditions, type PlannerEdition, type PlannerEditionKind } from "./plannerEventSchedule";
 import { fetchPlannerModules } from "./plannerSource";
 import { parsePendingSlug, pendingSlug, type JpBanner } from "./jpGacha";
@@ -176,7 +177,7 @@ const cardsCore = unstable_cache(
       }
       return [...train, ...support];
     },
-  ["cards-v3"],
+  ["cards-v4"],
   // 새 카드가 배너 일정(0시·6시·12시·18시 갱신)과 같은 때 들어오도록 같은 태그로 비운다.
   // 따로 갱신되면 배너는 새 카드 ID를 가리키는데 카드 목록에는 없어 픽업이 잠깐 비어 보인다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
@@ -256,7 +257,7 @@ export async function getCharacters(): Promise<Character[]> {
           playableKr: !!c.playable_ko,
           color: c.color_main ?? "#888888",
           threeSizes: c.three_sizes ?? null,
-          voice: c.va_ko || c.va_ja || null,
+          voice: c.va_ko || voiceNameKo(c.va_ja) || c.va_ja || null,
         }));
     },
     [],
@@ -819,7 +820,7 @@ export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
         (e): GameEvent => ({
           kind: "story",
           id: `story-${e.id}`,
-          name: fixKo(e.name_ko) || e.name_ja || String(e.id),
+          name: storyNameKo(e) || String(e.id),
           art: storyEventArt(e.id),
           ...(e.start_ko && e.end_ko
             ? base(e.start_ko, e.end_ko)
