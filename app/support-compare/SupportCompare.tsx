@@ -223,17 +223,22 @@ export function SupportCompare({
 
   const picked = (id: number) => s.picks.some((p) => p.id === id);
   const full = s.picks.length >= MAX_PICKS;
-  // 6장이 차면 더 담지 않는다
-  const togglePick = (id: number) =>
-    setS((v) =>
-      v.picks.some((p) => p.id === id)
-        ? { ...v, picks: v.picks.filter((p) => p.id !== id) }
-        : v.picks.length >= MAX_PICKS
-          ? v
-          : { ...v, picks: [...v.picks, { id, lb: 4 }] },
-    );
-  const setLb = (id: number, lb: number) =>
-    set({ picks: s.picks.map((p) => (p.id === id ? { ...p, lb } : p)) });
+  // 같은 카드도 돌파별로 비교하도록 여러 번 담을 수 있다. 6장이 차면 더 담지 않는다
+  const addPick = (id: number) =>
+    setS((v) => {
+      if (v.picks.length >= MAX_PICKS) return v;
+      // 이미 담은 카드면 아직 안 쓴 돌파 중 가장 높은 것으로 담는다
+      const used = new Set(v.picks.filter((p) => p.id === id).map((p) => p.lb));
+      const lb = [4, 3, 2, 1, 0].find((n) => !used.has(n)) ?? 4;
+      return { ...v, picks: [...v.picks, { id, lb }] };
+    });
+  const removePick = (idx: number) =>
+    setS((v) => ({ ...v, picks: v.picks.filter((_, i) => i !== idx) }));
+  const setLb = (idx: number, lb: number) =>
+    setS((v) => ({
+      ...v,
+      picks: v.picks.map((p, i) => (i === idx ? { ...p, lb } : p)),
+    }));
 
   // 능력치 카드는 자기 타입의 특기 트레이닝, 친구·그룹 카드는 고른 트레이닝으로 계산하므로 타입이 달라도 함께 비교할 수 있다
   const compared = useMemo(
@@ -386,10 +391,9 @@ export function SupportCompare({
                     <button
                       type="button"
                       className="sc-card-link"
-                      aria-pressed={on}
                       onClick={() => {
-                        togglePick(r.id);
-                        if (!on) setQuery("");
+                        addPick(r.id);
+                        setQuery("");
                       }}
                     >
                       <CardFace r={r} />
@@ -451,8 +455,8 @@ export function SupportCompare({
                 </tr>
               </thead>
               <tbody>
-                {compared.map(({ r, lb, gain, fx }) => (
-                  <tr key={r.id}>
+                {compared.map(({ r, lb, gain, fx }, idx) => (
+                  <tr key={idx}>
                     <td className="sc-card">
                       <HoverLink
                         href={`/characters/s${r.id}`}
@@ -465,7 +469,7 @@ export function SupportCompare({
                       <LbSelect
                         r={r}
                         value={lb}
-                        onChange={(v) => setLb(r.id, v)}
+                        onChange={(v) => setLb(idx, v)}
                       />
                     </td>
                     {STAT_TYPES.map((_, i) => (
@@ -498,7 +502,7 @@ export function SupportCompare({
                         className="icon-btn"
                         aria-label={`${r.name} 빼기`}
                         title="빼기"
-                        onClick={() => togglePick(r.id)}
+                        onClick={() => removePick(idx)}
                       >
                         <Icon name="close" />
                       </button>
@@ -515,8 +519,8 @@ export function SupportCompare({
                   <th scope="col" className="sc-tall-label">
                     <span className="sr-only">항목</span>
                   </th>
-                  {compared.map(({ r, lb }) => (
-                    <th key={r.id} scope="col" className="sc-tall-card">
+                  {compared.map(({ r, lb }, idx) => (
+                    <th key={idx} scope="col" className="sc-tall-card">
                       <HoverLink
                         href={`/characters/s${r.id}`}
                         className="sc-tall-face"
@@ -534,14 +538,14 @@ export function SupportCompare({
                       <LbSelect
                         r={r}
                         value={lb}
-                        onChange={(v) => setLb(r.id, v)}
+                        onChange={(v) => setLb(idx, v)}
                       />
                       <button
                         type="button"
                         className="sc-tall-remove"
                         aria-label={`${r.name} 빼기`}
                         title="빼기"
-                        onClick={() => togglePick(r.id)}
+                        onClick={() => removePick(idx)}
                       >
                         <Icon name="close" />
                       </button>
@@ -556,9 +560,9 @@ export function SupportCompare({
                       <th scope="row" className="sc-tall-label">
                         <StatHead i={i} />
                       </th>
-                      {compared.map(({ r, gain }) => (
+                      {compared.map(({ gain }, idx) => (
                         <td
-                          key={r.id}
+                          key={idx}
                           className={`num ${isBest(gain.stats[i], best.stats[i])}`}
                         >
                           {gain.stats[i] || "–"}
@@ -571,9 +575,9 @@ export function SupportCompare({
                   <th scope="row" className="sc-tall-label">
                     스킬 Pt
                   </th>
-                  {compared.map(({ r, gain }) => (
+                  {compared.map(({ gain }, idx) => (
                     <td
-                      key={r.id}
+                      key={idx}
                       className={`num ${isBest(gain.skillPt, best.pt)}`}
                     >
                       {gain.skillPt}
@@ -588,9 +592,9 @@ export function SupportCompare({
                   >
                     합계
                   </th>
-                  {compared.map(({ r, gain }) => (
+                  {compared.map(({ gain }, idx) => (
                     <td
-                      key={r.id}
+                      key={idx}
                       className={`num sc-total ${isBest(gain.total, best.total)}`}
                     >
                       {gain.total}
@@ -602,9 +606,9 @@ export function SupportCompare({
                     <th scope="row" className="sc-tall-label" title={h.title}>
                       {h.label}
                     </th>
-                    {compared.map(({ r, fx }) => (
+                    {compared.map(({ fx }, idx) => (
                       <td
-                        key={r.id}
+                        key={idx}
                         className={`num ${isBest(fx[i].value, best.fx[i])}`}
                       >
                         {fx[i].text}
