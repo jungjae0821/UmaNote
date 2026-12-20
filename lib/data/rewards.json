@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-01",
+  "checkedAt": "2026-12-20",
   "scope": "time-limited-event-rewards-only",
   "sources": [
     "https://gametora.com/umamusume/missions",
@@ -1492,7 +1492,7 @@
     {"id":"login-30239-1","source":"login","name":"5th Anniversary 記念ログインボーナス第2弾 (1일차)","startJp":20523,"endJp":20523,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},
     {"id":"mission-1002490","source":"limited","name":"5th Anniversary 記念ミッション 第3弾","startJp":20523,"endJp":20543,"free":500,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://gametora.com/umamusume/missions"},
     {"id":"mission-1002492","source":"limited","name":"5th Anniversary 記念ミッション 第3弾","startJp":20523,"endJp":20543,"free":0,"trainTickets":1,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://gametora.com/umamusume/missions"},
-    {"id":"mission-1002499","source":"limited","name":"5th Anniversary 記念ミッション 第3弾","startJp":20523,"endJp":20543,"free":0,"trainTickets":0,"supportTickets":0,"specialTickets":{"5th Anniversary SSR引換券":1},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://gametora.com/umamusume/missions"},
+    {"id":"mission-1002499","source":"limited","name":"5th Anniversary\n記念ミッション 第3弾","startJp":20523,"endJp":20543,"free":0,"trainTickets":0,"supportTickets":0,"specialTickets":{"5th Anniversary SSR引換券":1},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},
     {"id":"mission-1002500","source":"limited","name":"5th Anniversary 記念ミッション 第3弾","startJp":20523,"endJp":20543,"free":0,"trainTickets":0,"supportTickets":1,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://gametora.com/umamusume/missions"},
     {"id":"mission-1002502","source":"limited","name":"5th Anniversary 記念ミッション 第3弾","startJp":20523,"endJp":20543,"free":0,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":1,"reference":"https://gametora.com/umamusume/missions"},
     {"id":"research-19","source":"research","name":"아그네스 타키온의 인자연구 #19","startJp":20523,"endJp":20531,"free":1200,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":1,"goldCrystals":0,"goldShards":1,"reference":"https://uma.guide/pull-planner/"},
