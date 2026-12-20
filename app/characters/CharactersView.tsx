@@ -4,6 +4,9 @@ import { HoverLink } from "@/components/HoverLink";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
+import { skillArt } from "@/lib/art";
+import type { CardKey, SkillEntry } from "@/lib/skillSearch";
+import { SkillSearch } from "./SkillSearch";
 import type { Lane, SupportType } from "@/lib/gametora";
 import "./characters.css";
 import { shineDelay } from "@/lib/shine";
@@ -75,7 +78,7 @@ type Filters = {
 
 const EMPTY: Filters = { rarity: [], types: [], distance: [], style: [], obtained: [], release: "all" };
 
-type Saved = { lane: Lane; f: Filters; query: string; sort: "release" | "name"; scrollY: number };
+type Saved = { lane: Lane; f: Filters; query: string; skills: SkillEntry[]; sort: "release" | "name"; scrollY: number };
 
 // 상세로 갔다가 뒤로가기 하면 목록이 새로 마운트되므로, 마지막 상태를 모듈에 들고 있다가
 // 뒤로/앞으로 이동(popstate)으로 돌아왔을 때만 되살린다. 새로고침하면 모듈이 초기화된다.
@@ -88,6 +91,7 @@ if (typeof window !== "undefined") {
 }
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+const cardKey = (c: ListCard): CardKey => `${c.lane === "train" ? "t" : "s"}${c.id}`;
 const good = (grade?: string) => grade === "A" || grade === "S";
 
 function Group({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
@@ -113,6 +117,8 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   const [lane, setLane] = useState<Lane>(restore?.lane ?? "train");
   const [f, setF] = useState<Filters>(restore?.f ?? EMPTY);
   const [query, setQuery] = useState(restore?.query ?? "");
+  // 고른 스킬을 모두 가진 카드만 남긴다
+  const [skills, setSkills] = useState<SkillEntry[]>(restore?.skills ?? []);
   const [sort, setSort] = useState<"release" | "name">(restore?.sort ?? "release");
 
   useLayoutEffect(() => {
@@ -121,8 +127,8 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   }, [restore]);
 
   useEffect(() => {
-    saved = { lane, f, query, sort, scrollY: saved?.scrollY ?? 0 };
-  }, [lane, f, query, sort]);
+    saved = { lane, f, query, skills, sort, scrollY: saved?.scrollY ?? 0 };
+  }, [lane, f, query, skills, sort]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -136,27 +142,31 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   const isUpcoming = (c: ListCard) => c.releaseAt === null || now < c.releaseAt;
   const isNew = (c: ListCard) => !isUpcoming(c) && c.newUntil !== null && now <= c.newUntil;
 
-  const list = useMemo(() => {
+  // 탭에 조건에 맞는 장수를 적으므로 두 종류를 함께 거른다. 한쪽에만 있는 조건은 그쪽 카드에만 건다
+  const matched = useMemo(() => {
     const q = query.trim().replace(/\s/g, "");
-    const out = cards.filter((c) => {
-      if (c.lane !== lane) return false;
+    return cards.filter((c) => {
       if (f.rarity.length && !f.rarity.includes(c.rarity)) return false;
-      if (f.types.length && (c.lane !== "support" || !f.types.includes(c.supportType as SupportType))) return false;
-      if (f.distance.length && (c.lane !== "train" || !f.distance.some((i) => good(c.aptitude?.[i])))) return false;
-      if (f.style.length && (c.lane !== "train" || !f.style.some((i) => good(c.aptitude?.[i])))) return false;
+      if (f.types.length && c.lane === "support" && !f.types.includes(c.supportType as SupportType)) return false;
+      if (f.distance.length && c.lane === "train" && !f.distance.some((i) => good(c.aptitude?.[i]))) return false;
+      if (f.style.length && c.lane === "train" && !f.style.some((i) => good(c.aptitude?.[i]))) return false;
       if (f.obtained.length && !f.obtained.includes(c.obtained)) return false;
       if (f.release === "released" && isUpcoming(c)) return false;
       if (f.release === "upcoming" && !isUpcoming(c)) return false;
       if (q && !`${c.name}${c.title}`.replace(/\s/g, "").includes(q)) return false;
+      if (!skills.every((s) => s.cards[cardKey(c)])) return false;
       return true;
     });
-    return out.sort((a, b) =>
+  }, [cards, f, query, skills, now]);
+
+  const list = useMemo(() => {
+    return matched.filter((c) => c.lane === lane).sort((a, b) =>
       sort === "name"
         ? a.name.localeCompare(b.name, "ko") || a.id - b.id
         : // 미출시 카드는 일정이 잡혀 있어도 맨 뒤로
           (isUpcoming(b) ? -Infinity : (b.releaseKr as number)) - (isUpcoming(a) ? -Infinity : (a.releaseKr as number)) || b.id - a.id,
     );
-  }, [cards, lane, f, query, sort, now]);
+  }, [matched, lane, sort, now]);
 
   const RARITY_LABEL = lane === "support" ? ["", "R", "SR", "SSR"] : ["", "★1", "★2", "★3"];
   const active = JSON.stringify(f) !== JSON.stringify(EMPTY);
@@ -174,7 +184,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
         {(["train", "support"] as const).map((l) => (
           <button key={l} type="button" role="tab" aria-selected={lane === l} onClick={() => switchLane(l)}>
             {l === "train" ? "육성 우마무스메" : "서포트 카드"}
-            <span className="chars-tab-n">{cards.filter((c) => c.lane === l).length.toLocaleString("ko-KR")}</span>
+            <span className="chars-tab-n">{matched.filter((c) => c.lane === l).length.toLocaleString("ko-KR")}</span>
           </button>
         ))}
       </div>
@@ -259,11 +269,16 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
 
         <div className="chars-main">
           <div className="chars-bar">
-            <label className="search-field">
-              <Icon name="search" />
-              <span className="sr-only">이름으로 찾기</span>
-              <input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="캐릭터 이름" />
-            </label>
+            <SkillSearch
+              query={query}
+              setQuery={setQuery}
+              picked={skills}
+              enterPicksFirst={matched.length === 0}
+              onPick={(s) => {
+                setSkills([...skills, s]);
+                setQuery("");
+              }}
+            />
             <button type="button" className="btn filters-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
               필터{active ? " 적용 중" : ""}
             </button>
@@ -276,9 +291,27 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
               </button>
             </div>
           </div>
+          {skills.length > 0 && (
+            <div className="chars-skills">
+              {skills.map((s) => (
+                <button key={s.name} type="button" className="filter-chip" aria-pressed="true" aria-label={`${s.name} 빼기`} onClick={() => setSkills(skills.filter((x) => x !== s))}>
+                  <img src={skillArt(s.iconId)} alt="" width={20} height={20} />
+                  <span lang={s.untranslated ? "ja" : undefined}>{s.name}</span>
+                  <Icon name="close" />
+                </button>
+              ))}
+            </div>
+          )}
           <p className="chars-count">{list.length.toLocaleString("ko-KR")}장</p>
           {list.length === 0 ? (
-            <p className="panel glass empty">조건에 맞는 카드가 없습니다. 필터를 줄여 보세요.</p>
+            <div className="panel glass empty chars-empty">
+              <p>조건에 맞는 카드가 없습니다.</p>
+              {matched.length > 0 && (
+                <button type="button" className="btn" onClick={() => switchLane(lane === "train" ? "support" : "train")}>
+                  {lane === "train" ? "서포트 카드" : "육성 우마무스메"} {matched.length.toLocaleString("ko-KR")}장 보기
+                </button>
+              )}
+            </div>
           ) : (
             <ul className="chars-grid">
               {list.map((c, i) => (
@@ -307,6 +340,16 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
                       {c.name}
                     </b>
                     <small>{c.title}</small>
+                    {skills.length > 0 && (
+                      <span className="chars-how">
+                        {skills.map((s) => (
+                          <span key={s.name} className="tag">
+                            {skills.length > 1 && <img src={skillArt(s.iconId)} alt={s.name} width={14} height={14} />}
+                            {s.cards[cardKey(c)]?.join(" · ")}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                   </HoverLink>
                 </li>
               ))}

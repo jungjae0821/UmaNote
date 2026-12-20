@@ -7,6 +7,7 @@ import { logFailure } from "./fetchJson";
 import { fixKo } from "./koName";
 import { KANA, namuSkill, norm, realKo } from "./namuKo";
 import { dataUrl, load, type Lane } from "./gametora";
+import { buildSkillIndex, type CardKey, type SkillEntry } from "./skillSearch";
 
 // ── 스킬 ──────────────────────────────────────────────
 
@@ -121,6 +122,16 @@ type RawCharacterCard = {
 type RawEvolution = { old: number; new: number; servers?: string[] };
 type RawCardEvolutions = { card_id?: number; evolutions: RawEvolution[] };
 
+const loadEvolutions = () =>
+  load<RawCardEvolutions[]>("evolutions").catch((err): RawCardEvolutions[] => {
+    logFailure("gametora 스킬 진화", err);
+    return [];
+  });
+
+/** 한국서버에 나온 카드는 한국서버에 열린 진화만. 일본서버에만 먼저 추가된 진화가 섞이지 않게 한다 */
+const openEvolutions = (c: RawCharacterCard, all: RawCardEvolutions[]) =>
+  (all.find((x) => x.card_id === c.card_id)?.evolutions ?? []).filter((e) => !c.release_ko || !e.servers || e.servers.includes("ko"));
+
 export type TrainDetail = {
   lane: "train";
   /** ★ 단계별 능력치 (스피드·스태미나·파워·근성·지능) */
@@ -185,17 +196,12 @@ export async function getCardDetail(lane: Lane, id: number): Promise<CardDetail 
         load<RawCharacterCard[]>("character-cards"),
         getSkills(),
         // 진화 정보가 없어도 나머지 상세는 보여 준다
-        load<RawCardEvolutions[]>("evolutions").catch((err) => {
-          logFailure("gametora 스킬 진화", err);
-          return [];
-        }),
+        loadEvolutions(),
       ]);
       const c = cards.find((x) => x.card_id === id);
       if (!c) return null;
-      // 한국서버에 나온 카드는 한국서버에 열린 진화만. 일본서버에만 먼저 추가된 진화가 섞이지 않게 한다
       const evolutions: Record<number, Skill[]> = {};
-      for (const e of evoList.find((x) => x.card_id === id)?.evolutions ?? []) {
-        if (c.release_ko && e.servers && !e.servers.includes("ko")) continue;
+      for (const e of openEvolutions(c, evoList)) {
         const evolved = skills.get(e.new);
         if (evolved) (evolutions[e.old] ??= []).push(evolved);
       }
@@ -258,4 +264,40 @@ export async function getCardDetail(lane: Lane, id: number): Promise<CardDetail 
     logFailure("gametora 카드 상세", err);
     return null;
   }
+}
+
+// ── 스킬 검색 ─────────────────────────────────────────
+
+/** 스킬마다 가진 카드와 얻는 방법. 카드 상세에 보이는 스킬과 같다 */
+export async function getSkillIndex(): Promise<SkillEntry[]> {
+  const [raw, skills, trains, supports, evoList] = await Promise.all([
+    rawSkills(),
+    getSkills(),
+    load<RawCharacterCard[]>("character-cards"),
+    load<RawSupportCard[]>("support-cards"),
+    loadEvolutions(),
+  ]);
+  const info = new Map(
+    raw.flatMap((r) => {
+      const s = skills.get(r.id);
+      return s ? [[r.id, { name: s.name, iconId: r.iconid, rarity: s.rarity, untranslated: s.untranslated }] as const] : [];
+    }),
+  );
+  const owned: { card: CardKey; skill: number; how: string }[] = [];
+  for (const c of trains) {
+    const card: CardKey = `t${c.card_id}`;
+    const add = (ids: number[] | undefined, how: (i: number) => string) => ids?.forEach((skill, i) => owned.push({ card, skill, how: how(i) }));
+    add(c.skills_unique, () => "고유");
+    add(c.skills_innate, () => "초기");
+    add(c.skills_awakening, (i) => `각성 Lv${i + 2}`);
+    add(c.skills_event, () => "이벤트");
+    const base = new Set([...(c.skills_innate ?? []), ...(c.skills_awakening ?? []), ...(c.skills_event ?? [])]);
+    add(openEvolutions(c, evoList).filter((e) => base.has(e.old)).map((e) => e.new), () => "진화");
+  }
+  for (const c of supports) {
+    const card: CardKey = `s${c.support_id}`;
+    for (const skill of c.hints?.hint_skills ?? []) owned.push({ card, skill, how: "힌트" });
+    for (const skill of c.event_skills ?? []) owned.push({ card, skill, how: "이벤트" });
+  }
+  return buildSkillIndex(info, owned);
 }

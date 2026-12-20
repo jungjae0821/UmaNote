@@ -62,12 +62,110 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.search-field {
+.chars-search {
   position: relative;
   flex: 1;
   min-width: 200px;
   max-width: 360px;
+}
+.search-field {
+  display: block;
+  position: relative;
   color: var(--sub);
+}
+/* 입력하는 동안 검색창 아래에 뜨는 스킬 목록. 카드 위에 겹치므로 비치지 않는 면을 쓴다 */
+.skill-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  width: 100%;
+  max-height: min(360px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--solid);
+  box-shadow:
+    inset 0 0 0 1px var(--glass-line),
+    0 8px 30px rgba(15, 23, 42, 0.4);
+}
+.skill-menu p {
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.skill-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.skill-opt[aria-selected="true"] {
+  background: var(--glass-strong);
+}
+.skill-opt img,
+.skill-opt .sk-noicon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.skill-opt b {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--ink);
+}
+.skill-opt small {
+  flex: none;
+  font-size: 12px;
+  color: var(--sub);
+}
+.filters .chips,
+.chars-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chars-skills {
+  margin-top: 10px;
+}
+.chars-skills .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chars-skills .filter-chip svg {
+  width: 14px;
+  height: 14px;
+}
+.chars-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.chars-how {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.chars-how .tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  white-space: normal;
+}
+.chars-how img {
+  flex: none;
 }
 .search-field svg {
   position: absolute;
