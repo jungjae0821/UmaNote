@@ -33,9 +33,9 @@ const bindings = new Map(imports.split(',').map(s => { const [exp, local] = s.tr
 const exported = new Map();
 for (const st of source.statements) if (ts.isExportDeclaration(st)) for (const e of st.exportClause.elements) exported.set(e.name.text, values.get(e.propertyName?.text ?? e.name.text));
 const tables = {};
-for (const m of app.matchAll(/\w+\("(Spark Laboratory|Trainer Aptitude Tests|Dream Team|Main Story|Racing Carnivals|Anniversary Gifts|Masters Challenges|Showtime|Story Events|Missions|Login Bonuses)",(\w+)\)/g)) tables[m[1]] = exported.get(bindings.get(m[2]));
+for (const m of app.matchAll(/[\w$]+\("(Spark Laboratory|Trainer Aptitude Tests|Dream Team|Main Story|Racing Carnivals|Anniversary Gifts|Masters Challenges|Showtime|Story Events|Missions|Login Bonuses)",([\w$]+)\)/g)) tables[m[1]] = exported.get(bindings.get(m[2]));
 if (Object.keys(tables).length !== 11) throw new Error('uma.guide reward schema changed');
-const extrasBinding=app.match(/\w+\("Umamusume Stories",(\w+)\.umaStories/)?.[1];
+const extrasBinding=app.match(/[\w$]+\("Umamusume Stories",([\w$]+)\.umaStories/)?.[1];
 const characterStories=exported.get(bindings.get(extrasBinding))?.umaStories;
 if(!Array.isArray(characterStories))throw new Error('uma.guide character story schema changed');
 
