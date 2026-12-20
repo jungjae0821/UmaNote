@@ -21,7 +21,8 @@
 10. [기술 스택과 배포](#기술-스택과-배포)
 11. [개발](#개발)
 12. [스냅샷 자동 갱신](#스냅샷-자동-갱신)
-13. [폴더 구조](#폴더-구조)
+13. [자동 점검과 수정](#자동-점검과-수정)
+14. [폴더 구조](#폴더-구조)
 
 ## 화면 구성
 
@@ -446,6 +447,7 @@ npm run dev
 | `npm run typecheck` | 타입 검사 (`tsc --noEmit`) |
 | `npm test` | 단위 테스트 (`tests/*.test.mts`, Node 내장 테스트 러너) |
 | `npm run smoke` | 띄워 둔 서버에 주요 화면·상세·API를 요청해 응답 코드와 제목만 확인 (기본 `localhost:5640`, `npm run smoke -- <주소>`로 다른 서버) |
+| `npm run check` | 외부 자료·새 빌드·운영 사이트·스냅샷 갱신을 한 번에 점검 ([자동 점검과 수정](#자동-점검과-수정)) |
 | `npm run sync:operator-rewards` | 운영팀 공지 보상 스냅샷 갱신 (이후 `sync:rewards`) |
 | `npm run sync:rewards` | 보상 스냅샷 갱신 |
 | `npm run sync:shop` | 패키지 스냅샷 갱신 (`sync:rewards` 이후) |
@@ -479,6 +481,21 @@ npm run dev
 - 바뀐 내용이 있으면 테스트·타입 검사를 통과한 뒤 main에 커밋하고, Vercel이 새로 배포합니다.
 - 단계 하나가 실패해도 나머지는 계속 돌리고, 마지막에 작업을 실패로 표시합니다.
 - 나무위키 표기(`namuKo.json`), GameWith 추천(`cmPicks.json`), 마스터즈 상세(`mastersChallenge.json`), 무료 뽑기 대체본(`freePulls.json`)은 자동으로 갱신하지 않습니다.
+
+## 자동 점검과 수정
+
+`npm run check`(`scripts/check/`)가 서비스 전체를 점검합니다. `npm run check -- sources server`처럼 일부만 돌릴 수 있고, 결과는 `.audit/check.json`에 남습니다.
+
+| 점검 | 보는 것 |
+| --- | --- |
+| `sources` | uma.guide·gametora·umapyoi·다음 카페·보상 시트·유튜브를 화면과 같은 해석 함수로 읽어 표·건수·날짜 확인 |
+| `server` | 캐시 없이 새로 빌드해 고정 화면·이벤트 상세 전부와 카드 상세 1/8(6시간마다 다음 묶음)을 열고, 서버 로그의 `불러오기 실패`를 모두 실패로 처리 |
+| `browser` | 운영 사이트를 브라우저로 PC·모바일 폭에서 열어 JS 오류·실패한 요청·깨진 그림·가로 넘침과 주요 조작 확인 |
+| `sync` | 스냅샷 갱신 스크립트를 임시 폴더에서 돌리고, 새 자료로 테스트가 통과하는지와 main이 최신인지 확인 |
+
+- `server`는 `.next`를 지우고 새로 빌드하므로 같은 폴더에서 개발 서버를 띄워 둔 채 돌리지 않습니다.
+- `browser`는 설치된 Chrome을 씁니다. 없으면 `npx playwright-core install chromium`으로 받습니다.
+- 자동 수정 절차와 머지 기준은 `scripts/check/AUTOFIX.md`, 머지 관문은 `scripts/check/gate.mjs`에 있습니다.
 
 ## 폴더 구조
 
