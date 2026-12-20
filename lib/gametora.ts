@@ -2,6 +2,8 @@
 // 파일 이름에 해시가 붙어 있어서 manifest로 현재 파일을 찾는다. 날짜는 모두 한국(카카오) 서버 기준이다.
 import "server-only";
 import { isEndUndecided } from "./gachaEnd";
+import { movedEvents, type EventPeriod, type NoticeEvent } from "./scheduleNotices";
+import { getExtendedGachaEnds, scheduleNews } from "./scheduleNotices.server";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt, supportFullArt } from "./art";
@@ -487,7 +489,7 @@ const bannerCore = unstable_cache(
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v10"],
+  ["banners-v11"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
@@ -554,10 +556,13 @@ async function jpProjectedBanners(
         ),
       )
     ).flat();
+  // 공식 공지로 종료일이 늦춰졌으면 그 날짜를 쓴다
+  const ends = await safe("일본 공지 일정 변경(가챠)", getExtendedGachaEnds, {} as Record<number, number>);
   const lastKr = (lane: Lane) => Math.max(0, ...kr.filter((b) => b.lane === lane && !b.paidOnly).map((b) => b.startTs));
   const last = { train: lastKr("train"), support: lastKr("support") };
   return jp
     .filter((b) => !known.has(b.id) && b.start + gap > last[b.lane] && b.start < FAR_FUTURE)
+    .map((b) => (ends[b.id] > b.end ? { ...b, end: ends[b.id] } : b))
     .map((b) => ({
       ...toBanner({ ...b, start: b.start + gap, end: b.end + gap }, b.lane, false),
       estimated: true,
@@ -749,10 +754,61 @@ type RawRaceName = { name_ja: string; name_ko?: string };
 
 const ground = (g: number) => (g === 2 ? "더트" : "잔디") as "잔디" | "더트";
 
+/** 일정이 바뀐 일본서버 이벤트를 찾을 때 쓰는 이름표 */
+const eventKey = {
+  cm: (e: RawCm) => `cm-${e.id}`,
+  loh: (e: RawLoh) => `loh-${e.id}`,
+  legend: (e: { races: { id: number }[] }) => `legend-${e.races[0]?.id}`,
+  story: (e: RawStory) => `story-${e.id}`,
+};
+const NOTICE_EDITION: Record<PlannerEditionKind, string> = { masters: "マスターズチャレンジ", research: "アグネスタキオンの因子研究", exam: "トレーナー技能試験" };
+/** 끝난 지 이만큼 지난 이벤트는 바뀐 일정을 찾지 않는다 */
+const MOVED_KEEP_SEC = 60 * 86_400;
+
+/** 일본 공식 공지에서 일정이 바뀐 이벤트 (이벤트 이름표 → 일본서버의 새 기간) */
+const getMovedEvents = unstable_cache(
+  async (): Promise<Record<string, EventPeriod>> => {
+    const [cm, loh, legend, story, chars, editions, news] = await Promise.all([
+      loadFresh<RawCm[]>("events/champions-meeting"),
+      loadFresh<RawLoh[]>("events/league-of-heroes"),
+      loadFresh<RawLegend[]>("events/legend-race"),
+      loadFresh<RawStory[]>("events/story-events"),
+      loadFresh<{ char_id: number; name_ja?: string }[]>("characters"),
+      getPlannerEditions(),
+      scheduleNews(),
+    ]);
+    const names = new Map(chars.map((c) => [c.char_id, c.name_ja]));
+    const since = Date.now() / 1000 - MOVED_KEEP_SEC;
+    const events: NoticeEvent[] = [
+      ...cm.map((e): NoticeEvent => ({ key: eventKey.cm(e), kind: "cm", start: e.start, end: e.end, name: `チャンピオンズミーティング${e.name}` })),
+      ...loh.map((e): NoticeEvent => ({ key: eventKey.loh(e), kind: "loh", start: e.start, end: e.end, name: "リーグオブヒーローズ" })),
+      ...legend
+        // 상대 이름을 하나라도 모르면 다른 회차와 헷갈릴 수 있어 뺀다
+        .filter((e) => e.races.length > 0 && e.races.every((r) => names.get(Math.floor(r.card_id / 100))))
+        .map((e): NoticeEvent => ({
+          key: eventKey.legend(e),
+          kind: "legend",
+          start: e.start,
+          end: e.end,
+          name: null,
+          races: e.races.map((r) => ({ name: names.get(Math.floor(r.card_id / 100))!, start: r.start, end: r.end })),
+        })),
+      ...story.flatMap((e): NoticeEvent[] => (e.start_ja && e.end_ja && e.name_ja ? [{ key: eventKey.story(e), kind: "story", start: e.start_ja, end: e.end_ja, name: e.name_ja }] : [])),
+      ...editions.map((e): NoticeEvent => ({ key: `${e.kind}-${e.id}`, kind: e.kind, start: e.start, end: e.end, name: NOTICE_EDITION[e.kind] })),
+    ];
+    return movedEvents(news, events.filter((e) => e.end > since));
+  },
+  ["jp-moved-events-v1"],
+  { revalidate: DAILY_REFRESH_SECONDS, tags: [JP_GACHA_TAG] },
+);
+const movedPeriods = () => safe("일본 공지 일정 변경(이벤트)", getMovedEvents, {} as Record<string, EventPeriod>);
+const moveLegend = <T extends RawLegend>(e: T, p: EventPeriod | undefined): T =>
+  p ? { ...e, start: p.start, end: p.end, races: e.races.map((r, i) => ({ ...r, ...p.races?.[i] })) } : e;
+
 export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
   const list = cards ?? (await getCards());
   const idx = cardIndex(list);
-  const [cmKo, lohKo, legendKo, cmJp, lohJp, legendJp, story, races, editions] = await Promise.all([
+  const [cmKo, lohKo, legendKo, cmJp0, lohJp0, legendJp0, story0, races, editions0, moved] = await Promise.all([
     safe("gametora 챔피언스 미팅", () => load<RawCm[]>("ko/events/champions-meeting"), []),
     safe("gametora 리그 오브 히어로즈", () => load<RawLoh[]>("ko/events/league-of-heroes"), []),
     safe("gametora 레전드 레이스", () => load<RawLegend[]>("ko/events/legend-race"), []),
@@ -762,7 +818,15 @@ export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
     safe("gametora 스토리 이벤트", () => load<RawStory[]>("events/story-events"), []),
     safe("gametora 경주 이름", () => load<RawRaceName[]>("races"), []),
     getPlannerEditions(),
+    movedPeriods(),
   ]);
+  // 일본 공식 공지로 바뀐 일정을 먼저 맞춘다 (한국 날짜가 정해진 이벤트에는 영향이 없다)
+  const move = <T extends { start: number; end: number }>(e: T, key: string): T => (moved[key] ? { ...e, start: moved[key].start, end: moved[key].end } : e);
+  const cmJp = cmJp0.map((e) => move(e, eventKey.cm(e)));
+  const lohJp = lohJp0.map((e) => move(e, eventKey.loh(e)));
+  const legendJp = legendJp0.map((e) => moveLegend(e, moved[eventKey.legend(e)]));
+  const story = story0.map((e) => (moved[eventKey.story(e)] ? { ...e, start_ja: moved[eventKey.story(e)].start, end_ja: moved[eventKey.story(e)].end } : e));
+  const editions = editions0.map((e) => move(e, `${e.kind}-${e.id}`));
   // 한국 파일에 아직 없는 일본서버 이벤트는 +476일로 옮겨 붙인다. ID는 두 서버가 같다
   const GAP = SERVER_GAP_DAYS * 86_400;
   const shift = <T extends { start: number; end: number }>(e: T): T & { estimated: true } => ({ ...e, start: e.start + GAP, end: e.end + GAP, estimated: true });
@@ -936,7 +1000,8 @@ export async function getLegendRivals(raceId: number): Promise<LegendRival[] | u
     getCards(),
   ]);
   const koEvent = ko.find((e) => e.races[0]?.id === raceId);
-  const jpEvent = jp.find((e) => e.races.some((r) => r.id === raceId));
+  const found = jp.find((e) => e.races.some((r) => r.id === raceId));
+  const jpEvent = found && moveLegend(found, (await movedPeriods())[eventKey.legend(found)]);
   const event = koEvent ?? jpEvent;
   if (!event) return undefined;
   // 한국 파일에 아직 없으면 일본서버 날짜 +476일

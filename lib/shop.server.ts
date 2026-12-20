@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { noonTimestamp } from "./dates";
 import { isEndUndecided } from "./gachaEnd";
+import { getExtendedGachaEnds } from "./scheduleNotices.server";
 import { logFailure } from "./fetchJson";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import type { JewelPackSale } from "./calcOptions";
@@ -99,13 +100,15 @@ const liveOverlay = unstable_cache(
       const fresh = tables ? buildGachaItems(groups, notices, kr, tables, (msg) => logFailure("상품정보 스텝업", msg)) : { confirmed: [], stepUps: [] };
 
       // 스냅샷 때는 한국 일정에 없던 확정 가챠가 이제 한국 일정에 올라왔으면 한국 날짜로 바꾼다
+      const noticeEnds = await getExtendedGachaEnds().catch((err) => (logFailure("일본 공지 일정 변경(상품)", err), {} as Record<number, number>));
       const krPatches: ShopOverlay["krPatches"] = {};
       for (const i of SHOP_ITEMS) {
         if (i.kind !== "random" || !i.paid || i.krConfirmed) continue;
         const first = Number(i.id.split("-").at(-1));
-        // 긴급 점검으로 연장된 가챠는 스냅샷을 다시 만들기 전에도 새 종료일을 바로 쓴다
-        const end = list.find((g) => g.id === first)?.end_date;
-        const extended = isShopEndUndecided(i) && end !== undefined && !isEndUndecided(first, end);
+        // 연장된 가챠는 스냅샷을 다시 만들기 전에도 새 종료일을 바로 쓴다. 공식 공지나 가챠 목록 중 먼저 바뀐 쪽을 본다
+        const listed = list.find((g) => g.id === first)?.end_date;
+        const end = noticeEnds[first] ?? (isShopEndUndecided(i) && listed !== undefined && !isEndUndecided(first, listed) ? listed : null);
+        const extended = end !== null && i.endJp !== null && dayOfTs(end) > i.endJp;
         const endJp = extended ? dayOfTs(end) : i.endJp;
         const d = krDates(first, [], i.startJp, endJp, kr);
         if (d.krConfirmed || extended) krPatches[i.id] = { ...d, endJp };
@@ -124,7 +127,7 @@ const liveOverlay = unstable_cache(
       return null;
     }
   },
-  ["shop-overlay-v5"],
+  ["shop-overlay-v6"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·6시·12시·18시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );
