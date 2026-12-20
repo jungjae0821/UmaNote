@@ -68,6 +68,7 @@ export async function StepUpScreen({ bannerId }: { bannerId: number | null }) {
                   title: s.name,
                   start: s.startKr,
                   end: s.endKr,
+                  endUndecided: false,
                   art: s.art,
                   faces: [],
                   tags: [s.lane === "train" ? "육성" : "서포트", ...(showEstimate(true, s.startKr) ? ["날짜 예상"] : [])],

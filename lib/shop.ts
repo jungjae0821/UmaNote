@@ -20,6 +20,8 @@ export type ShopItem = {
   endJp: number | null;
   startKr: number;
   endKr: number | null;
+  /** 연장이 예고됐지만 새 종료일이 아직 없는 가챠 */
+  endUndecided?: boolean;
   /** gametora 한국서버 일정에서 확인한 한국 날짜. 아니면 일본 날짜 + 476일 예상 */
   krConfirmed: boolean;
   count: number;

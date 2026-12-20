@@ -1,5 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { noonTimestamp } from "./dates";
+import { isEndUndecided } from "./gachaEnd";
 import { logFailure } from "./fetchJson";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import type { JewelPackSale } from "./calcOptions";
@@ -11,6 +13,7 @@ import {
   announceOfUrl,
   buildGachaItems,
   cardTables,
+  dayOfTs,
   gachaGroups,
   jewelPacksFromCsv,
   krDates,
@@ -48,13 +51,18 @@ type ShopOverlay = {
   items: ShopItem[];
   /** 스냅샷에 없는 새 셀렉트 스텝업 */
   stepUps: StepUp[];
-  /** 한국 일정이 새로 확인된 확정 가챠의 한국 날짜 */
-  krPatches: Record<string, Pick<ShopItem, "startKr" | "endKr" | "krConfirmed">>;
+  /** 한국 일정이 새로 확인됐거나 일본 종료일이 연장된 확정 가챠의 날짜 */
+  krPatches: Record<string, Pick<ShopItem, "endJp" | "startKr" | "endKr" | "krConfirmed">>;
   /** 시트에 새로 생긴 유료 선택권 팩 (새 주년 회차). 범위·판매 기간은 최신 공지에서 읽는다 */
   paidSelect: ShopItem[];
   /** 시트의 흑우팩 전체 목록. 시트를 못 읽었거나 비어 있으면 null (스냅샷 사용) */
   jewelPacks: JewelPackSale[] | null;
 };
+
+/** 확정 가챠 상품의 종료일이 아직 미정인지 (한국 날짜가 확인됐으면 그 날짜를 쓴다) */
+const isShopEndUndecided = (i: ShopItem) =>
+  i.kind === "random" && i.paid && !i.krConfirmed && i.endJp !== null && isEndUndecided(Number(i.id.split("-").at(-1)), noonTimestamp(i.endJp) - 1);
+const markEnd = (i: ShopItem): ShopItem => (isShopEndUndecided(i) ? { ...i, endUndecided: true } : i);
 
 const knownAnnounces = new Set([...SHOP_ITEMS.map((i) => announceOfUrl(i.url)), ...STEP_UPS.map((s) => announceOfUrl(s.url))].filter((id): id is number => id !== null));
 
@@ -95,8 +103,12 @@ const liveOverlay = unstable_cache(
       for (const i of SHOP_ITEMS) {
         if (i.kind !== "random" || !i.paid || i.krConfirmed) continue;
         const first = Number(i.id.split("-").at(-1));
-        const d = krDates(first, [], i.startJp, i.endJp, kr);
-        if (d.krConfirmed) krPatches[i.id] = d;
+        // 긴급 점검으로 연장된 가챠는 스냅샷을 다시 만들기 전에도 새 종료일을 바로 쓴다
+        const end = list.find((g) => g.id === first)?.end_date;
+        const extended = isShopEndUndecided(i) && end !== undefined && !isEndUndecided(first, end);
+        const endJp = extended ? dayOfTs(end) : i.endJp;
+        const d = krDates(first, [], i.startJp, endJp, kr);
+        if (d.krConfirmed || extended) krPatches[i.id] = { ...d, endJp };
       }
 
       const knownIds = new Set(SHOP_ITEMS.map((i) => i.id));
@@ -112,7 +124,7 @@ const liveOverlay = unstable_cache(
       return null;
     }
   },
-  ["shop-overlay-v4"],
+  ["shop-overlay-v5"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·6시·12시·18시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );
@@ -123,11 +135,11 @@ const liveOverlay = unstable_cache(
  */
 export async function getShopData(): Promise<{ items: ShopItem[]; stepUps: StepUp[] }> {
   const o = await liveOverlay();
-  if (!o) return { items: SHOP_ITEMS, stepUps: STEP_UPS };
+  if (!o) return { items: SHOP_ITEMS.map(markEnd), stepUps: STEP_UPS };
   const known = new Set(SHOP_ITEMS.map((i) => i.id));
   const items = [...SHOP_ITEMS.map((i) => (o.krPatches[i.id] ? { ...i, ...o.krPatches[i.id] } : i)), ...[...o.paidSelect, ...o.items].filter((i) => !known.has(i.id))].sort(
     (a, b) => a.startKr - b.startKr || a.id.localeCompare(b.id),
-  );
+  ).map(markEnd);
   const stepIds = new Set(STEP_UPS.map((s) => s.id));
   const stepUps = [...STEP_UPS, ...o.stepUps.filter((s) => !stepIds.has(s.id))].sort((a, b) => a.startJp - b.startJp || a.lane.localeCompare(b.lane));
   return { items, stepUps };

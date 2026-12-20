@@ -17,6 +17,7 @@ import { IntroVideo } from "@/components/IntroVideo";
 import { getGrade, getIntroVideo } from "@/lib/umapyoi";
 import { getKrIntroVideo, getVictoryShort } from "@/lib/youtube";
 import "./detail.css";
+import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 
 // 날짜·픽업이 바뀌는 한국시간 0시·6시·12시·18시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
@@ -425,7 +426,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                         <img {...fit(b.art ?? card.art, 160)} alt="" loading="lazy" className={b.art ? undefined : "cd-noart"} />
                         <span className="cd-b-main">
                           <b>
-                            {formatFull(b.start)} {formatTime(b.startTs)} ~ {formatMd(b.end)} {formatTime(b.endTs)}
+                            {formatFull(b.start)} {formatTime(b.startTs)} ~ {endText(b.endUndecided, `${formatMd(b.end)} ${formatTime(b.endTs)}`)}
                           </b>
                           <span className="tags-row">
                             {showEstimate(b.estimated, b.start) && <span className="tag">날짜 예상</span>}
@@ -538,7 +539,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
                 {p.bannerArt && <img {...fit(p.bannerArt, 160)} alt="" loading="lazy" />}
                 <span className="cd-b-main">
                   <b>
-                    {formatFull(p.start)} {formatTime(p.startTs)} ~ {formatMd(p.end)} {formatTime(p.endTs)}
+                    {formatFull(p.start)} {formatTime(p.startTs)} ~ {endText(p.endUndecided, `${formatMd(p.end)} ${formatTime(p.endTs)}`)}
                   </b>
                   <span className="tags-row">
                     {showEstimate(true, p.start) && <span className="tag">날짜 예상</span>}
