@@ -30,7 +30,7 @@
 
 | 묶음 | 메뉴 | 경로 | 한 줄 설명 |
 | --- | --- | --- | --- |
-| — | 홈 | `/` | 진행 중 이벤트·픽업·경기, 점검 칩, 생일, 영상, 찜한 픽업 |
+| — | 홈 | `/` | 진행 중 이벤트·픽업·경기, 한국·일본서버 상태, 생일, 영상, 찜한 픽업 |
 | 게임 정보 | 공지사항 | `/notices` | 한국 공식 다음 카페 공지·업데이트 목록 |
 | 게임 정보 | 미래시 | `/futures` | 월별 픽업 일정(한국 예상일) |
 | 게임 정보 | 이벤트 | `/events`, `/events/[id]` | 진행 중·예정·지난 이벤트와 경기 상세 |
@@ -54,7 +54,13 @@
 
 ### 홈 `/`
 
-- **점검 칩** (`components/MaintenanceChip.tsx`, `lib/maintenanceStatus.ts`): 카페 공지 게시판의 점검·임시 점검 공지 본문에서 점검 시간을 읽어, 당일 시작 전에는 "오늘 12:00 점검", 점검 중에는 "점검 중 ~16:00"을 제목 바로 옆에 띄웁니다. 취소선으로 지운 예전 시각은 건너뛰고, 제목에 [완료]가 붙은 공지는 뺍니다. 끝이 정해지지 않은 점검은 시작 뒤 12시간까지만 "점검 중"으로 봅니다.
+- **서버 상태** (`components/ServerStatus.tsx`, `lib/maintenanceStatus.ts`, `lib/jpMaintenance.ts`): 한국서버와 일본서버가 점검 중인지 제목 줄 맨 오른쪽(1024px 미만에서는 작게 줄여 위아래로)에 칩으로 나란히 보여 줍니다. 공식 점검 공지로 판정하며, 게임 서버에 실제로 접속해 보지는 않습니다. "온라인"은 열려 있는 점검 공지가 없다는 뜻입니다. 점검 공지가 있으면 칩을 눌러 엽니다.
+  - **오프라인**: 점검 시작부터 끝 시각까지. "오프라인 ~16:00", "오프라인 ~12/23"처럼 종료 예정 시각이나 재개 목표일을 붙이고, 미정이면 "오프라인"만 씁니다.
+  - **종료 미확인**: 끝 시각이나 재개 목표일이 지났는데 종료 공지가 없을 때. 끝 시각이 있던 점검은 사흘 뒤 "온라인"으로 돌아가고, 끝이 미정이던 점검은 종료 공지가 나오거나 최근 공지 목록에서 빠질 때까지 남습니다.
+  - **온라인**: 열려 있는 점검 공지가 없을 때. 오늘 시작할 점검이 있으면 "온라인 · 오늘 12:00 점검"처럼 예정을 붙입니다.
+  - **확인 불가**: 공지 목록이나 점검 일정을 못 읽었을 때.
+  - 한국서버는 카페 공지 게시판의 점검·임시 점검·점검 연장 안내를 읽습니다. 취소선으로 지운 예전 시각은 건너뛰고, 제목에 [완료]가 붙으면 끝난 것으로 봅니다. "완료 시까지"인 점검은 시작 뒤 12시간까지만 "오프라인"으로 봅니다.
+  - 일본서버는 일본 공식 공지(umapyoi `/api/v1/news` 최신 64건)의 「メンテナンス期間」, "12/7より実施中", "12/23のサービス再開"과 종료 추기("終了いたしました", "再開いたしました")를 읽습니다. 고객지원 페이지·계정 연동·육성·가챠처럼 일부 기능만 막는 점검은 뺍니다.
 - **이벤트**: 진행 중인 이벤트의 일본 공식 공지 배너(936×228) 캐러셀. 그림은 왼쪽, 글은 오른쪽에 두고 4초마다 넘어가며, 최대 5장까지 보여 줍니다. 진행 중인 것이 5개보다 적으면 다음 예정 이벤트로 채웁니다. 이벤트 칸이 600px보다 좁으면 위아래 배치로 바꿉니다.
 - **픽업 가챠 · 경기**: 진행 중·다음 픽업(육성 / 서포트)과 진행 중·다가오는 경기(45일 안에 시작하는 것, 자리가 남는 큰 화면에서는 그 뒤 것까지 최대 4개, 경기장·거리·상대 표시). 픽업 칸은 육성 2·서포트 2칸을 기본으로 패널 폭을 나눠 쓰고, 진행 중인 픽업이 없는 쪽은 점선 칸으로 비워 둡니다. 경기가 없으면 제목이 "픽업 가챠"로 바뀝니다. 개최 기간이 끝나면 다음 예정된 픽업·경기가 저절로 올라옵니다(`components/HomePickups.tsx`).
 - **그 외 컨텐츠** (`components/HomeOther.tsx`)
@@ -377,7 +383,7 @@
 | [한국 공식 유튜브](https://www.youtube.com/@umamusume_kor) | 원본 의상 상세의 「트레센 학원 학생 소개」. 스냅샷 `lib/data/krIntroVideos.json` + 재생목록 RSS |
 | [DheeAida 유튜브](https://www.youtube.com/@DheeAida/shorts) | 이격 상세의 승리 포즈 쇼츠. 스냅샷 `lib/data/victoryShorts.json` + 쇼츠 RSS(최신 15개)를 gametora 의상명으로 자동 짝짓기(`lib/victoryShorts.ts`). 의상명이 애매해 못 맞춘 쇼츠는 갱신 로그에 남으며 직접 넣어야 함 |
 | 나무위키 | 캐릭터·카드·스킬 한국어 표기 보완(`lib/data/namuKo.json`, 수동) |
-| GameWith | 챔피언스 미팅 추천 우마무스메(`lib/data/cmPicks.json`, 원문 출처 보존, 수동) |
+| GameWith | 챔피언스 미팅 추천 우마무스메(`lib/data/cmPicks.json`, 원문 출처 보존). 공략 글이 올라오면 코스·시기가 맞는 회차에 자동으로 붙임(`lib/gamewith.ts`) |
 | [VIPでウマ娘 Wiki](https://wikiwiki.jp/vip_umamusu/) | [결정 조각 배포 이력](https://wikiwiki.jp/vip_umamusu/虹の結晶片（仮), [상점 교환](https://wikiwiki.jp/vip_umamusu/ショップ) 교차 확인 |
 | [Game8](https://game8.jp/umamusume/419913) | 사이트 아이콘: 무지개 편자 이미지에서 테두리·배경을 지운 투명 PNG(`app/icon.png`, 게임 이미지 저작권: Cygames, Inc.) |
 | [gametora.com](https://gametora.com/umamusume) · [uma.guide](https://uma.guide/) | 사이드바 메뉴 아이콘(`public/nav/`): gametora의 아이콘·아이템 그림과 uma.guide의 쥬얼·선택권 그림을 72px webp로 줄여 저장. 생일달력 컵케이크와 서포트 비교의 무지개 해방 결정(item_icon_00144)은 테두리·배경을 지운 것, 가챠 시뮬레이터는 `public/gacha/character.webp`의 무지개 문(게임 이미지 저작권: Cygames, Inc.). |
@@ -391,7 +397,7 @@
 | 공지 NEW 표시 API (`/api/notices/latest`) | 15분 |
 | 나머지 페이지, 통합 검색 API | 6시간 (0시·6시·12시·18시 스케줄이 비움) |
 | 일본서버 가챠 일정·카드 목록·무료 뽑기·패키지·서포트 비교 수치·시나리오 | 6시간, `jp-gacha` 태그로 0시·6시·12시·18시 갱신 |
-| 홈 점검 칩(점검 공지 본문) | 5분 |
+| 홈 서버 상태(`/api/notices/servers`, 한국·일본 점검 공지) | 5분 |
 | 배경음악·효과음·메뉴 그림 | 브라우저 7일 |
 | 웹폰트 조각(`/fonts/*`) | 브라우저 1년(immutable) |
 | 운영 공지·GameTora 미션·이벤트 일정 보완 | 1시간 |
@@ -453,7 +459,8 @@ npm run dev
 | `npm run sync:operator-rewards` | 운영팀 공지 보상 스냅샷 갱신 (이후 `sync:rewards`) |
 | `npm run sync:rewards` | 보상 스냅샷 갱신 |
 | `npm run sync:shop` | 패키지 스냅샷 갱신 (`sync:rewards` 이후) |
-| `npm run sync:event-banners` | 챔피언스 미팅·리그 오브 히어로즈·레전드 레이스 배너 스냅샷 갱신 |
+| `npm run sync:event-banners` | 챔피언스 미팅·리그 오브 히어로즈·레전드 레이스 배너 스냅샷 갱신 (이어서 `sync:cm-picks`) |
+| `npm run sync:cm-picks` | GameWith 챔피언스 미팅 추천 우마무스메 채우기 |
 | `npm run sync:videos` | 한국 학생 소개·승리 포즈 쇼츠 새 영상을 스냅샷에 덧붙이기 |
 | `python scripts/import-sheet-rewards.py <xlsx>` | 보상 시트 가져오기 |
 | `node scripts/extract-event-rewards.mjs <master.mdb>` | 일본 마스터 DB 이벤트 보상 추출 |
@@ -463,7 +470,7 @@ npm run dev
 ### 검증
 
 - `npm run typecheck`와 `npm test`로 검증하고, 배포 전 `npm run build`로 빌드를 확인합니다.
-- 테스트 범위: 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 추가 시트 보상, GⅠ 캠페인, 사료 계획·목표 픽업·일일 초기화, 픽업 무료 뽑기, 일본 가챠 일정 병합, 가챠 추첨, 셀렉트 스텝업, 패키지 생성·흑우팩, 출시 상태, 카페 공지 파싱·스케줄 대조, 점검 알림·점검 칩, 픽업 확률, 찜 목록, 데이터 옮기기, 서포트 비교, 승리 포즈 쇼츠 짝짓기.
+- 테스트 범위: 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 추가 시트 보상, GⅠ 캠페인, 사료 계획·목표 픽업·일일 초기화, 픽업 무료 뽑기, 일본 가챠 일정 병합, 가챠 추첨, 셀렉트 스텝업, 패키지 생성·흑우팩, 출시 상태, 카페 공지 파싱·스케줄 대조, 점검 알림·한국·일본서버 상태, 픽업 확률, 찜 목록, 데이터 옮기기, 서포트 비교, 승리 포즈 쇼츠 짝짓기.
 
 ## 스냅샷 자동 갱신
 
@@ -474,7 +481,7 @@ npm run dev
 3. `sync:operator-rewards` (`operatorRewards.json`)
 4. `sync:rewards` (`rewards.json`)
 5. `sync:shop` (`shop.json`)
-6. `sync:event-banners` (`eventBanners.json`)
+6. `sync:event-banners` (`eventBanners.json`) → 이어서 `sync:cm-picks` (`cmPicks.json`)
 7. `sync:videos` (`krIntroVideos.json`, `victoryShorts.json`)
 
 - 순서가 중요합니다: 시트·마스터 DB·운영 공지 → 보상 → 패키지.
@@ -482,7 +489,7 @@ npm run dev
 - 날짜(`checkedAt`)·엑셀 해시(`workbookSha256`)만 바뀐 파일은 되돌립니다.
 - 바뀐 내용이 있으면 테스트·타입 검사를 통과한 뒤 main에 커밋하고, Vercel이 새로 배포합니다.
 - 단계 하나가 실패해도 나머지는 계속 돌리고, 마지막에 작업을 실패로 표시합니다.
-- 나무위키 표기(`namuKo.json`), GameWith 추천(`cmPicks.json`), 마스터즈 상세(`mastersChallenge.json`), 무료 뽑기 대체본(`freePulls.json`)은 자동으로 갱신하지 않습니다.
+- 나무위키 표기(`namuKo.json`), 마스터즈 상세(`mastersChallenge.json`), 무료 뽑기 대체본(`freePulls.json`)은 자동으로 갱신하지 않습니다.
 
 ## 자동 점검과 수정
 
@@ -550,7 +557,7 @@ components/
   HomePickups           홈 픽업 가챠 · 경기
   HomeOther             홈 그 외 컨텐츠
   HomeWish              홈 찜한 픽업
-  MaintenanceChip       홈 점검 칩
+  ServerStatus          홈 한국·일본서버 상태
   Snow                  12월 홈 눈 (캔버스)
   Wash                  진행 중 육성 픽업 흐린 배경
   Bgm, BgmMuteButton    가챠 시뮬레이터 배경음악·음소거
@@ -580,7 +587,7 @@ lib/
   supportCompare.ts, supportCompare.server.ts, trainingValues.ts  서포트 비교 계산·데이터·시나리오 훈련 수치
   wishlist.ts, useWishlist.ts  찜한 픽업
   transfer.ts, transfer.server.ts  데이터 옮기기
-  maintenancePush.ts, maintenanceStatus.ts, maintenanceStatus.server.ts, push.server.ts  점검 알림·점검 칩
+  maintenancePush.ts, maintenanceStatus.ts, maintenanceStatus.server.ts, jpMaintenance.ts, push.server.ts  점검 알림·서버 상태
   redis.server.ts       Upstash Redis 호출
   cafeNotices.ts, cafeNotices.server.ts, noticeSeen.ts  카페 공지 파싱·열람 기록
   youtube.ts, youtubeFeed.ts, victoryShorts.ts  유튜브 RSS·쇼츠 짝짓기

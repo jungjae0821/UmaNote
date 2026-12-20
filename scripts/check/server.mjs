@@ -24,7 +24,7 @@ export const STATIC_PAGES = [
   ["/support-compare", "서포트 비교"],
   ["/sync", "데이터 옮기기"],
 ];
-const APIS = ["/api/now", "/api/search?q=a", "/api/skills", "/api/notices/latest", "/api/notices/maintenance"];
+const APIS = ["/api/now", "/api/search?q=a", "/api/skills", "/api/notices/latest", "/api/notices/servers"];
 /** 이벤트 종류별로 사이트맵에 있어야 할 최소 상세 화면 수 */
 const EVENT_KINDS = { cm: 40, loh: 12, legend: 40, masters: 8 };
 
