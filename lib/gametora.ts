@@ -684,7 +684,7 @@ const getPlannerEditions = unstable_cache(
     const { app, source } = await fetchPlannerModules();
     return plannerEditions(app, source);
   }, [] as PlannerEdition[]),
-  ["planner-editions-v1"],
+  ["planner-editions-v2"],
   { revalidate: PLANNER_REVALIDATE, tags: [DAILY_REFRESH_TAG] },
 );
 

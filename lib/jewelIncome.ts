@@ -31,7 +31,7 @@ const plannerSchedules = unstable_cache(async (): Promise<Income[]> => {
     const { app, source } = await fetchPlannerModules();
     return plannerRewardIncomes(app, source);
   } catch (err) { logFailure("일본 이벤트 개최 일정 (기존 일정 사용)", err); return []; }
-}, ["sheet-planner-rewards-v2"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+}, ["sheet-planner-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 
 const operatorIncomes = unstable_cache(async (): Promise<Income[]> => {
   try {

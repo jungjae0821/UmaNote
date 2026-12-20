@@ -27,6 +27,12 @@ test("일본 특별 로그인 신규 ID·다중 보상은 수동 스냅샷 갱�
   assert.equal(plan({ ...base, target: day + SERVER_GAP_DAYS + 1, incomes: rows }).giftFree, 150);
 });
 
+test("uma.guide가 압축한 변수 이름에 $가 들어가도 일정을 읽는다", () => {
+  const [app, source] = fixture([], [], [{ id: 6, title: "6th Anniversary Gift", start_date: start, reward_quantity1: 3000 }]);
+  const renamed = app.replace("b as B", "b as $w").replace('"Trainer Aptitude Tests",B', '"Trainer Aptitude Tests",$w').replaceAll("r(", "$r(");
+  assert.equal(plannerRewardIncomes(renamed, source).length, 1);
+});
+
 test("일반 로그인·컴백·상시 미션·무기한 계정 보상은 새 자동 수집에 섞지 않는다", () => {
   const args = fixture([{ id: 1, title: "通常ログイン", type: 1, start_date: start, end_date: start + 86400, rewards: [{ count: 1, item_id: 43, item_num: 500 }] },
     { id: 2, title: "カムバックログイン", type: 3, start_date: start, end_date: start + 86400, rewards: [{ count: 1, item_id: 43, item_num: 500 }] }],

@@ -72,7 +72,8 @@ function plannerTable(app: string, source: string, label: string): unknown {
   if (!imports || !exports) throw Error("Planner module bindings missing");
   const bindings = new Map(imports.split(",").map(s => { const [exp, local] = s.trim().split(" as "); return [local ?? exp, exp]; }));
   const exported = new Map(exports.split(",").map(s => { const [local, exp] = s.trim().split(" as "); return [exp ?? local, local]; }));
-    const consumer = app.match(new RegExp(`\\w+\\("${label}",(\\w+)\\)`))?.[1];
+    // 압축된 변수 이름에는 $도 들어간다(예: $w). 배포마다 이름이 바뀐다
+    const consumer = app.match(new RegExp(`[\\w$]+\\("${label}",([\\w$]+)\\)`))?.[1];
     if (!consumer) return undefined;
     const variable = exported.get(bindings.get(consumer ?? "") ?? "");
     if (!variable || !/^[\w$]+$/.test(variable)) throw Error(`Planner ${label} binding missing`);
