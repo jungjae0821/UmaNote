@@ -56,6 +56,7 @@ export async function run(report, { root }) {
       ["보상 목록", "rewards.json", node("sync-rewards.mjs")],
       ["패키지", "shop.json", node("sync-shop.mjs")],
       ["이벤트 배너", "eventBanners.json", node("sync-event-banners.mjs")],
+      ["챔미 추천", "cmPicks.json", node("sync-cm-picks.mjs")],
       ["영상", "victoryShorts.json", node("sync-videos.mjs")],
     ];
     const read = async (file) => JSON.parse(await fs.readFile(path.join(tmp, "lib/data", file), "utf8"));
