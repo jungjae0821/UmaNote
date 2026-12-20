@@ -127,12 +127,13 @@ export function formatPickupDday(start: number, end: number, today: number): str
 }
 
 /**
- * "날짜 예상" 딱지를 붙이기 시작하는 한국 날짜 (2027-07-01).
- * 그 전 일정은 일본서버 +476일로 옮긴 예상이라도 딱지 없이 보여 준다
+ * "날짜 예상" 딱지를 붙이기 시작하는 한국 날짜 (2028-03-20 = 일본서버 2026-11-30 크리스마스 픽업 시작 + 476일).
+ * 일본서버가 2026-12-07부터 긴급 점검에 들어가 이때 열려 있던 픽업·이벤트부터는 일정이 바뀔 수 있다.
+ * 그 전(데어링 택트 픽업까지)은 일본서버 +476일로 옮긴 예상이라도 딱지 없이 보여 준다
  */
-export const ESTIMATE_LABEL_FROM = Math.floor(Date.UTC(2027, 6, 1) / (DAY * 1000));
+export const ESTIMATE_LABEL_FROM = Math.floor(Date.UTC(2028, 2, 20) / (DAY * 1000));
 
-/** 예상 일정이고 한국 날짜가 2027년 7월 이후일 때만 "날짜 예상"을 표시한다 */
+/** 예상 일정이고 한국 날짜가 위 기준일 이후일 때만 "날짜 예상"을 표시한다 */
 export function showEstimate(estimated: boolean, day: number | null): boolean {
   return estimated && (day === null || day >= ESTIMATE_LABEL_FROM);
 }

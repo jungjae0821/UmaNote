@@ -495,7 +495,7 @@ async function PendingDetail({ p }: { p: PendingCard }) {
                 <div>
                   <dt>한국서버 출시</dt>
                   <dd>
-                    {formatFull(p.start)} {formatTime(p.startTs)} 예상
+                    {formatFull(p.start)} {formatTime(p.startTs)} {showEstimate(true, p.start) ? "예상" : "예정"}
                     <Live start={p.start} end={p.start} today={today} />
                   </dd>
                 </div>
