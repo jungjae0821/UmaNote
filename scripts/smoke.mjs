@@ -67,7 +67,7 @@ for (const path of details) {
 }
 
 // API
-for (const path of ["/api/now", "/api/search?q=a"]) {
+for (const path of ["/api/now", "/api/search?q=a", "/api/skills"]) {
   try {
     const { status, body } = await get(path);
     let json = true;
