@@ -1,6 +1,8 @@
 // 일본서버 긴급 점검(2026-12-07~)으로 기간이 늘어날 예정인 가챠. 새 종료일이 발표되기 전까지 종료일을 "미정"으로 보여 준다.
-// 공지: https://umamusume.jp/news/detail?id=3594
 // 값은 점검 전에 안내된 종료 시각이다. 자동 갱신으로 이보다 늦은 종료일이 들어오면 공식 값으로 보고 그 날짜를 쓴다.
+/** 긴급 점검 안내 공지(https://umamusume.jp/news/detail?id=3594). 연장 날짜가 이 글에 덧붙을 수 있다 */
+export const OUTAGE_NOTICE = 3594;
+
 const jst = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d, 2, 59, 59) / 1000;
 
 const ANNOUNCED_END = new Map<number, number>([
