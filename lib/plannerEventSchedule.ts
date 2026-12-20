@@ -66,7 +66,7 @@ function readLiteral(source: string, start: number): unknown {
   return parse();
 }
 
-function plannerTable(app: string, source: string, label: string): unknown {
+export function plannerTable(app: string, source: string, label: string): unknown {
   const imports = app.match(/import\{([^}]+)\}from"\.\/chunks\/uma-data\.[^"]+"/)?.[1];
   const exports = source.match(/export\{([^}]+)\}/)?.[1];
   if (!imports || !exports) throw Error("Planner module bindings missing");
