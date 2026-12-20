@@ -14,6 +14,7 @@ import "./futures.css";
 import { useNow, useToday } from "@/lib/useToday";
 import { useWishlist } from "@/lib/useWishlist";
 import { readWish, refreshWish, writeWish } from "@/lib/wishlist";
+import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 
 const KEY = "umanote:futures:v1";
@@ -192,7 +193,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                   </div>
                   <b className="fut-name">{pickupLabel(b)}</b>
                   <span className="fut-period">
-                    {formatMdTime(b.startTs)} ~ {formatMdTime(b.endTs)}
+                    {formatMdTime(b.startTs)} ~ {endText(b.endUndecided, formatMdTime(b.endTs))}
                   </span>
                   <span className="fut-faces">
                     {b.pickups.slice(0, 6).map((p) => (
@@ -239,7 +240,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                 {showEstimate(selected.estimated, selected.start) && <span className="tag">날짜 예상</span>}
               </div>
               <p className="fd-period">
-                {formatMdTime(selected.startTs)} ~ {formatMdTime(selected.endTs)} · {relative(selected.start, selected.end, today).text}
+                {formatMdTime(selected.startTs)} ~ {endText(selected.endUndecided, formatMdTime(selected.endTs))} · {relative(selected.start, selected.end, today).text}
               </p>
               {selected.noticeFix && (
                 <p className="fd-notice-fix">

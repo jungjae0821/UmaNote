@@ -1,6 +1,7 @@
 // gametora 데이터를 가져와 화면에서 쓰는 모양으로 바꾼다.
 // 파일 이름에 해시가 붙어 있어서 manifest로 현재 파일을 찾는다. 날짜는 모두 한국(카카오) 서버 기준이다.
 import "server-only";
+import { isEndUndecided } from "./gachaEnd";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt, supportFullArt } from "./art";
@@ -304,6 +305,8 @@ export type Banner = {
   selectPickup: boolean;
   /** 유료 쥬얼로만 돌릴 수 있는 배너 */
   paidOnly: boolean;
+  /** 일본서버 점검으로 연장될 예정인데 새 종료일이 아직 없는 배너. end·endTs는 원래 종료일이다 */
+  endUndecided?: boolean;
   /** ★3 확률이 기본(3%)보다 높은 배너 */
   star3Up: boolean;
   /** 한국서버 배너 이미지. 아직 올라오지 않은 먼 미래 배너는 null */
@@ -484,7 +487,7 @@ const bannerCore = unstable_cache(
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v9"],
+  ["banners-v10"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
@@ -559,6 +562,7 @@ async function jpProjectedBanners(
       ...toBanner({ ...b, start: b.start + gap, end: b.end + gap }, b.lane, false),
       estimated: true,
       jpProjected: true,
+      endUndecided: isEndUndecided(b.id, b.end),
       selectPickup: b.select,
       // 일본 공식 공지 이미지(936×228)가 gametora 게임 내 배너(512×188)보다 선명해서 먼저 쓴다
       art: b.officialArt ?? (b.sources.includes("gametora") ? jpBannerArt(b.id) : null),
@@ -594,6 +598,8 @@ export type PendingCard = PickupName & {
   end: number;
   startTs: number;
   endTs: number;
+  /** 픽업 종료일이 아직 정해지지 않음 */
+  endUndecided?: boolean;
   bannerArt: string | null;
 };
 
@@ -602,7 +608,7 @@ export async function getPendingCards(cards?: Card[]): Promise<PendingCard[]> {
   const out = new Map<string, PendingCard>();
   for (const b of banners) {
     for (const p of b.pickupNames) {
-      if (!out.has(p.href)) out.set(p.href, { ...p, bannerId: b.id, start: b.start, end: b.end, startTs: b.startTs, endTs: b.endTs, bannerArt: b.art });
+      if (!out.has(p.href)) out.set(p.href, { ...p, bannerId: b.id, start: b.start, end: b.end, startTs: b.startTs, endTs: b.endTs, endUndecided: b.endUndecided, bannerArt: b.art });
     }
   }
   return [...out.values()];

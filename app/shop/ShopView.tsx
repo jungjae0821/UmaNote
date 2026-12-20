@@ -9,6 +9,7 @@ import type { Lane } from "@/lib/gametora";
 import type { ShopItem } from "@/lib/shop";
 import { cardsForRule, type ScopeCard } from "@/lib/shopScope";
 import { useToday } from "@/lib/useToday";
+import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 
 const KEY = "umanote:shop:v1";
@@ -64,7 +65,7 @@ function ItemRow({ item, today, onOpen }: { item: ShopItem; today: number; onOpe
       <button type="button" className="shop-item" onClick={onOpen}>
         <div className="shop-date">
           <b>{formatFull(item.startKr)}</b>
-          {item.endKr !== null && item.endKr !== item.startKr && <span>~ {formatFull(item.endKr)}</span>}
+          {item.endKr !== null && item.endKr !== item.startKr && <span>~ {endText(item.endUndecided, formatFull(item.endKr))}</span>}
         </div>
         <div className="shop-body">
           <div className="shop-head">
@@ -182,7 +183,7 @@ function ScopeDialog({ item, cards, today, onClose }: { item: ShopItem | null; c
               <h2>{item.name}</h2>
               <p className="sd-dates">
                 {formatFull(item.startKr)}
-                {item.endKr !== null && item.endKr !== item.startKr && ` ~ ${formatFull(item.endKr)}`}
+                {item.endKr !== null && item.endKr !== item.startKr && ` ~ ${endText(item.endUndecided, formatFull(item.endKr))}`}
               </p>
               <p className="sd-how">
                 <HowText how={item.how} />

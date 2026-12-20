@@ -5,6 +5,8 @@
 //   다른 두 출처가 아직 올리지 않은 새 배너를 먼저 채우는 용도다.
 // 같은 배너는 세 곳의 ID가 같다. 날짜는 umapyoi → 공식 공지 순, 픽업은 gametora를 먼저 쓴다.
 
+import { pickEnd } from "./gachaEnd.ts";
+
 export type JpLane = "train" | "support";
 
 /** gametora 가챠 파일의 배너 하나 (lib/gametora.ts RawBanner와 같은 모양) */
@@ -189,7 +191,7 @@ export function mergeJpBanners(input: {
     const known = out.get(u.id);
     if (known) {
       const dateConflict = Math.abs(known.start - u.start_date) > 3 * 3600;
-      out.set(u.id, { ...known, start: u.start_date, end: u.end_date, officialArt: u.image_url, sources: ["gametora", "umapyoi"], dateConflict });
+      out.set(u.id, { ...known, start: u.start_date, end: pickEnd(u.id, u.end_date, known.end), officialArt: u.image_url, sources: ["gametora", "umapyoi"], dateConflict });
       continue;
     }
     const cards = input.umapyoiCards?.[u.id] ?? [];
@@ -230,6 +232,7 @@ export function mergeJpBanners(input: {
       const keepNames = !fill && !known.select && !known.sources.includes("gametora") && (input.cardIds?.size ?? 0) > 0;
       out.set(o.id, {
         ...known,
+        end: pickEnd(o.id, known.end, o.end),
         officialArt: known.officialArt ?? o.art,
         sources: [...known.sources, "official"],
         officialPickups: resolved,

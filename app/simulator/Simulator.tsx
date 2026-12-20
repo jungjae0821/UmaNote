@@ -9,6 +9,7 @@ import { formatRate, type PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
+import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 import { ConfirmReset } from "./ConfirmReset";
 
@@ -169,7 +170,7 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
           <div className="sim-b-top">
             <span className="sim-b-when">
               <span className="sim-period">
-                {formatMdTime(banner.startTs)} ~ {formatMdTime(banner.endTs)}
+                {formatMdTime(banner.startTs)} ~ {endText(banner.endUndecided, formatMdTime(banner.endTs))}
               </span>
               {switcher}
             </span>

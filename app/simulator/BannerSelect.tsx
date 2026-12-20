@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { formatFull, formatMd, monthOf } from "@/lib/dates";
+import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 import "@/components/PickDialog.css";
 
@@ -13,6 +14,7 @@ export type BannerOption = {
   /** 시작·종료일 (한국 날짜 수) */
   start: number;
   end: number;
+  endUndecided: boolean;
   art: string | null;
   /** 배너 그림이 없을 때 대신 보여 줄 픽업 얼굴 */
   faces: string[];
@@ -24,7 +26,7 @@ export type BannerOption = {
 };
 
 const norm = (s: string) => s.toLowerCase().replace(/\s/g, "");
-const period = (o: BannerOption) => `${formatFull(o.start)} ~ ${formatMd(o.end)}`;
+const period = (o: BannerOption) => `${formatFull(o.start)} ~ ${endText(o.endUndecided, formatMd(o.end))}`;
 
 function Art({ o, width }: { o: BannerOption; width: number }) {
   return o.art ? (

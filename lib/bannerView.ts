@@ -25,6 +25,8 @@ export type ViewBanner = {
   freePulls: number;
   /** 유저가 픽업 카드를 직접 고르는 셀렉트 픽업 */
   selectPickup: boolean;
+  /** 연장이 예고됐지만 새 종료일이 아직 없는 배너 */
+  endUndecided: boolean;
   /** 제공 비율을 알아서 뽑기 시뮬레이션을 돌릴 수 있는 배너 */
   simulatable: boolean;
   /** 셀렉트 스텝업 가챠 (일본 공지의 단계표). 일반 배너는 없음 */
@@ -59,6 +61,7 @@ export function stepUpBanner(s: StepUp): ViewBanner {
     pickupNames: [],
     freePulls: 0,
     selectPickup: false,
+    endUndecided: false,
     simulatable: false,
     stepUp: { name: s.name, laps: s.laps, steps: s.steps, topCutoffJp: s.topCutoffJp, url: s.url },
   };
@@ -81,6 +84,7 @@ export function toViewBanner(b: Banner, freePulls = 0): ViewBanner {
     estimated: b.estimated,
     freePulls,
     selectPickup: b.selectPickup,
+    endUndecided: !!b.endUndecided,
     simulatable: isSimulatable(b),
     pickupNames: b.pickupNames,
     noticeFix: b.noticeFix,
@@ -106,6 +110,7 @@ const BANNER_DEFAULTS = {
   estimated: false,
   freePulls: 0,
   selectPickup: false,
+  endUndecided: false,
   simulatable: false,
   pickupNames: [] as PickupName[],
   noticeFix: null as NoticeFix | null,

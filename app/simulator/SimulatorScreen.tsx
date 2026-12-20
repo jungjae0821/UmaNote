@@ -77,6 +77,7 @@ export async function SimulatorScreen({ lane, bannerId }: { lane: Lane; bannerId
                     title: pickupLabel(v),
                     start: b.start,
                     end: b.end,
+                    endUndecided: v.endUndecided,
                     art: v.art,
                     faces: v.pickups.map((p) => p.art),
                     tags,
