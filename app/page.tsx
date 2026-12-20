@@ -3,7 +3,7 @@ import { WebSiteJsonLd } from "@/components/JsonLd";
 import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { Snow } from "@/components/Snow";
 import { HomeWish } from "@/components/HomeWish";
-import { MaintenanceChip } from "@/components/MaintenanceChip";
+import { ServerStatus } from "@/components/ServerStatus";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
 import { getFreePulls } from "@/lib/freePulls.server";
@@ -172,9 +172,9 @@ export default async function Home() {
       <Snow today={today} />
       {/* 넓은 화면에서 꽉 채우지 않고 가운데에 모은다 */}
       <div className="home-wrap">
-        <div className="page-head with-tag">
+        <div className="page-head">
           <h1>진행 중인 컨텐츠</h1>
-          <MaintenanceChip />
+          <ServerStatus />
         </div>
 
         <div className="home">

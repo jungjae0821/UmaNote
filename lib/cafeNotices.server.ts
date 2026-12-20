@@ -7,10 +7,10 @@ export const NOTICES_REVALIDATE = 1800;
 export const todayIso = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
 
 /** 실패하거나 구조가 바뀌어 글을 하나도 못 읽으면 null */
-export async function getBoard(key: BoardKey): Promise<CafePost[] | null> {
+export async function getBoard(key: BoardKey, revalidate = NOTICES_REVALIDATE): Promise<CafePost[] | null> {
   const { fldid } = BOARDS[key];
   try {
-    const res = await fetch(`https://m.cafe.daum.net/${CAFE}/${fldid}`, { next: { revalidate: NOTICES_REVALIDATE } });
+    const res = await fetch(`https://m.cafe.daum.net/${CAFE}/${fldid}`, { next: { revalidate } });
     if (!res.ok) throw new Error(`${res.status}`);
     const posts = boardPosts(parseBoard(await res.text(), todayIso()), fldid);
     if (posts.length === 0) throw new Error("목록을 찾지 못함(페이지 구조 변경?)");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { articleText, findSchedule } from "../lib/maintenancePush.ts";
-import { isOpenMaintenanceNotice, maintenanceChip, maintenanceWindow } from "../lib/maintenanceStatus.ts";
+import { isOpenMaintenanceNotice, maintenanceWindow, openMaintenancePosts, serverStatus } from "../lib/maintenanceStatus.ts";
 
 const ts = (iso: string) => Math.floor(Date.parse(`${iso}+09:00`) / 1000);
 const URL = "https://m.cafe.daum.net/umamusume-kor/Z4os/815";
@@ -28,16 +28,40 @@ test("12월 글이 1월 점검을 말하면 다음 해로, 날을 넘기는 점�
   assert.equal(maintenanceWindow(null, "2026-12-28", URL), null);
 });
 
-test("점검 중이면 끝 시각, 당일 시작 전이면 시작 시각, 그 밖에는 띄우지 않는다", () => {
+test("점검 중이면 끝 시각, 당일 시작 전이면 시작 시각을 붙인다", () => {
   const w = { startTs: ts("2026-12-13T12:00:00"), endTs: ts("2026-12-13T16:00:00"), url: URL };
-  assert.equal(maintenanceChip([w], ts("2026-12-12T23:00:00")), null);
-  assert.deepEqual(maintenanceChip([w], ts("2026-12-13T09:00:00")), { live: false, text: "오늘 12:00 점검", url: URL });
-  assert.deepEqual(maintenanceChip([w], ts("2026-12-13T12:00:00")), { live: true, text: "점검 중 ~16:00", url: URL });
-  assert.equal(maintenanceChip([w], ts("2026-12-13T16:00:00")), null);
+  const at = (iso: string) => serverStatus({ windows: [w] }, ts(iso));
+  assert.deepEqual(at("2026-12-12T23:00:00"), { state: "none", text: "온라인", url: null });
+  assert.deepEqual(at("2026-12-13T09:00:00"), { state: "none", text: "온라인 · 오늘 12:00 점검", url: URL });
+  assert.deepEqual(at("2026-12-13T12:00:00"), { state: "maintenance", text: "오프라인 ~16:00", url: URL });
 });
 
-test("끝이 정해지지 않은 점검은 12시간까지만 점검 중으로 본다", () => {
-  const w = { startTs: ts("2026-11-19T23:00:00"), endTs: null, url: URL };
-  assert.equal(maintenanceChip([w], ts("2026-11-20T02:00:00"))?.text, "점검 중");
-  assert.equal(maintenanceChip([w], ts("2026-11-20T11:00:00")), null);
+test("끝 시각이 지났는데 [완료]가 없으면 사흘 동안 종료 미확인", () => {
+  const w = { startTs: ts("2026-12-13T12:00:00"), endTs: ts("2026-12-13T16:00:00"), url: URL };
+  assert.equal(serverStatus({ windows: [w] }, ts("2026-12-13T16:00:00")).state, "overdue");
+  assert.equal(serverStatus({ windows: [w] }, ts("2026-12-16T16:00:00")).state, "none");
+});
+
+test("끝이 정해지지 않은 점검은 12시간까지 점검 중, 그 뒤에는 종료 미확인", () => {
+  const w = maintenanceWindow(findSchedule("❖ 점검 일정\n- 11월 19일(목) 23:00 ~ 완료 시까지"), "2026-11-19", URL)!;
+  const at = (iso: string) => serverStatus({ windows: [w] }, ts(iso));
+  assert.equal(at("2026-11-20T02:00:00").text, "오프라인");
+  assert.equal(at("2026-11-20T11:00:00").state, "overdue");
+});
+
+test("따로 올라온 연장 안내는 원래 점검이 끝나기 전까지만 보고, 더 늦은 끝 시각을 쓴다", () => {
+  const ext = { dataid: 2, title: "12월 13일(일) 점검 연장 안내" };
+  const open = { dataid: 1, title: "12월 13일(일) 점검 안내" };
+  const reward = { dataid: 3, title: "점검 연장 보상 안내" };
+  assert.deepEqual(openMaintenancePosts([open, reward, ext]).map((p) => p.dataid), [2, 1]);
+  assert.deepEqual(openMaintenancePosts([{ ...open, title: `${open.title} [완료]` }, ext]), []);
+  const start = ts("2026-12-13T12:00:00");
+  const windows = [ts("2026-12-13T16:00:00"), ts("2026-12-13T18:00:00")].map((endTs) => ({ startTs: start, endTs, url: URL }));
+  assert.equal(serverStatus({ windows }, ts("2026-12-13T15:00:00")).text, "오프라인 ~18:00");
+  assert.equal(serverStatus({ windows }, ts("2026-12-13T17:00:00")).state, "maintenance");
+});
+
+test("공지를 못 읽으면 온라인이 아니라 확인 불가", () => {
+  assert.equal(serverStatus(null, ts("2026-12-13T12:00:00")).text, "확인 불가");
+  assert.equal(serverStatus({ windows: [] }, ts("2026-12-13T12:00:00")).text, "온라인");
 });
