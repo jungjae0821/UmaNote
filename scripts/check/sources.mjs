@@ -126,12 +126,14 @@ export async function run(report) {
     const pages = await Promise.all([0, 32].map((n) => fetchJson(`https://umapyoi.net/api/v1/news/latest/32/${n}`)));
     const news = pages.flat();
     atLeast(news.length, 64);
-    const newest = Math.max(...news.map((n) => n.post_at));
-    const age = Math.floor((Date.now() / 1000 - newest) / 86_400);
-    if (!(age <= 10)) throw new Error(`새 공지가 ${age}일 동안 없음`);
     const gachas = parseGachaNotices(news);
     if (gachas.length === 0) throw new Error("최근 공지 64건에서 픽업 가챠를 하나도 읽지 못함");
-    return `${news.length}건, 픽업 가챠 ${gachas.length}건`;
+    const age = Math.floor((Date.now() / 1000 - Math.max(...news.map((n) => n.post_at))) / 86_400);
+    if (!Number.isFinite(age)) throw new Error("post_at 형식 변경");
+    // 일본서버가 오래 쉬면 새 공지가 없는 것이 정상이다(2026년 12월 긴급 점검은 2주 넘게 이어졌다).
+    // 코드로 고칠 일이 아니므로 한 달이 넘을 때만 알린다
+    if (age > 30) report.fail("자료", "umapyoi 새 공지", `${age}일 동안 없음 (일본서버 휴지 또는 미러 중단)`, "ops");
+    return `${news.length}건, 픽업 가챠 ${gachas.length}건, 마지막 공지 ${age}일 전`;
   });
 
   // 다음 카페
