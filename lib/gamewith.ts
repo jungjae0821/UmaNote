@@ -1,4 +1,5 @@
 // GameWith 챔피언스 미팅 공략 글에서 추천 우마무스메와 경기 조건을 읽는다 (scripts/sync-cm-picks.mjs).
+import { kstDate } from "./dates.ts";
 
 export type CmCourse = { track: string; distance: number; dirt: boolean; season: number };
 export type CmRace = { id: number; start: number; end: number; race: { track: number; distance: number; ground: number; season: number } };
@@ -64,7 +65,7 @@ export function parseCmArticle(html: string): CmArticle | null {
 }
 
 const monthOf = (ts: number) => {
-  const d = new Date((ts + 9 * 3600) * 1000);
+  const d = kstDate(ts);
   return d.getUTCFullYear() * 12 + d.getUTCMonth();
 };
 

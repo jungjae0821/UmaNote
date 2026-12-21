@@ -1,6 +1,35 @@
 // 날짜는 "일 번호"(1970-01-01부터 센 날 수)로 다룬다. 한국서버 시간대는 UTC+9.
-const DAY = 86_400;
-const UTC9 = 9 * 3600;
+// 한국과 일본은 시간대가 같아 일본서버 시각도 같은 오프셋으로 다룬다.
+
+/** 하루의 초 */
+export const DAY_SEC = 86_400;
+/** 하루의 밀리초 */
+export const DAY_MS = DAY_SEC * 1000;
+/** UTC+9 오프셋(초) */
+export const KST_OFFSET_SEC = 9 * 3600;
+
+const DAY = DAY_SEC;
+const UTC9 = KST_OFFSET_SEC;
+
+/** 유닉스 타임스탬프(초)를 UTC+9로 옮긴 Date. getUTC*()로 한국(일본) 시각의 연·월·일·시를 읽는다 */
+export function kstDate(ts: number): Date {
+  return new Date((ts + UTC9) * 1000);
+}
+
+/** "2026-11-23" 같은 날짜 문자열(UTC 자정 기준) → 일 번호 */
+export function dayFromIso(iso: string): number {
+  return Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY_MS);
+}
+
+/** 연·월(1–12)·일 → 일 번호 */
+export function dayFromYmd(y: number, m: number, d: number): number {
+  return Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);
+}
+
+/** 지금 한국 날짜 "2026-11-23" */
+export function todayKrIso(now = Date.now()): string {
+  return new Date(now + UTC9 * 1000).toISOString().slice(0, 10);
+}
 
 /** 유닉스 타임스탬프(초) → UTC+9 기준 일 번호 */
 export function dayFromTimestamp(ts: number): number {
@@ -50,19 +79,19 @@ export function formatFull(day: number): string {
 
 /** 12:00 (타임스탬프 기준, UTC+9) */
 export function formatTime(ts: number): string {
-  const d = new Date((ts + UTC9) * 1000);
+  const d = kstDate(ts);
   return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 /** 11/19 12:00 (타임스탬프 기준, UTC+9) */
 export function formatMdTime(ts: number): string {
-  const d = new Date((ts + UTC9) * 1000);
+  const d = kstDate(ts);
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
 }
 
 /** 그 달 1일의 일 번호 (month는 1–12, 넘치면 다음 해로) */
 export function monthStart(year: number, month: number): number {
-  return Math.floor(Date.UTC(year, month - 1, 1) / (DAY * 1000));
+  return dayFromYmd(year, month, 1);
 }
 
 /** 일 번호가 속한 해와 달 */
@@ -131,7 +160,7 @@ export function formatPickupDday(start: number, end: number, today: number): str
  * 일본서버가 2026-12-07부터 긴급 점검에 들어가 이때 열려 있던 픽업·이벤트부터는 일정이 바뀔 수 있다.
  * 그 전(데어링 택트 픽업까지)은 일본서버 +476일로 옮긴 예상이라도 딱지 없이 보여 준다
  */
-export const ESTIMATE_LABEL_FROM = Math.floor(Date.UTC(2028, 2, 20) / (DAY * 1000));
+export const ESTIMATE_LABEL_FROM = dayFromYmd(2028, 3, 20);
 
 /** 예상 일정이고 한국 날짜가 위 기준일 이후일 때만 "날짜 예상"을 표시한다 */
 export function showEstimate(estimated: boolean, day: number | null): boolean {

@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { logFailure } from "./fetchJson";
+import { safe } from "./fetchJson";
 import { plannerFreePulls, type FreePullTable } from "./freePulls";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import { fetchPlannerModules } from "./plannerSource";
@@ -9,15 +9,8 @@ import snapshot from "./data/freePulls.json";
 const SNAPSHOT: FreePullTable = Object.fromEntries(Object.entries(snapshot).map(([id, n]) => [Number(id), n]));
 
 const livePlannerFreePulls = unstable_cache(
-  async (): Promise<FreePullTable> => {
-    try {
-      const { source } = await fetchPlannerModules();
-      return plannerFreePulls(source);
-    } catch (err) {
-      logFailure("uma.guide 픽업 무료 뽑기 (저장된 값 사용)", err);
-      return {};
-    }
-  },
+  async (): Promise<FreePullTable> =>
+    safe("uma.guide 픽업 무료 뽑기 (저장된 값 사용)", async () => plannerFreePulls((await fetchPlannerModules()).source), {}),
   ["planner-free-pulls-v1"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·6시·12시·18시에 갱신한다
   { revalidate: 21_600, tags: [JP_GACHA_TAG] },

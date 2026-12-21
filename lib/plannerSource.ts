@@ -1,12 +1,8 @@
 import "server-only";
+import { fetchTextNoStore as text } from "./fetchJson";
 
 /** uma.guide 뽑기 플래너의 앱 모듈과 데이터 모듈. 몇 MB짜리라 호출하는 쪽에서 작게 줄여 캐시한다 */
 export async function fetchPlannerModules(): Promise<{ app: string; source: string }> {
-  const text = async (url: string) => {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) throw Error(`Planner schedule ${response.status}`);
-    return response.text();
-  };
   const html = await text("https://uma.guide/pull-planner/");
   const path = html.match(/<script[^>]*src="([^" ]*\/app\.[^" ]+\.js)"/)?.[1];
   if (!path) throw Error("Planner app module missing");

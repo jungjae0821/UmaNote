@@ -1,9 +1,7 @@
 /** 일본 공식 공지에서 게임 전체 점검의 시작·종료·재개 목표를 읽는다 */
 import type { OfficialNotice } from "./jpGacha.ts";
 import type { MaintenanceWindow } from "./maintenanceStatus.ts";
-
-const JST = 9 * 3600;
-const DAY = 86_400;
+import { DAY_SEC, KST_OFFSET_SEC, kstDate } from "./dates.ts";
 
 /** 게임은 할 수 있는 점검: 고객지원 페이지, 계정 연동, 육성·가챠 등 일부 기능 */
 const PARTIAL = /サポートページ|連携|機能|ガチャ|ショップ|\[(?!重要|緊急|追記)[^\]]+\]/;
@@ -29,18 +27,18 @@ const DONE = /メンテナンス[^。\n]{0,40}終了(?:いたしました|致し
 
 /** 공지에는 연도가 없다. 게시일에 가장 가까운 연도로 본다 */
 function toTs(postAt: number, mo: string, d: string, h = "0", mi = "0"): number {
-  const year = new Date((postAt + JST) * 1000).getUTCFullYear();
-  const at = (y: number) => Date.UTC(y, +mo - 1, +d, +h, +mi) / 1000 - JST;
+  const year = kstDate(postAt).getUTCFullYear();
+  const at = (y: number) => Date.UTC(y, +mo - 1, +d, +h, +mi) / 1000 - KST_OFFSET_SEC;
   return [year - 1, year, year + 1].map(at).sort((a, b) => Math.abs(a - postAt) - Math.abs(b - postAt))[0];
 }
 
-const dayOf = (r: { ts: number; dayOnly: boolean }) => Math.floor((r.ts + JST - (r.dayOnly ? 1 : 0)) / DAY);
+const dayOf = (r: { ts: number; dayOnly: boolean }) => Math.floor((r.ts + KST_OFFSET_SEC - (r.dayOnly ? 1 : 0)) / DAY_SEC);
 
 function resumeAt(text: string, postAt: number): MaintenanceWindow["resume"] {
   if (/再開[^。\n]{0,25}(?:未定|見送)/.test(text)) return null;
   // 미뤄지면 예전 날짜가 글에 남을 수 있어 가장 늦은 날짜를 쓴다. 같은 날이면 시각이 적힌 쪽이 먼저다
   const found = [...text.matchAll(RESUME_BEFORE), ...text.matchAll(RESUME_AFTER)].map((m) =>
-    m[3] === undefined ? { ts: toTs(postAt, m[1], m[2]) + DAY, dayOnly: true } : { ts: toTs(postAt, m[1], m[2], m[3], m[4]), dayOnly: false },
+    m[3] === undefined ? { ts: toTs(postAt, m[1], m[2]) + DAY_SEC, dayOnly: true } : { ts: toTs(postAt, m[1], m[2], m[3], m[4]), dayOnly: false },
   );
   return found.sort((a, b) => dayOf(b) - dayOf(a) || Number(a.dayOnly) - Number(b.dayOnly) || b.ts - a.ts)[0] ?? null;
 }
@@ -61,7 +59,7 @@ export function jpMaintenanceWindows(news: OfficialNotice[]): MaintenanceWindow[
     const since = p ? null : (SINCE.exec(title) ?? SINCE.exec(text));
     if (!p && !since) {
       // 비슷한 때 끝났다는 글이 있으면 그 점검의 딸린 공지로 본다
-      unread ||= !doneAt.some((d) => Math.abs(d.post_at - n.post_at) < 7 * DAY);
+      unread ||= !doneAt.some((d) => Math.abs(d.post_at - n.post_at) < 7 * DAY_SEC);
       continue;
     }
     const startTs = p ? toTs(n.post_at, p[1], p[2], p[3], p[4]) : toTs(n.post_at, since![1], since![2], since![3], since![4]);
@@ -70,7 +68,7 @@ export function jpMaintenanceWindows(news: OfficialNotice[]): MaintenanceWindow[
     let endTs: number | null = null;
     if (p?.[7] !== undefined) {
       endTs = toTs(n.post_at, p[5] ?? p[1], p[6] ?? p[2], p[7], p[8]);
-      if (endTs <= startTs) endTs += DAY;
+      if (endTs <= startTs) endTs += DAY_SEC;
     }
     out.push({ startTs, endTs, resume: endTs === null ? resumeAt(text, n.post_at) : null, url: newsUrl(n.announce_id) });
   }

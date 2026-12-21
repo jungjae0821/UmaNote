@@ -1,10 +1,11 @@
 import "server-only";
 import { BOARDS, CAFE, boardPosts, parseBoard, type BoardKey, type CafePost } from "./cafeNotices";
+import { todayKrIso } from "./dates";
 import { logFailure } from "./fetchJson";
 
 export const NOTICES_REVALIDATE = 1800;
 
-export const todayIso = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);
+export const todayIso = () => todayKrIso();
 
 /** 실패하거나 구조가 바뀌어 글을 하나도 못 읽으면 null */
 export async function getBoard(key: BoardKey, revalidate = NOTICES_REVALIDATE): Promise<CafePost[] | null> {

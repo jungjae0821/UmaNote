@@ -1,5 +1,6 @@
 import { BOARDS, CAFE, boardPosts, parseBoard, postUrl } from "@/lib/cafeNotices";
 import { todayIso } from "@/lib/cafeNotices.server";
+import { fetchTextNoStore as cafeHtml } from "@/lib/fetchJson";
 import { articleText, findSchedule, noticeKind, pushMessage } from "@/lib/maintenancePush";
 import { getLastNoticeId, pushConfigured, sendToAll, setLastNoticeId } from "@/lib/push.server";
 
@@ -7,12 +8,6 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const FLDID = BOARDS.notice.fldid;
-
-async function cafeHtml(url: string) {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
-  return res.text();
-}
 
 // 오라클 서버의 systemd 타이머(uma-note-push.timer)가 10분마다 부른다.
 // 공지 게시판에 지난번보다 큰 번호의 글이 생겼고 그 글이 무점검 업데이트·점검·임시 점검 공지면, 본문의 일정을 읽어 구독자에게 알린다.

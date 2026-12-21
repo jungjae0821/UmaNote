@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { BOARDS, postUrl } from "./cafeNotices";
 import { getBoard } from "./cafeNotices.server";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
 import type { OfficialNotice } from "./jpGacha";
 import { jpMaintenanceWindows } from "./jpMaintenance";
 import { articleText, findSchedule } from "./maintenancePush";
@@ -39,11 +39,7 @@ async function krNotice(): Promise<ServerNotice> {
 const jpWindows = unstable_cache(
   async (): Promise<MaintenanceWindow[]> => {
     const pages = await Promise.all(
-      [0, 32].map(async (o) => {
-        const res = await fetch(`https://umapyoi.net/api/v1/news/latest/32/${o}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`${res.status}`);
-        return (await res.json()) as OfficialNotice[];
-      }),
+      [0, 32].map((o) => fetchJsonNoStore<OfficialNotice[]>(`https://umapyoi.net/api/v1/news/latest/32/${o}`)),
     );
     const news = pages.flat();
     if (news.length === 0) throw new Error("공지 목록이 비어 있음");
@@ -55,14 +51,7 @@ const jpWindows = unstable_cache(
   { revalidate: REVALIDATE },
 );
 
-async function jpNotice(): Promise<ServerNotice> {
-  try {
-    return { windows: await jpWindows() };
-  } catch (err) {
-    logFailure("일본서버 점검 공지", err);
-    return null;
-  }
-}
+const jpNotice = (): Promise<ServerNotice> => safe("일본서버 점검 공지", async () => ({ windows: await jpWindows() }), null);
 
 export async function getServerNotices(): Promise<ServerNotices> {
   const [kr, jp] = await Promise.all([krNotice(), jpNotice()]);

@@ -3,15 +3,14 @@
 // 2) 따로 올린 공지에 "「가챠 이름」 … 1/11 11:59まで延長"처럼 적는다
 // 이름과 날짜가 분명하게 짝지어진 것만 쓰고, 애매하면 원래 일정을 그대로 둔다.
 import type { OfficialNotice } from "./jpGacha.ts";
+import { DAY_SEC, KST_OFFSET_SEC, kstDate } from "./dates.ts";
 
 export type NoticeGacha = { id: number; lane: "train" | "support"; start: number; end: number; /** 개최 공지 번호 (배너 이미지 주소에 있다) */ announce: number | null; /** 연장이 예고돼 새 종료일을 기다리는 가챠 */ pending?: boolean };
 export type NoticePeriod = { start: number | null; end: number };
 
-const JST = 9 * 3600;
 const HOUR = 3600;
-const DAY = 86_400;
 /** 원래 일정에서 이보다 멀리 옮겨진 날짜는 다른 회차이거나 잘못 읽은 것으로 본다 */
-const MAX_MOVE = 120 * DAY;
+const MAX_MOVE = 120 * DAY_SEC;
 
 const toLines = (html: string) =>
   html
@@ -35,11 +34,11 @@ const UNTIL = new RegExp(`(?:終了日(?:時)?\\s*[::]\\s*${DATE})|(?:${DATE}\\s
 /** 공지에는 보통 연도가 없다. 게시일에 가까운 연도로 본다 */
 function toTs(m: (string | undefined)[], postAt: number, isEnd: boolean): number {
   const [y, mo, d, h, mi] = m.map((x) => (x === undefined ? undefined : Number(x)));
-  const posted = new Date((postAt + JST) * 1000);
+  const posted = kstDate(postAt);
   let year = y ?? posted.getUTCFullYear();
   if (y === undefined && mo! < posted.getUTCMonth() + 1 - 6) year += 1;
   if (y === undefined && mo! > posted.getUTCMonth() + 1 + 6) year -= 1;
-  return Date.UTC(year, mo! - 1, d!, h!, mi!, isEnd && mi === 59 ? 59 : 0) / 1000 - JST;
+  return Date.UTC(year, mo! - 1, d!, h!, mi!, isEnd && mi === 59 ? 59 : 0) / 1000 - KST_OFFSET_SEC;
 }
 
 function readPeriod(line: string, postAt: number): NoticePeriod | null {
@@ -181,12 +180,12 @@ export function extendedGachaEnds(news: OfficialNotice[], gachas: NoticeGacha[])
       for (const name of c.names) {
         // 이름이 같은 가챠(「ピックアップ プリティーダービーガチャ」 등)는 공지 때 열려 있던 가장 최근 것으로 본다
         const hit = named
-          .filter((x) => x.names.has(name) && x.g.start <= c.postAt && (x.g.pending || x.g.end >= c.postAt - 3 * DAY))
+          .filter((x) => x.names.has(name) && x.g.start <= c.postAt && (x.g.pending || x.g.end >= c.postAt - 3 * DAY_SEC))
           .sort((a, b) => Number(!!b.g.pending) - Number(!!a.g.pending) || b.g.start - a.g.start);
         if (!hit.length || (hit[1] && hit[1].g.start === hit[0].g.start)) continue;
         const { g } = hit[0];
         // 끝난 뒤 다시 여는 것(재개최)은 원래 기간의 연장이 아니다
-        if (c.start !== null && c.start > g.end + 30 * DAY) continue;
+        if (c.start !== null && c.start > g.end + 30 * DAY_SEC) continue;
         if (later(c.end, out[g.id] ?? g.end)) out[g.id] = c.end;
       }
     }
@@ -252,7 +251,7 @@ export function movedEvents(news: OfficialNotice[], events: NoticeEvent[]): Reco
       for (const e of events) {
         const race = e.kind === "legend" ? (e.races ?? []).findIndex((r) => c.names.includes(key(`VS${r.name}`))) : -1;
         // 이미 끝난 회차는 건드리지 않는다. 레전드 레이스는 상대 이름으로 회차를 알 수 있어, 점검으로 못 연 지난 일정도 본다
-        if (e.end < c.postAt - (race >= 0 ? 45 : 7) * DAY) continue;
+        if (e.end < c.postAt - (race >= 0 ? 45 : 7) * DAY_SEC) continue;
         if (race >= 0) {
           if (c.start === null) continue;
           const races = (out[e.key]?.races ?? e.races!).map(({ start, end }) => ({ start, end }));
@@ -263,7 +262,7 @@ export function movedEvents(news: OfficialNotice[], events: NoticeEvent[]): Reco
         }
         if (e.name === null || !c.names.some((x) => x === key(e.name!))) continue;
         // 같은 이름으로 되풀이되는 이벤트는 남은 회차가 하나일 때만 바꾼다
-        if (events.filter((x) => x.kind === e.kind && x.name === e.name && x.end >= c.postAt - 7 * DAY).length > 1) continue;
+        if (events.filter((x) => x.kind === e.kind && x.name === e.name && x.end >= c.postAt - 7 * DAY_SEC).length > 1) continue;
         const start = c.start ?? out[e.key]?.start ?? e.start;
         if (c.end > start && near({ start, end: c.end }, e)) set(e, { start, end: c.end });
       }

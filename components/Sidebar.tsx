@@ -12,6 +12,7 @@ import { SearchModal } from "./SearchModal";
 import { hasUnseen, type LatestIds } from "@/lib/cafeNotices";
 import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
 import { NAV_COLLAPSED_KEY } from "@/lib/navState";
+import { writeStored } from "@/lib/storage";
 import { decodeBgm, fetchBgm } from "@/lib/bgm";
 import { BGM } from "@/lib/bgmTracks";
 import { preloadSfx, sfxPress } from "@/lib/sfx";
@@ -97,9 +98,7 @@ export function Sidebar() {
     setNavCollapsed(next);
     if (next) document.documentElement.dataset.nav = "collapsed";
     else delete document.documentElement.dataset.nav;
-    try {
-      localStorage.setItem(NAV_COLLAPSED_KEY, next ? "1" : "0");
-    } catch {}
+    writeStored(NAV_COLLAPSED_KEY, next ? "1" : "0");
   };
 
   // 공지사항 페이지를 마지막으로 연 뒤 카페에 새 글이 올라왔으면 NEW!

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // lint는 npm run lint로 따로 돌린다. 빌드(배포)가 lint 결과로 멈추지 않게 한다
+  eslint: { ignoreDuringBuilds: true },
   // 바깥 사이트 그림을 화면 크기에 맞게 줄여 준다 (lib/img.ts의 fit).
   // 예비 서버인 Vercel에서는 변환 횟수가 요금에 잡히니 원본 주소를 그대로 쓴다
   images: {

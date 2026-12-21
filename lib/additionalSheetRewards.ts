@@ -1,11 +1,11 @@
 import data from "./data/sheetRewards.json" with { type: "json" };
 import type { Income } from "./jewelPlan.ts";
 import { hasRewards, sheetMissingMaterials } from "./rewards.ts";
-import { SERVER_GAP_DAYS } from "./dates.ts";
+import { DAY_MS, SERVER_GAP_DAYS } from "./dates.ts";
 
 const rows = data.additionalRows;
 const day = (i: Income) => i.startJp ?? i.startKr - SERVER_GAP_DAYS;
-const year = (d: number) => new Date(d * 86400000).getUTCFullYear();
+const year = (d: number) => new Date(d * DAY_MS).getUTCFullYear();
 const anniversary = (s: string) => s.match(/(\d+(?:\.\d+)?)(?:st|nd|rd|th)?\s*Anniversary/i)?.[1] ?? s.match(/(\d+(?:\.\d+)?)\s*주년/)?.[1];
 const countdown = (s: string) => /カウントダウン|카운트\s*다운/.test(s);
 const phase = (s: string) => Number(s.match(/제\s*(\d+)탄|第\s*(\d+)弾/)?.slice(1).find(Boolean) ?? 2);

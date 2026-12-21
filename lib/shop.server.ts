@@ -3,7 +3,8 @@ import { unstable_cache } from "next/cache";
 import { noonTimestamp } from "./dates";
 import { isEndUndecided } from "./gachaEnd";
 import { getExtendedGachaEnds } from "./scheduleNotices.server";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure } from "./fetchJson";
+import { fetchManifest, gametoraFileUrl } from "./gametoraFiles";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import type { JewelPackSale } from "./calcOptions";
 import { JEWEL_PACKS, SHOP_ITEMS, STEP_UPS, type ShopItem, type StepUp } from "./shop";
@@ -32,16 +33,11 @@ import {
 } from "./shopBuild";
 
 const UMAPYOI = "https://umapyoi.net/api/v1";
-const GAMETORA = "https://gametora.com/data";
 /** 한 번에 새로 읽는 공지 수 상한 (보통 0~2개) */
 const MAX_NEW_NOTICES = 12;
 
 // 태그로 한꺼번에 비우기 때문에 안쪽 요청은 따로 캐시하지 않는다
-async function json<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
-  return res.json() as Promise<T>;
-}
+const json = fetchJsonNoStore;
 
 type RawNews = { announce_id: number; title?: string; message?: string; post_at?: number };
 const toNotice = (n: RawNews): Notice => ({ id: n.announce_id, title: n.title ?? "", text: plain(n.message ?? ""), postAt: n.post_at });
@@ -70,8 +66,8 @@ const knownAnnounces = new Set([...SHOP_ITEMS.map((i) => announceOfUrl(i.url)), 
 const liveOverlay = unstable_cache(
   async (): Promise<ShopOverlay | null> => {
     try {
-      const manifest = await json<Record<string, string>>(`${GAMETORA}/manifests/umamusume.json`);
-      const gt = <T,>(key: string) => json<T>(`${GAMETORA}/umamusume/${key}.${manifest[key]}.json`);
+      const manifest = await fetchManifest();
+      const gt = <T,>(key: string) => json<T>(gametoraFileUrl(manifest, key));
       const [list, krSpecial, latest, csv] = await Promise.all([
         json<UmapyoiGacha[]>(`${UMAPYOI}/gacha`),
         gt<KrSpecial[]>("ko/gacha/special"),

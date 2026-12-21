@@ -1,29 +1,22 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure } from "./fetchJson";
+import { fetchManifest, gametoraFileUrl } from "./gametoraFiles";
 import { mergeJpBanners, missingRegularPickups, parseGachaNotices, pickupKey, type JpBanner, type JpRawBanner, type OfficialGacha, type OfficialNotice, type UmapyoiGacha } from "./jpGacha";
 
 /** 일본서버 가챠 자료를 묶는 캐시 태그. /api/revalidate가 한국시간 0시·6시·12시·18시에 비운다 */
 export const JP_GACHA_TAG = "jp-gacha";
 
-const GAMETORA = "https://gametora.com/data";
 const UMAPYOI = "https://umapyoi.net/api/v1/gacha";
 // 일본 공식 공지(umamusume.jp/news)를 그대로 옮겨 둔 미러
 const NEWS = "https://umapyoi.net/api/v1/news";
 
 // 태그로 한꺼번에 비우기 때문에 안쪽 요청은 따로 캐시하지 않는다
-async function json<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
-  return res.json() as Promise<T>;
-}
+const json = fetchJsonNoStore;
 
 async function gametoraJp(): Promise<{ train: JpRawBanner[]; support: JpRawBanner[] }> {
-  const manifest = await json<Record<string, string>>(`${GAMETORA}/manifests/umamusume.json`);
-  const file = (key: string) => {
-    if (!manifest[key]) throw new Error(`manifest에 ${key} 없음`);
-    return json<JpRawBanner[]>(`${GAMETORA}/umamusume/${key}.${manifest[key]}.json`);
-  };
+  const manifest = await fetchManifest();
+  const file = (key: string) => json<JpRawBanner[]>(gametoraFileUrl(manifest, key));
   const [train, support] = await Promise.all([file("gacha/char-standard"), file("gacha/support-standard")]);
   return { train, support };
 }
@@ -63,10 +56,8 @@ type RawCardName = { card_id?: number; support_id?: number; char_id?: number; ti
 type CardNameTables = { cardIds: Map<string, number>; charNames: Map<string, string>; charIds: Map<string, number> };
 
 async function gametoraCardIds(): Promise<CardNameTables> {
-  const manifest = await json<Record<string, string>>(`${GAMETORA}/manifests/umamusume.json`);
-  const [chars, supports] = await Promise.all(
-    ["character-cards", "support-cards"].map((key) => json<RawCardName[]>(`${GAMETORA}/umamusume/${key}.${manifest[key]}.json`)),
-  );
+  const manifest = await fetchManifest();
+  const [chars, supports] = await Promise.all(["character-cards", "support-cards"].map((key) => json<RawCardName[]>(gametoraFileUrl(manifest, key))));
   const ids = new Map<string, number>();
   for (const c of chars) if (c.card_id && c.title_jp && c.name_jp) ids.set(`train:${pickupKey(c.title_jp, c.name_jp)}`, c.card_id);
   for (const c of supports) if (c.support_id && c.title_ja && c.name_jp) ids.set(`support:${pickupKey(c.title_ja, c.name_jp)}`, c.support_id);

@@ -23,3 +23,30 @@ export async function fetchJson<T>(url: string, revalidate: number): Promise<T> 
 export function logFailure(what: string, err: unknown) {
   console.warn(`[umanote] ${what} 불러오기 실패:`, err);
 }
+
+/**
+ * 외부 API JSON을 캐시 없이 가져온다. 태그로 한꺼번에 비우는 unstable_cache 안쪽이나,
+ * 원본이 너무 커서 데이터 캐시에 두지 않고 줄인 결과만 캐시할 때 쓴다
+ */
+export async function fetchJsonNoStore<T>(url: string): Promise<T> {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new HttpError(url, res.status);
+  return res.json() as Promise<T>;
+}
+
+/** 캐시 없이 받은 본문(HTML·XML·JS) */
+export async function fetchTextNoStore(url: string): Promise<string> {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new HttpError(url, res.status);
+  return res.text();
+}
+
+/** 실패하면 fallback을 돌려주고 서버 로그에 남긴다 */
+export async function safe<T>(what: string, fn: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await fn();
+  } catch (err) {
+    logFailure(what, err);
+    return fallback;
+  }
+}

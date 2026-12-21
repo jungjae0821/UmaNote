@@ -1,6 +1,7 @@
 // 픽업 무료 뽑기(주년·설날 등의 "매일 무료 10연", 일부 픽업의 "매일 무료 1회").
 // uma.guide 뽑기 플래너가 일본 클라이언트 마스터 DB(gacha_free_campaign)에서 뽑아 배너마다 붙여 둔 값을 읽는다.
 // 한국서버도 같은 배너에 같은 횟수로 열린다 (2.5주년 2024-12-12 최대 100회, 4주년 2026-06-15 최대 120회로 확인).
+import { DAY_SEC, KST_OFFSET_SEC } from "./dates.ts";
 
 /** freePullType = 하루에 무료로 뽑는 횟수 (1 또는 10). 날짜는 일본서버 타임스탬프(초) */
 export type FreePullCampaign = { freePullType: number; freePullStartDate: number; freePullEndDate: number };
@@ -9,7 +10,7 @@ export type FreePullCampaign = { freePullType: number; freePullStartDate: number
 export type FreePullTable = Record<number, number>;
 
 // 무료 뽑기는 일본 시각 05:00에 하루가 바뀐다
-const gachaDay = (ts: number) => Math.floor((ts + 9 * 3600 - 5 * 3600) / 86_400);
+const gachaDay = (ts: number) => Math.floor((ts + KST_OFFSET_SEC - 5 * 3600) / DAY_SEC);
 
 /**
  * 캠페인마다 무료로 뽑는 날 수 × 하루 횟수를 더한다 (uma.guide 계산과 같다).

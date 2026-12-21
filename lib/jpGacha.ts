@@ -6,6 +6,7 @@
 // 같은 배너는 세 곳의 ID가 같다. 날짜는 umapyoi → 공식 공지 순, 픽업은 gametora를 먼저 쓴다.
 
 import { pickEnd } from "./gachaEnd.ts";
+import { KST_OFFSET_SEC, kstDate } from "./dates.ts";
 
 export type JpLane = "train" | "support";
 
@@ -82,7 +83,6 @@ export function umapyoiPickups(list: UmapyoiGacha[]): UmapyoiGacha[] {
   return list.filter((g) => PICKUP_ID(g.id) && (g.type === REGULAR || SELECT.has(g.type)) && g.start_date < FAR_FUTURE && g.end_date > g.start_date);
 }
 
-const JST = 9 * 3600;
 const html2text = (html: string) =>
   html
     .replace(/<img[^>]*src="([^"]+)"[^>]*>/gi, "\n[[IMG $1]]\n")
@@ -107,14 +107,14 @@ export function parseGachaNotices(news: OfficialNotice[]): OfficialGacha[] {
     if (!/ガチャ/.test(n.title) || !/ピックアップ/.test(n.title) || PAID.test(n.title)) continue;
     const text = html2text(n.message ?? "");
     if (PAID.test(text)) continue;
-    const posted = new Date((n.post_at + JST) * 1000);
+    const posted = kstDate(n.post_at);
     const periods = [...text.matchAll(PERIOD)].map((m) => {
       const [sm, sd, sh, smin, em, ed, eh, emin] = m.slice(1).map(Number);
       let year = posted.getUTCFullYear();
       if (sm < posted.getUTCMonth() + 1 - 6) year += 1;
-      const start = Date.UTC(year, sm - 1, sd, sh, smin) / 1000 - JST;
-      let end = Date.UTC(year, em - 1, ed, eh, emin, emin === 59 ? 59 : 0) / 1000 - JST;
-      if (end < start) end = Date.UTC(year + 1, em - 1, ed, eh, emin, emin === 59 ? 59 : 0) / 1000 - JST;
+      const start = Date.UTC(year, sm - 1, sd, sh, smin) / 1000 - KST_OFFSET_SEC;
+      let end = Date.UTC(year, em - 1, ed, eh, emin, emin === 59 ? 59 : 0) / 1000 - KST_OFFSET_SEC;
+      if (end < start) end = Date.UTC(year + 1, em - 1, ed, eh, emin, emin === 59 ? 59 : 0) / 1000 - KST_OFFSET_SEC;
       return { at: m.index, start, end };
     });
     const banners = [...text.matchAll(/\[\[IMG ([^\]]*gacha_banner_(\d+)\.png[^\]]*)\]\]/g)];

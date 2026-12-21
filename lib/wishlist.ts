@@ -2,6 +2,7 @@
 // 미래시를 열 때마다 최신 일정으로 고쳐 쓴다. "umanote:이름:버전" 규칙
 
 import type { Lane } from "./gametora";
+import { readStoredJson, writeStoredJson } from "./storage.ts";
 
 export const WISH_KEY = "umanote:wish:v1";
 /** 같은 탭 안의 다른 화면에 찜 목록이 바뀌었다고 알린다 */
@@ -80,19 +81,11 @@ export function dropStarted(list: WishBanner[], now: number): WishBanner[] {
 }
 
 export function readWish(): WishBanner[] {
-  try {
-    return parseWish(JSON.parse(localStorage.getItem(WISH_KEY) ?? "null"));
-  } catch {
-    return [];
-  }
+  return readStoredJson(WISH_KEY, parseWish, []);
 }
 
 export function writeWish(list: WishBanner[]) {
-  try {
-    if (list.length > 0) localStorage.setItem(WISH_KEY, JSON.stringify(list));
-    else localStorage.removeItem(WISH_KEY);
-  } catch {
-    // 저장소를 못 쓰면 이번 방문 동안만 기억한다
-  }
+  // 저장소를 못 쓰면 이번 방문 동안만 기억한다
+  writeStoredJson(WISH_KEY, list.length > 0 ? list : null);
   window.dispatchEvent(new Event(WISH_EVENT));
 }

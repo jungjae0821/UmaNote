@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { BgmTrack } from "./bgmTracks";
+import { readStored, writeStored } from "./storage";
 
 // 화면 일부가 잠시 다른 배경음악을 요청한다. 가장 나중의 요청이 이기고, 모두 풀리면 원래 곡으로 돌아간다
 type Listener = (track: BgmTrack | null) => void;
@@ -40,23 +41,14 @@ const muteListeners = new Set<() => void>();
 let muted: boolean | null = null;
 
 export function isBgmMuted() {
-  if (muted === null) {
-    try {
-      muted = localStorage.getItem(MUTED_KEY) === "1";
-    } catch {
-      muted = false;
-    }
-  }
+  if (muted === null) muted = readStored(MUTED_KEY) === "1";
   return muted;
 }
 
 // 버튼을 누른 그 순간에 듣는 쪽이 곧바로 소리를 다시 깨워야 iOS가 막지 않으니 리스너를 동기로 부른다
 export function setBgmMuted(next: boolean) {
   muted = next;
-  try {
-    if (next) localStorage.setItem(MUTED_KEY, "1");
-    else localStorage.removeItem(MUTED_KEY);
-  } catch {}
+  writeStored(MUTED_KEY, next ? "1" : null);
   muteListeners.forEach((l) => l());
 }
 

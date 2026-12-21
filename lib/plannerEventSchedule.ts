@@ -1,5 +1,5 @@
 import type { Income } from "./jewelPlan.ts";
-import { dayFromTimestamp, SERVER_GAP_DAYS } from "./dates.ts";
+import { dayFromIso, dayFromTimestamp, DAY_SEC, SERVER_GAP_DAYS } from "./dates.ts";
 import { latestSheetRow } from "./sheetRewards.ts";
 import { itemRewards, hasRewards, addRewards } from "./rewards.ts";
 import { isEventReward } from "./rewardScope.ts";
@@ -128,12 +128,12 @@ export function plannerRewardIncomes(app: string, source: string): Income[] {
     if (l.type === 1 || !Array.isArray(l.rewards)) continue;
     const byDay = new Map<number, ReturnType<typeof itemRewards>[]>();
     for (const r of l.rewards) {
-      const count = Number(r.count ?? 1), at = Number(l.start_date) + (count - 1) * 86400;
+      const count = Number(r.count ?? 1), at = Number(l.start_date) + (count - 1) * DAY_SEC;
       if (!Number.isInteger(count) || count < 1 || at > Number(l.end_date)) continue;
       byDay.set(count, [...(byDay.get(count) ?? []), itemRewards(slots(r))]);
     }
     for (const [count, rewards] of byDay) {
-      const at = Number(l.start_date) + (count - 1) * 86400;
+      const at = Number(l.start_date) + (count - 1) * DAY_SEC;
       push(`login-${l.id}-${count}`, "login", `${l.title} (${count}일차)`, at, at, addRewards(rewards), undefined, count);
     }
   }
@@ -158,7 +158,7 @@ export function storyScheduleIncomes(stories: StorySchedule[]): Income[] {
 }
 
 type CharacterCard = { char_id: number; release?: string; release_ko?: string; name_ko?: string; name_jp?: string };
-const isoDay = (iso?: string) => Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000);
+const isoDay = (iso?: string) => dayFromIso(String(iso));
 export function characterScheduleIncomes(cards: CharacterCard[]): Income[] {
   const first = new Map<number, { card: CharacterCard; day: number }>();
   for (const card of cards) {
