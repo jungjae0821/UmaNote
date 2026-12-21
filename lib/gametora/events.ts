@@ -140,6 +140,17 @@ type RawStory = {
 type RawRaceName = { name_ja: string; name_ko?: string };
 
 const ground = (g: number) => (g === 2 ? "더트" : "잔디") as "잔디" | "더트";
+/** 챔미·리오히 경기 조건 (잔디 2400m, 도쿄 + 세부 조건) */
+const raceInfo = (r: RawRace) => ({ ground: ground(r.ground), distance: r.distance, track: TRACK_NAME[r.track], ...conditions(r) });
+
+/**
+ * 한국 목록 뒤에, 한국 파일에 아직 없는 일본서버 이벤트를 shift로 옮겨 붙인다. ID는 두 서버가 같다.
+ * ids: 같은 이벤트인지 볼 ID들 (레전드 레이스는 상대별 레이스 ID)
+ */
+function withJp<T>(ko: T[], jp: T[], ids: (e: T) => number[], shift: (e: T) => T & { estimated: true }): (T & { estimated?: boolean })[] {
+  const known = new Set(ko.flatMap(ids));
+  return [...(ko as (T & { estimated?: boolean })[]), ...jp.filter((e) => !ids(e).some((id) => known.has(id))).map(shift)];
+}
 
 /** 일정이 바뀐 일본서버 이벤트를 찾을 때 쓰는 이름표 */
 const eventKey = {
@@ -218,15 +229,9 @@ export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
   const GAP = SERVER_GAP_DAYS * DAY_SEC;
   const shift = <T extends { start: number; end: number }>(e: T): T & { estimated: true } => ({ ...e, start: e.start + GAP, end: e.end + GAP, estimated: true });
   const shiftLegend = (e: RawLegend) => ({ ...shift(e), races: e.races.map((r) => ({ ...r, start: r.start + GAP, end: r.end + GAP })) });
-  const cmIds = new Set(cmKo.map((e) => e.id));
-  const lohIds = new Set(lohKo.map((e) => e.id));
-  const legendIds = new Set(legendKo.flatMap((e) => e.races.map((r) => r.id)));
-  const cm: (RawCm & { estimated?: boolean })[] = [...cmKo, ...cmJp.filter((e) => !cmIds.has(e.id)).map(shift)];
-  const loh: (RawLoh & { estimated?: boolean })[] = [...lohKo, ...lohJp.filter((e) => !lohIds.has(e.id)).map(shift)];
-  const legend: (RawLegend & { estimated?: boolean })[] = [
-    ...legendKo,
-    ...legendJp.filter((e) => !e.races.some((r) => legendIds.has(r.id))).map(shiftLegend),
-  ];
+  const cm = withJp(cmKo, cmJp, (e) => [e.id], shift);
+  const loh = withJp(lohKo, lohJp, (e) => [e.id], shift);
+  const legend = withJp(legendKo, legendJp, (e) => e.races.map((r) => r.id), shiftLegend);
   const raceKo = new Map(races.map((r) => [r.name_ja, r.name_ko]));
   const base = (startTs: number, endTs: number, estimated?: boolean) => ({
     startTs,
@@ -242,7 +247,7 @@ export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
         id: `cm-${e.id}`,
         name: e.name,
         ...base(e.start, e.end, e.estimated),
-        race: { ground: ground(e.race.ground), distance: e.race.distance, track: TRACK_NAME[e.race.track], ...conditions(e.race) },
+        race: raceInfo(e.race),
       }),
     ),
     ...loh.map(
@@ -251,7 +256,7 @@ export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
         id: `loh-${e.id}`,
         name: `리그 오브 히어로즈 #${e.id}`,
         ...base(e.start, e.end, e.estimated),
-        race: { ground: ground(e.race.ground), distance: e.race.distance, track: TRACK_NAME[e.race.track], ...conditions(e.race) },
+        race: raceInfo(e.race),
       }),
     ),
     ...legend.map(
