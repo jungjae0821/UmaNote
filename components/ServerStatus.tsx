@@ -33,11 +33,12 @@ function Server({ name, notice, now }: { name: string; notice: ServerNotice | un
 
 /**
  * 홈 제목 줄 맨 오른쪽의 한국·일본서버 상태. 공식 점검 공지로 판정하며 실제 접속을 확인하지는 않는다.
- * 홈은 1시간 캐시라서 공지는 마운트한 뒤 따로 받고 5분마다 새로 받는다. 점검 중인지는 서버 시각으로 1분마다 다시 판정한다
+ * 첫 화면은 홈을 그릴 때 읽은 공지로 바로 보여 준다. 홈은 1시간 캐시라서 마운트한 뒤 공지를 새로 받아 바꾸고 5분마다 다시 받는다.
+ * 점검 중인지는 서버 시각으로 1분마다 다시 판정한다
  */
-export function ServerStatus() {
-  const now = useNow();
-  const [notices, setNotices] = useState<Partial<ServerNotices>>({});
+export function ServerStatus({ initial, serverNow }: { initial: ServerNotices; serverNow: number }) {
+  const now = useNow() ?? serverNow;
+  const [notices, setNotices] = useState<Partial<ServerNotices>>(initial);
 
   useEffect(() => {
     let alive = true;

@@ -7,6 +7,7 @@ import { ServerStatus } from "@/components/ServerStatus";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
 import { getFreePulls } from "@/lib/freePulls.server";
+import { getServerNotices } from "@/lib/maintenanceStatus.server";
 import { charIcon } from "@/lib/art";
 import { dayFromTimestamp, formatMdTime, todayKr, untilText } from "@/lib/dates";
 import { getUmaVideos, UMA_CHANNEL_URL } from "@/lib/youtube";
@@ -27,12 +28,13 @@ export const revalidate = 3600;
 export default async function Home() {
   const today = todayKr();
   const cards = await getCards();
-  const [banners, events, characters, videos, freePulls] = await Promise.all([
+  const [banners, events, characters, videos, freePulls, serverNotices] = await Promise.all([
     getBanners(cards),
     getEvents(cards),
     getCharacters(),
     getUmaVideos(15),
     getFreePulls(),
+    getServerNotices(),
   ]);
 
   // 진행 중·다음 판정은 화면에서 서버 시각으로 1분마다 다시 한다 (캐시된 페이지라도 끝난 것이 남지 않게).
@@ -174,7 +176,7 @@ export default async function Home() {
       <div className="home-wrap">
         <div className="page-head">
           <h1>진행 중인 컨텐츠</h1>
-          <ServerStatus />
+          <ServerStatus initial={serverNotices} serverNow={now} />
         </div>
 
         <div className="home">
