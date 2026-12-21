@@ -1,4 +1,4 @@
-import { SERVER_GAP_DAYS } from "./dates.ts";
+import { DAY_MS, kstDate, SERVER_GAP_DAYS } from "./dates.ts";
 import type { Income } from "./jewelPlan.ts";
 import type { OperatorNews } from "./operatorNews.ts";
 
@@ -7,7 +7,6 @@ import type { OperatorNews } from "./operatorNews.ts";
 // 다른 이벤트처럼 +476일이 아니라 일본 날짜의 1년 뒤 같은 월·일로 옮긴다.
 
 const G1 = /G[Ⅰ1１]/;
-const DAY_MS = 86_400_000;
 
 /** 일본 날짜(일 번호) → 1년 뒤 같은 월·일의 한국 예상일 */
 export function g1KrDay(jpDay: number): number {
@@ -34,7 +33,7 @@ export function g1NoticeIncomes(news: OperatorNews[]): Income[] {
   const rows = new Map<string, Income>();
   for (const n of news) {
     if (!G1.test(n.title) || !/キャンペーン|ミッション/.test(n.title) || !n.message) continue;
-    const posted = new Date((n.post_at + 9 * 3600) * 1000);
+    const posted = kstDate(n.post_at);
     const year = (month: number) => {
       const diff = month - (posted.getUTCMonth() + 1);
       return posted.getUTCFullYear() + (diff < -6 ? 1 : diff > 6 ? -1 : 0);

@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { dayFromTimestamp, SERVER_GAP_DAYS } from "./dates";
+import { dayFromIso, dayFromTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
 import { logFailure } from "./fetchJson";
 import { load, type GameEvent } from "./gametora";
@@ -114,7 +114,7 @@ export async function getJewelIncomes(): Promise<Income[]> {
   const existing = new Set(snapshot.rows.map((r) => r.id));
   const supplement = supplementalIncomes().filter((r) => !existing.has(r.id));
   const [planner, operator] = await Promise.all([plannerSchedules(), operatorIncomes()]);
-  const checkpoint = Math.floor(Date.parse(snapshot.checkedAt.slice(0, 10)) / 86_400_000);
+  const checkpoint = dayFromIso(snapshot.checkedAt.slice(0, 10));
   // 스냅숏보다 오래된, 목록에 없는 미션 ID는 일부러 이벤트 합계에 접어 넣었다
   const fresh = planner.filter((r) => r.category !== "limited" || existing.has(r.id) || (r.startJp ?? r.startKr - SERVER_GAP_DAYS) >= checkpoint);
   let baseline = mergeIncomes(mergeIncomes(mergeIncomes(catalogIncomes(snapshot.rows as RewardRecord[]), supplement), fresh), operator);

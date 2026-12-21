@@ -1,7 +1,7 @@
 // 사료계산기의 계산 부분. 브라우저·서버 어디서든 쓰도록 외부 호출 없이 숫자만 다룬다.
 // 날짜는 모두 한국서버 예상일(일 번호)이다.
 
-import { dayOfMonth, monthOf, monthStart } from "./dates.ts";
+import { dayOfMonth, DAY_SEC, KST_OFFSET_SEC, monthOf, monthStart } from "./dates.ts";
 import { circleJewels, DAILY_MISSION_JEWELS, MONTHLY, SHOP_MONTHLY, type CircleRank, type JewelPackBuys, type JewelPackSale, type PassPlan, type ShopSource, type TeamClass } from "./calcOptions.ts";
 import { LOGIN_BONUS, mondaysBetween, TEAM_TRIALS_WEEKLY } from "./jewelSources.ts";
 import { addRewards, type Materials, type Rewards } from "./rewards.ts";
@@ -74,7 +74,7 @@ export function jewelPacksBetween(sales: readonly JewelPackSale[], buys: JewelPa
 }
 
 /** 흑우팩 판매가 끝나는 시각(유닉스 초): 마지막 판매일 다음 날 한국시간 05:00 (4:59까지 판매) */
-export const jewelPackEndsAt = (s: Pick<JewelPackSale, "endKr">) => (s.endKr + 1) * 86_400 - 9 * 3600 + 5 * 3600;
+export const jewelPackEndsAt = (s: Pick<JewelPackSale, "endKr">) => (s.endKr + 1) * DAY_SEC - KST_OFFSET_SEC + 5 * 3600;
 
 /** 판매 예정 흑우팩을 판매 시작 몇 달 전부터 보여 줄지 */
 export const JEWEL_PACK_REVEAL_MONTHS = 4;

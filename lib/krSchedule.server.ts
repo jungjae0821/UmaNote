@@ -1,10 +1,10 @@
 import "server-only";
 import { getBoard, todayIso } from "./cafeNotices.server";
+import { dayFromIso, DAY_SEC } from "./dates";
 import { logFailure } from "./fetchJson";
 import { articleText, isSchedulePost, parseSchedule, type ScheduleGacha } from "./krSchedule";
 
 const REVALIDATE = 1800;
-const DAY = 86_400;
 
 export type NoticeSchedule = { gachas: ScheduleGacha[]; url: string }[];
 
@@ -18,13 +18,13 @@ export async function getNoticeSchedule(): Promise<NoticeSchedule> {
     .filter((p) => isSchedulePost(p.title))
     .sort((a, b) => b.dataid - a.dataid)
     .slice(0, 2);
-  const fallbackDay = Math.floor(Date.parse(todayIso()) / 1000 / DAY);
+  const fallbackDay = dayFromIso(todayIso());
   const out = await Promise.all(
     schedule.map(async (p) => {
       try {
         const res = await fetch(p.url, { next: { revalidate: REVALIDATE } });
         if (!res.ok) throw new Error(`${res.status}`);
-        const refDay = p.date ? Math.floor(Date.parse(p.date) / 1000 / DAY) : fallbackDay;
+        const refDay = p.date ? Math.floor(Date.parse(p.date) / 1000 / DAY_SEC) : fallbackDay;
         const gachas = parseSchedule(articleText(await res.text()), refDay);
         if (gachas.length === 0) throw new Error("뽑기 일정을 찾지 못함(본문 형식 변경?)");
         return { gachas, url: p.url };

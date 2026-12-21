@@ -5,18 +5,18 @@ import type { ScopeRule } from "./shopScope.ts";
 import type { Lane, SupportType } from "./gametora.ts";
 import type { StepBonus } from "./stepUp.ts";
 import { jewelPackPrice, type JewelPackSale } from "./calcOptions.ts";
+import { dayFromTimestamp, dayFromYmd, DAY_SEC, kstDate } from "./dates.ts";
 
 export const GAP = 476;
-const DAY = 86_400;
-const UTC9 = 9 * 3600;
 /** 한국서버 출시일. gametora 한국 자료의 상설 가챠 시작일은 이보다 앞선 임시값이다 */
-const KR_LAUNCH = Math.floor(Date.UTC(2022, 5, 20) / 86_400_000);
+const KR_LAUNCH = dayFromYmd(2022, 6, 20);
 export const SHEET = "https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA";
 export const PACKAGE_GID = 1644730112;
 export const noticeUrl = (id: number) => `https://umamusume.jp/news/detail?id=${id}`;
 
-export const dayOfTs = (ts: number) => Math.floor((ts + UTC9) / DAY);
-const dayOfYmd = (y: number, m: number, d: number) => Math.floor(Date.UTC(y, m - 1, d) / (DAY * 1000));
+/** 타임스탬프(초) → 한국 날짜 일 번호. lib/shop.server.ts도 쓴다 */
+export const dayOfTs = dayFromTimestamp;
+const dayOfYmd = dayFromYmd;
 const z2h = (s: string) => s.normalize("NFKC");
 export const ymd = (s: string) => {
   const [y, m, d] = s.split("/").map(Number);
@@ -24,7 +24,7 @@ export const ymd = (s: string) => {
 };
 /** 일본 날짜(YYYY/M/D) → 한국 기준 날짜 글자 (서버 간격 476일을 더한다). 범위 글은 한국 기준으로 보여 준다 */
 const krYmd = (s: string) => {
-  const d = new Date((ymd(s) + GAP) * DAY * 1000);
+  const d = new Date((ymd(s) + GAP) * DAY_SEC * 1000);
   return `${d.getUTCFullYear()}/${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
 };
 
@@ -162,7 +162,7 @@ export function parseSelectNotices(notices: Notice[], known: Record<string, Sele
   const sorted = notices.slice().sort((a, b) => a.id - b.id);
   for (const n of sorted) {
     const t = z2h(n.text);
-    const year = n.postAt ? new Date((n.postAt + UTC9) * 1000).getUTCFullYear() : null;
+    const year = n.postAt ? kstDate(n.postAt).getUTCFullYear() : null;
     const sale = t.match(/販売期間\s*(\d+)\/(\d+)\s*12:00\s*~\s*(\d+)\/(\d+)\s*4:59/);
     for (const m of t.matchAll(/「([\d.]+(?:st|nd|rd|th)) Anniversary (★3|SSR)引換券」で引き換えができる(?:育成ウマ娘|サポートカード)は、(\d{4}\/\d+\/\d+)までに/g)) {
       const key = `${annivKo(m[1])}|${m[2] === "★3" ? "train" : "support"}`;
@@ -277,14 +277,14 @@ export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
   const out: PackPeriod[] = [];
   for (const n of notices) {
     if (!n.postAt) continue;
-    const year = new Date((n.postAt + UTC9) * 1000).getUTCFullYear();
+    const year = kstDate(n.postAt).getUTCFullYear();
     const t = z2h(n.text);
     for (const m of t.matchAll(/([^・\n]*?)\s*(\d+)回限定\s*ジュエル\s*(\d+)個(?!\s*\((?:有償|WebStore))/g)) {
       const rest = t.slice(m.index! + m[0].length, m.index! + m[0].length + 400);
       const p = rest.match(/販売期間\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*12:00\s*~\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*4:59/);
       if (!p) continue;
       const [sy, sm, sd, ey, em, ed] = [p[1], p[2], p[3], p[4], p[5], p[6]].map((x) => (x ? Number(x) : null));
-      const y1 = sy ?? (sm! > new Date((n.postAt + UTC9) * 1000).getUTCMonth() + 3 ? year - 1 : year);
+      const y1 = sy ?? (sm! > kstDate(n.postAt).getUTCMonth() + 3 ? year - 1 : year);
       const y2 = ey ?? (em! < sm! ? y1 + 1 : y1);
       const label = m[1].replace(/^.*販売内容/, "").replace(/^[\s▼]+|\s+$/g, "");
       out.push({ jewels: Number(m[3]), count: Number(m[2]), label, startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });
@@ -560,7 +560,7 @@ export function gachaGroups(list: UmapyoiGacha[]): GachaGroup[] {
 export function krDates(firstId: number, members: number[], startJp: number, endJp: number | null, kr: Map<number, KrSpecial>) {
   const krb = [firstId, ...members].map((id) => kr.get(id)).find(Boolean);
   if (!krb) return { startKr: startJp + GAP, endKr: endJp !== null ? endJp + GAP : null, krConfirmed: false };
-  const endKr = krb.end < 2_000_000_000 && krb.end - krb.start < 10 * 365 * DAY ? dayOfTs(krb.end) : null;
+  const endKr = krb.end < 2_000_000_000 && krb.end - krb.start < 10 * 365 * DAY_SEC ? dayOfTs(krb.end) : null;
   return { startKr: Math.max(dayOfTs(krb.start), KR_LAUNCH), endKr, krConfirmed: true };
 }
 
@@ -607,7 +607,7 @@ export function buildGachaItems(groups: GachaGroup[], notices: Map<number, Notic
         // 시작일 = ★1·★2(R·SR) 범위 기준일(시작일 11:59). 재개최로 umapyoi 날짜가 바뀐 배너도 처음 개최일로 맞춘다
         const startJp = part.lowCutoffJp;
         const period = z2h(notice.text).match(/開催期間\s*\d+\/\d+\s*\d+:\d+\s*~\s*(\d+)\/(\d+)\s*(\d+):(\d+)/);
-        const sd = new Date(startJp * DAY * 1000);
+        const sd = new Date(startJp * DAY_SEC * 1000);
         const endJp = period ? dayOfYmd(Number(period[1]) < sd.getUTCMonth() + 1 ? sd.getUTCFullYear() + 1 : sd.getUTCFullYear(), Number(period[1]), Number(period[2])) : dayOfTs(g0.end_date);
         stepUps.push({
           id: members[0].id,

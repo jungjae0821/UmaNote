@@ -1,9 +1,6 @@
 // 한국 공식 카페의 월간 스케줄 공지("우마무스메 프리티 더비 12월 스케줄")에서 뽑기 일정을 읽어,
 // gametora 한국 일정과 날짜가 다른 배너만 공지 날짜로 고친다. 공지 형식이 바뀌어 못 읽으면 아무것도 고치지 않는다.
-import { dayFromTimestamp } from "./dates.ts";
-
-const DAY = 86_400;
-const UTC9 = 9 * 3600;
+import { dayFromTimestamp, DAY_SEC, KST_OFFSET_SEC } from "./dates.ts";
 
 /** 월간 스케줄 공지 제목: "(수정) 우마무스메 프리티 더비 12월 스케줄" */
 export const isSchedulePost = (title: string) => /\d{1,2}월\s*스케줄/.test(title);
@@ -45,14 +42,14 @@ export function articleText(html: string): string {
 }
 
 /** 한국 시각(년·월·일·시·분) → 유닉스 타임스탬프(초) */
-const krTs = (y: number, m: number, d: number, hh: number, mm: number) => Date.UTC(y, m - 1, d, hh, mm) / 1000 - UTC9;
+const krTs = (y: number, m: number, d: number, hh: number, mm: number) => Date.UTC(y, m - 1, d, hh, mm) / 1000 - KST_OFFSET_SEC;
 
 /** 연도가 없는 "12월 3일"은 공지가 올라온 날(refDay)에 가장 가까운 해로 본다 */
 function yearNear(m: number, d: number, refDay: number): number {
-  const refYear = new Date(refDay * DAY * 1000).getUTCFullYear();
+  const refYear = new Date(refDay * DAY_SEC * 1000).getUTCFullYear();
   let best = refYear;
   for (const y of [refYear - 1, refYear, refYear + 1]) {
-    if (Math.abs(Date.UTC(y, m - 1, d) / 1000 / DAY - refDay) < Math.abs(Date.UTC(best, m - 1, d) / 1000 / DAY - refDay)) best = y;
+    if (Math.abs(Date.UTC(y, m - 1, d) / 1000 / DAY_SEC - refDay) < Math.abs(Date.UTC(best, m - 1, d) / 1000 / DAY_SEC - refDay)) best = y;
   }
   return best;
 }
@@ -129,7 +126,7 @@ type CardLookup = (lane: "train" | "support", id: number) => { title: string; na
 export type ScheduleFix = { id: number; startTs: number; endTs: number; prevStartTs: number; prevEndTs: number };
 
 /** 같은 카드의 복각을 잘못 잡지 않도록, 공지 시작일에서 이만큼 안에 있는 배너만 본다 */
-const MATCH_WINDOW = 45 * DAY;
+const MATCH_WINDOW = 45 * DAY_SEC;
 
 /**
  * 공지 뽑기 묶음과 같은 픽업(★3·SSR 카드 제목+이름)을 가진 배너를 찾아, 시작일이나 종료일이 다르면 고칠 값을 돌려준다.

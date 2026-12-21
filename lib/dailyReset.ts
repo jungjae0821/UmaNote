@@ -1,12 +1,11 @@
 // 보유 쥬얼을 마지막으로 입력한 뒤 지나간 일일 초기화만큼 데일리 미션(과 월정액 일일 지급) 쥬얼을 더한다.
 // 브라우저 저장값만 쓰므로 서버나 DB가 필요 없다. 보상 시트를 끌어오지 않게 calcOptions만 가져온다.
 import { circleJewels, DAILY_MISSION_JEWELS, MONTHLY, type CircleRank } from "./calcOptions.ts";
-import { monthOf, monthStart } from "./dates.ts";
+import { DAY_MS, monthOf, monthStart } from "./dates.ts";
 
 /** 한국서버 일일 초기화 시각 (한국 시간 05:00) */
 export const DAILY_RESET_HOUR = 5;
 
-const DAY_MS = 86_400_000;
 const SHIFT_MS = (9 - DAILY_RESET_HOUR) * 3_600_000;
 
 /** 그 시각(ms)이 속한 게임 날짜 번호. 한국 시간 05:00에 다음 날로 넘어간다 */

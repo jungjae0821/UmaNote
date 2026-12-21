@@ -2,6 +2,7 @@
  * 게임 서버에 실제로 접속해 보는 것은 아니다. "온라인"은 열려 있는 점검 공지가 없다는 뜻이다 */
 
 import { noticeKind, type At, type Schedule } from "./maintenancePush.ts";
+import { dayFromTimestamp, DAY_SEC, kstDate } from "./dates.ts";
 
 export type MaintenanceWindow = {
   /** 유닉스 초 */
@@ -22,7 +23,7 @@ export type ServerNotices = { kr: ServerNotice; jp: ServerNotice; /** 공지를 
 /** 한국서버에서 끝이 정해지지 않은 점검은 시작 뒤 이만큼만 "점검 중"으로 본다 */
 const OPEN_END_LIMIT = 12 * 3600;
 /** 끝 시각이 지나도 완료 표시가 없으면 이만큼은 "종료 미확인"으로 둔다 */
-const OVERDUE_LIMIT = 3 * 86_400;
+const OVERDUE_LIMIT = 3 * DAY_SEC;
 
 const kst = (year: number, a: At) => Math.floor(Date.UTC(year, a.month - 1, a.day, a.hour - 9, a.minute) / 1000);
 
@@ -64,10 +65,10 @@ export function maintenanceWindow(schedule: Schedule | null, postDate: string | 
 }
 
 // 한국과 일본은 시간대가 같아 두 서버 모두 +9로 쓴다
-const local = (ts: number) => new Date((ts + 9 * 3600) * 1000);
+const local = kstDate;
 const hhmm = (ts: number) => local(ts).toISOString().slice(11, 16);
 const md = (ts: number) => `${local(ts).getUTCMonth() + 1}/${local(ts).getUTCDate()}`;
-const dayOf = (ts: number) => Math.floor((ts + 9 * 3600) / 86400);
+const dayOf = dayFromTimestamp;
 const when = (ts: number, now: number) => (dayOf(ts) === dayOf(now) ? hhmm(ts) : `${md(ts)} ${hhmm(ts)}`);
 
 /** maintenance 점검 중 / overdue 끝날 때가 지났는데 종료 공지가 없음 / none 점검 공지 없음 / unknown 공지를 못 읽음 */

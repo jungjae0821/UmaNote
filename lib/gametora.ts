@@ -8,7 +8,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt, supportFullArt } from "./art";
 import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
-import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
+import { dayFromIso as isoDay, dayFromTimestamp, DAY_SEC, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { fetchJson, logFailure } from "./fetchJson";
 import { fixKo, stripBrackets } from "./koName";
 import { namuCardTitle, namuCharName, realKo, voiceNameKo } from "./namuKo";
@@ -125,7 +125,7 @@ type RawSupportCard = {
 
 const SUPPORT_RARITY = ["", "R", "SR", "SSR"];
 
-const dayFromIso = (iso?: string) => (iso ? Math.floor(Date.parse(`${iso}T00:00:00Z`) / 86_400_000) : null);
+const dayFromIso = (iso?: string) => (iso ? isoDay(iso) : null);
 
 /** 카드 목록. 원본 두 파일(약 830KB) 대신 줄인 목록(약 260KB)만 캐시하고, 한 요청 안에서는 한 번만 읽는다 */
 export const getCards = cache((): Promise<Card[]> => safe("gametora 카드", cardsCore, []));
@@ -542,7 +542,7 @@ async function jpProjectedBanners(
   toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => CachedBanner,
   cards: Card[],
 ): Promise<CachedBanner[]> {
-  const gap = SERVER_GAP_DAYS * 86_400;
+  const gap = SERVER_GAP_DAYS * DAY_SEC;
   const known = new Set(kr.map((b) => b.id));
   const merged = await safe("일본서버 가챠 통합 일정", getJpGacha, null);
   const jp: JpBanner[] =
@@ -763,7 +763,7 @@ const eventKey = {
 };
 const NOTICE_EDITION: Record<PlannerEditionKind, string> = { masters: "マスターズチャレンジ", research: "アグネスタキオンの因子研究", exam: "トレーナー技能試験" };
 /** 끝난 지 이만큼 지난 이벤트는 바뀐 일정을 찾지 않는다 */
-const MOVED_KEEP_SEC = 60 * 86_400;
+const MOVED_KEEP_SEC = 60 * DAY_SEC;
 
 /** 일본 공식 공지에서 일정이 바뀐 이벤트 (이벤트 이름표 → 일본서버의 새 기간) */
 const getMovedEvents = unstable_cache(
@@ -828,7 +828,7 @@ export async function getEvents(cards?: Card[]): Promise<GameEvent[]> {
   const story = story0.map((e) => (moved[eventKey.story(e)] ? { ...e, start_ja: moved[eventKey.story(e)].start, end_ja: moved[eventKey.story(e)].end } : e));
   const editions = editions0.map((e) => move(e, `${e.kind}-${e.id}`));
   // 한국 파일에 아직 없는 일본서버 이벤트는 +476일로 옮겨 붙인다. ID는 두 서버가 같다
-  const GAP = SERVER_GAP_DAYS * 86_400;
+  const GAP = SERVER_GAP_DAYS * DAY_SEC;
   const shift = <T extends { start: number; end: number }>(e: T): T & { estimated: true } => ({ ...e, start: e.start + GAP, end: e.end + GAP, estimated: true });
   const shiftLegend = (e: RawLegend) => ({ ...shift(e), races: e.races.map((r) => ({ ...r, start: r.start + GAP, end: r.end + GAP })) });
   const cmIds = new Set(cmKo.map((e) => e.id));
@@ -1005,7 +1005,7 @@ export async function getLegendRivals(raceId: number): Promise<LegendRival[] | u
   const event = koEvent ?? jpEvent;
   if (!event) return undefined;
   // 한국 파일에 아직 없으면 일본서버 날짜 +476일
-  const gap = koEvent ? 0 : SERVER_GAP_DAYS * 86_400;
+  const gap = koEvent ? 0 : SERVER_GAP_DAYS * DAY_SEC;
   const idx = cardIndex(cards);
   return event.races.map((r) => {
     const charId = Math.floor(r.card_id / 100);
