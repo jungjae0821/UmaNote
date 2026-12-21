@@ -1,7 +1,20 @@
+/** 응답 상태 코드를 가진 오류. 404처럼 "자료가 없음"을 오류 로그와 구분하는 데 쓴다 */
+export class HttpError extends Error {
+  url: string;
+  status: number;
+  constructor(url: string, status: number) {
+    super(`${url} ${status}`);
+    this.url = url;
+    this.status = status;
+  }
+}
+
+export const isNotFound = (err: unknown) => err instanceof HttpError && err.status === 404;
+
 /** 외부 API JSON을 Next.js 데이터 캐시에 revalidate초 동안 두고 가져온다 */
 export async function fetchJson<T>(url: string, revalidate: number): Promise<T> {
   const res = await fetch(url, { next: { revalidate } });
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
+  if (!res.ok) throw new HttpError(url, res.status);
   return res.json() as Promise<T>;
 }
 
