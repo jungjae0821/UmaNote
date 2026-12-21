@@ -30,8 +30,8 @@ import { formatRate } from "@/lib/gachaPool";
 import { useWishlist } from "@/lib/useWishlist";
 import { PickupPicker } from "./PickupPicker";
 import { fit } from "@/lib/img";
+import { formatCount as num } from "@/lib/format";
 
-const num = (n: number) => n.toLocaleString("ko-KR");
 const LANE_NAME = { train: "육성", support: "서포트" } as const;
 /** 흑우팩 n회 값: 한국 가격을 아는 크기만 "198,000원"처럼, 모르면 빈 글 */
 const wonOf = (s: JewelPackSale, n: number) => {

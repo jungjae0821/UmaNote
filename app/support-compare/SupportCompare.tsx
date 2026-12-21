@@ -18,6 +18,7 @@ import {
 } from "@/lib/supportCompare";
 import type { TrainingLevel } from "@/lib/trainingValues";
 import { useEffect, useMemo, useState } from "react";
+import { readStoredJson, writeStoredJson } from "@/lib/storage";
 
 export type CompareRow = {
   id: number;
@@ -193,29 +194,32 @@ export function SupportCompare({
 
   // 고른 조건과 비교에 담은 카드는 이 브라우저에 남긴다
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const v = { ...initial, ...(JSON.parse(raw) as Partial<Saved>) };
+    const saved = readStoredJson(
+      KEY,
+      (raw): Saved | null => {
+        if (!raw) return null;
+        const v = { ...initial, ...(raw as Partial<Saved>) };
         if (!scenarios.some((x) => x.key === v.scenario))
           v.scenario = defaultScenario;
         if (!STAT_TYPES.includes(v.facility)) v.facility = "speed";
         v.picks = (Array.isArray(v.picks) ? v.picks : [])
           .filter((p) => byId.has(p.id))
           .slice(0, MAX_PICKS);
-        setS({
+        return {
           scenario: v.scenario,
           level: v.level,
           facility: v.facility,
           picks: v.picks,
-        });
-      }
-    } catch {}
+        };
+      },
+      null,
+    );
+    if (saved) setS(saved);
     setLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (loaded) localStorage.setItem(KEY, JSON.stringify(s));
+    if (loaded) writeStoredJson(KEY, s);
   }, [s, loaded]);
 
   const set = (p: Partial<Saved>) => setS((v) => ({ ...v, ...p }));

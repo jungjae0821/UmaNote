@@ -11,6 +11,8 @@ import { useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 import { fit } from "@/lib/img";
 import { ConfirmReset } from "./ConfirmReset";
+import { readStoredJson, writeStoredJson } from "@/lib/storage";
+import { formatCount as num } from "@/lib/format";
 
 const STORAGE_KEY = "umanote:stepup:v1";
 const RARITY_NAME: Record<Lane, string[]> = { train: ["", "★1", "★2", "★3"], support: ["", "R", "SR", "SSR"] };
@@ -69,26 +71,14 @@ function toRecord(v: unknown, laps: number, ids: Set<number>): Record_ {
   };
 }
 
-function loadAll(): Record<string, unknown> {
-  try {
-    const v: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
-    return isObj(v) ? v : {};
-  } catch {
-    return {};
-  }
-}
+const loadAll = (): Record<string, unknown> => readStoredJson(STORAGE_KEY, (v) => (isObj(v) ? v : {}), {});
 function saveOne(id: number, rec: Record_ | null) {
-  try {
-    const all = loadAll();
-    if (rec) all[id] = rec;
-    else delete all[id];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
-  } catch {
-    // 저장소를 못 쓰면 이번 방문 동안만 기록이 남는다
-  }
+  const all = loadAll();
+  if (rec) all[id] = rec;
+  else delete all[id];
+  // 저장소를 못 쓰면 이번 방문 동안만 기록이 남는다
+  writeStoredJson(STORAGE_KEY, all);
 }
-
-const num = (n: number) => n.toLocaleString("ko-KR");
 
 export function StepUpSimulator({
   banner,

@@ -14,6 +14,7 @@ import "./futures.css";
 import { useNow, useToday } from "@/lib/useToday";
 import { useWishlist } from "@/lib/useWishlist";
 import { readWish, refreshWish, writeWish } from "@/lib/wishlist";
+import { readStoredJson, writeStoredJson } from "@/lib/storage";
 import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 
@@ -23,17 +24,15 @@ type Prefs = { lanes: Lane[] };
 const DEFAULT_PREFS: Prefs = { lanes: [] };
 const ALL_LANES: Lane[] = ["train", "support"];
 
-function readPrefs(): Prefs {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Prefs> | null;
-    if (!v) return DEFAULT_PREFS;
-    const lanes = [...new Set((v.lanes ?? []).filter((l): l is Lane => l === "train" || l === "support"))];
-    // 예전 저장값은 둘 다 켜진 상태가 "전체"였다
-    return { lanes: lanes.length === ALL_LANES.length ? [] : lanes };
-  } catch {
-    return DEFAULT_PREFS;
-  }
+function parsePrefs(raw: unknown): Prefs {
+  const v = raw as Partial<Prefs> | null;
+  if (!v) return DEFAULT_PREFS;
+  const lanes = [...new Set((v.lanes ?? []).filter((l): l is Lane => l === "train" || l === "support"))];
+  // 예전 저장값은 둘 다 켜진 상태가 "전체"였다
+  return { lanes: lanes.length === ALL_LANES.length ? [] : lanes };
 }
+
+const readPrefs = () => readStoredJson(KEY, parsePrefs, DEFAULT_PREFS);
 
 /** 사료계산기 목표로 고를 수 있는 배너 (app/calculator/page.tsx의 targets와 같은 조건) */
 function calculable(b: ViewBanner, today: number): boolean {
@@ -111,11 +110,8 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
   }, [banners]);
   const save = (p: Prefs) => {
     setPrefs(p);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(p));
-    } catch {
-      // 저장소를 못 쓰면 이번 방문 동안만 기억한다
-    }
+    // 저장소를 못 쓰면 이번 방문 동안만 기억한다
+    writeStoredJson(KEY, p);
   };
 
   useEffect(() => {

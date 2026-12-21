@@ -12,6 +12,8 @@ import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./Ga
 import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 import { ConfirmReset } from "./ConfirmReset";
+import { readStoredJson, writeStoredJson } from "@/lib/storage";
+import { formatCount as num } from "@/lib/format";
 
 const STORAGE_KEY = "umanote:sim:v2";
 const JEWELS_PER_PULL = 150;
@@ -77,28 +79,16 @@ function LimitBreak({ total }: { total: number }) {
   );
 }
 
-function load(): Store {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const v: unknown = raw ? JSON.parse(raw) : null;
-    if (!isObject(v)) return {};
-    return Object.fromEntries(Object.entries(v).flatMap(([id, r]) => {
-      const rec = toRecord(r);
-      return rec ? [[id, rec]] : [];
-    }));
-  } catch {
-    return {};
-  }
+function parseStore(v: unknown): Store {
+  if (!isObject(v)) return {};
+  return Object.fromEntries(Object.entries(v).flatMap(([id, r]) => {
+    const rec = toRecord(r);
+    return rec ? [[id, rec]] : [];
+  }));
 }
-function persist(store: Store) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // 저장소를 못 쓰면 이번 방문 동안만 기록이 남는다
-  }
-}
-
-const num = (n: number) => n.toLocaleString("ko-KR");
+const load = (): Store => readStoredJson(STORAGE_KEY, parseStore, {});
+// 저장소를 못 쓰면 이번 방문 동안만 기록이 남는다
+const persist = (store: Store) => writeStoredJson(STORAGE_KEY, store);
 
 export function Simulator({ lane, banner, pool, today: serverToday, switcher }: { lane: Lane; banner: ViewBanner; pool: PoolCard[]; today: number; switcher?: ReactNode }) {
   const today = useToday(serverToday);

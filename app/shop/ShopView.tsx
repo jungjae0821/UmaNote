@@ -11,6 +11,7 @@ import { cardsForRule, type ScopeCard } from "@/lib/shopScope";
 import { useToday } from "@/lib/useToday";
 import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
+import { readStored, writeStored } from "@/lib/storage";
 
 const KEY = "umanote:shop:v1";
 const LANES: { value: Lane; label: string }[] = [
@@ -272,20 +273,14 @@ export function ShopView({ items, cards, today: serverToday }: { items: ShopItem
   const [open, setOpen] = useState<ShopItem | null>(null);
 
   useEffect(() => {
-    try {
-      const v = localStorage.getItem(KEY);
-      if (v === "train" || v === "support") setLane(v);
-    } catch {
-      // 저장소를 못 쓰면 기본 탭
-    }
+    // 저장소를 못 쓰면 기본 탭
+    const v = readStored(KEY);
+    if (v === "train" || v === "support") setLane(v);
   }, []);
   const pick = (l: Lane) => {
     setLane(l);
-    try {
-      localStorage.setItem(KEY, l);
-    } catch {
-      // 이번 방문 동안만 기억한다
-    }
+    // 저장소를 못 쓰면 이번 방문 동안만 기억한다
+    writeStored(KEY, l);
   };
 
   const ofLane = items.filter((i) => i.lane === lane);

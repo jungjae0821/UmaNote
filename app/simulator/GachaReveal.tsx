@@ -9,6 +9,7 @@ import { useBgmOverride, useBgmWarm } from "@/lib/bgm";
 import { BGM } from "@/lib/bgmTracks";
 import "./reveal.css";
 import { fit } from "@/lib/img";
+import { readStored, writeStored } from "@/lib/storage";
 
 const FX_KEY = "umanote:sim:fx";
 /** 카드 공개 타임라인 (초). 문·카드가 한번에 깔린 뒤 첫 장이 열리기까지 잠깐 둔다 */
@@ -55,19 +56,13 @@ export type RevealRun = { key: string | number; cards: PoolCard[]; instant?: boo
 export function useRevealFx() {
   const [on, setOn] = useState(true);
   useEffect(() => {
-    try {
-      if (localStorage.getItem(FX_KEY) === "0") setOn(false);
-    } catch {
-      // 저장소를 못 쓰면 기본값 그대로
-    }
+    // 저장소를 못 쓰면 기본값 그대로
+    if (readStored(FX_KEY) === "0") setOn(false);
   }, []);
   const toggle = useCallback(() => {
     setOn((v) => {
-      try {
-        localStorage.setItem(FX_KEY, v ? "0" : "1");
-      } catch {
-        // 이번 방문 동안만 유지된다
-      }
+      // 저장소를 못 쓰면 이번 방문 동안만 유지된다
+      writeStored(FX_KEY, v ? "0" : "1");
       return !v;
     });
   }, []);

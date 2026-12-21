@@ -11,8 +11,8 @@ import { byStart } from "@/lib/wishlist";
 import { Icon } from "./Icon";
 import { Live } from "./Live";
 import { fit } from "@/lib/img";
+import { formatCount as n } from "@/lib/format";
 
-const n = (v: number) => v.toLocaleString("ko-KR");
 const MAX = 5;
 
 /**

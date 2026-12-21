@@ -14,6 +14,7 @@ import {
 } from "./calcOptions";
 
 import { accrue, accrueCircle, type Accrual, type CircleAccrual } from "./dailyReset";
+import { readStoredJson, writeStoredJson } from "./storage";
 
 const CM_RESULTS: CmResult[] = ["none", "out", "B3", "B2", "B1", "A3", "A2", "A1"];
 
@@ -26,27 +27,25 @@ export type Jewels = { paid: number; free: number };
 export type SavedJewels = Jewels & { savedAt: number };
 
 export function readJewels(): SavedJewels | null {
-  try {
-    const raw = localStorage.getItem(JEWELS_KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw) as Partial<SavedJewels>;
-    if (typeof v.paid !== "number" || typeof v.free !== "number") return null;
-    const j = { paid: count(v.paid), free: count(v.free) };
-    if (typeof v.savedAt === "number" && Number.isFinite(v.savedAt)) return { ...j, savedAt: v.savedAt };
-    // 입력 시각이 없던 예전 저장값은 지금부터 센다
-    return writeJewels(j);
-  } catch {
-    return null;
-  }
+  return readStoredJson(
+    JEWELS_KEY,
+    (raw) => {
+      if (raw === null) return null;
+      const v = raw as Partial<SavedJewels>;
+      if (typeof v.paid !== "number" || typeof v.free !== "number") return null;
+      const j = { paid: count(v.paid), free: count(v.free) };
+      if (typeof v.savedAt === "number" && Number.isFinite(v.savedAt)) return { ...j, savedAt: v.savedAt };
+      // 입력 시각이 없던 예전 저장값은 지금부터 센다
+      return writeJewels(j);
+    },
+    null,
+  );
 }
 
 export function writeJewels(j: Jewels, now = Date.now()): SavedJewels {
   const saved = { paid: j.paid, free: j.free, savedAt: now };
-  try {
-    localStorage.setItem(JEWELS_KEY, JSON.stringify(saved));
-  } catch {
-    // 저장소를 못 쓰면 이번 방문 동안만 남는다
-  }
+  // 저장소를 못 쓰면 이번 방문 동안만 남는다
+  writeStoredJson(JEWELS_KEY, saved);
   return saved;
 }
 
@@ -105,31 +104,30 @@ export const TRAINING_PER_DAY_MAX = 9_999;
 const perDay = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-TRAINING_PER_DAY_MAX, Math.min(TRAINING_PER_DAY_MAX, Math.trunc(v))) : 0);
 
 export function readCalc(): CalcInput {
-  try {
-    const raw = localStorage.getItem(CALC_KEY);
-    if (!raw) return EMPTY_CALC;
-    const v = JSON.parse(raw) as Partial<CalcInput>;
-    return {
-      trainTickets: count(v.trainTickets),
-      supportTickets: count(v.supportTickets),
-      rainbowShards: count(v.rainbowShards),
-      goldShards: count(v.goldShards),
-      monthly: v.monthly === true,
-      trainingPerDay: perDay(v.trainingPerDay),
-      pass: v.pass === "standard" || v.pass === "premium" ? v.pass : "none",
-      shop: Array.isArray(v.shop) ? SHOP_SOURCES.filter((s) => v.shop!.includes(s)) : [],
-      jewelPacks: readPackBuys(v.jewelPacks),
-      teamClass: (count(v.teamClass) <= 6 ? count(v.teamClass) : 0) as TeamClass,
-      circleRank: CIRCLE_RANKS.some((r) => r.id === v.circleRank) ? (v.circleRank as CircleRank) : "",
-      cmLeague: (v.cmLeague === "open" ? "open" : "grade") as CmLeague,
-      cmResult: CM_RESULTS.includes(v.cmResult as CmResult) ? (v.cmResult as CmResult) : "none",
-      lohRank: typeof v.lohRank === "number" && v.lohRank >= -1 && v.lohRank < LOH_RANKS.length ? Math.floor(v.lohRank) : -1,
-      legendRace: v.legendRace === true,
-      plans: readPlans(v),
-    };
-  } catch {
-    return EMPTY_CALC;
-  }
+  return readStoredJson(CALC_KEY, parseCalc, EMPTY_CALC);
+}
+
+function parseCalc(raw: unknown): CalcInput {
+  if (raw === null) return EMPTY_CALC;
+  const v = raw as Partial<CalcInput>;
+  return {
+    trainTickets: count(v.trainTickets),
+    supportTickets: count(v.supportTickets),
+    rainbowShards: count(v.rainbowShards),
+    goldShards: count(v.goldShards),
+    monthly: v.monthly === true,
+    trainingPerDay: perDay(v.trainingPerDay),
+    pass: v.pass === "standard" || v.pass === "premium" ? v.pass : "none",
+    shop: Array.isArray(v.shop) ? SHOP_SOURCES.filter((s) => v.shop!.includes(s)) : [],
+    jewelPacks: readPackBuys(v.jewelPacks),
+    teamClass: (count(v.teamClass) <= 6 ? count(v.teamClass) : 0) as TeamClass,
+    circleRank: CIRCLE_RANKS.some((r) => r.id === v.circleRank) ? (v.circleRank as CircleRank) : "",
+    cmLeague: (v.cmLeague === "open" ? "open" : "grade") as CmLeague,
+    cmResult: CM_RESULTS.includes(v.cmResult as CmResult) ? (v.cmResult as CmResult) : "none",
+    lohRank: typeof v.lohRank === "number" && v.lohRank >= -1 && v.lohRank < LOH_RANKS.length ? Math.floor(v.lohRank) : -1,
+    legendRace: v.legendRace === true,
+    plans: readPlans(v),
+  };
 }
 
 function readPackBuys(v: unknown): JewelPackBuys {
@@ -154,11 +152,8 @@ function readPlans(v: Partial<CalcInput> & { targetId?: unknown }): PullPlan[] {
 }
 
 export function writeCalc(c: CalcInput) {
-  try {
-    localStorage.setItem(CALC_KEY, JSON.stringify(c));
-  } catch {
-    // 저장소를 못 쓰면 이번 방문 동안만 남는다
-  }
+  // 저장소를 못 쓰면 이번 방문 동안만 남는다
+  writeStoredJson(CALC_KEY, c);
 }
 
 // 사료계산기가 마지막으로 계산한 결과. 홈의 "내 쥬얼"이 읽는다
@@ -178,25 +173,20 @@ export type CalcSummary = {
 export type PlanSummary = { id: number; jewels: number; pulls: number };
 
 export function readSummary(): CalcSummary | null {
-  try {
-    const raw = localStorage.getItem(SUMMARY_KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw) as Partial<CalcSummary>;
-    if (typeof v.targetName !== "string" || typeof v.targetDay !== "number" || typeof v.jewels !== "number" || typeof v.pulls !== "number") return null;
-    const plans = Array.isArray(v.plans)
-      ? v.plans.filter((p): p is PlanSummary => !!p && typeof p.id === "number" && typeof p.jewels === "number" && typeof p.pulls === "number")
-      : undefined;
-    return { targetName: v.targetName, targetDay: v.targetDay, jewels: v.jewels, pulls: v.pulls, plans };
-  } catch {
-    return null;
-  }
+  return readStoredJson(SUMMARY_KEY, parseSummary, null);
+}
+
+function parseSummary(raw: unknown): CalcSummary | null {
+  if (raw === null) return null;
+  const v = raw as Partial<CalcSummary>;
+  if (typeof v.targetName !== "string" || typeof v.targetDay !== "number" || typeof v.jewels !== "number" || typeof v.pulls !== "number") return null;
+  const plans = Array.isArray(v.plans)
+    ? v.plans.filter((p): p is PlanSummary => !!p && typeof p.id === "number" && typeof p.jewels === "number" && typeof p.pulls === "number")
+    : undefined;
+  return { targetName: v.targetName, targetDay: v.targetDay, jewels: v.jewels, pulls: v.pulls, plans };
 }
 
 export function writeSummary(s: CalcSummary | null) {
-  try {
-    if (s) localStorage.setItem(SUMMARY_KEY, JSON.stringify(s));
-    else localStorage.removeItem(SUMMARY_KEY);
-  } catch {
-    // 저장소를 못 쓰면 홈 요약만 빠진다
-  }
+  // 저장소를 못 쓰면 홈 요약만 빠진다
+  writeStoredJson(SUMMARY_KEY, s);
 }
