@@ -9,7 +9,8 @@ import { cache } from "react";
 import { bannerArt, EDITION_BANNER, jpBannerArt, outfitArt, storyEventArt, supportArt, supportFullArt } from "./art";
 import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
 import { dayFromIso as isoDay, dayFromTimestamp, DAY_SEC, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
-import { fetchJson, logFailure } from "./fetchJson";
+import { fetchJson, fetchJsonNoStore, safe } from "./fetchJson";
+import { fetchManifest, gametoraFileUrl } from "./gametoraFiles";
 import { fixKo, stripBrackets } from "./koName";
 import { namuCardTitle, namuCharName, realKo, voiceNameKo } from "./namuKo";
 import { storyNameKo } from "./storyNameKo";
@@ -22,22 +23,12 @@ import { getNoticeSchedule } from "./krSchedule.server";
 import sheetRewards from "./data/sheetRewards.json";
 import eventBanners from "./data/eventBanners.json";
 
-const BASE = "https://gametora.com/data";
 const REVALIDATE = 21_600; // GameTora 6시간
 const PLANNER_REVALIDATE = DAILY_REFRESH_SECONDS;
 
-type Manifest = Record<string, string>;
-
-async function manifest(): Promise<Manifest> {
-  return fetchJson<Manifest>(`${BASE}/manifests/umamusume.json`, REVALIDATE);
-}
-
-/** 현재 해시가 붙은 데이터 파일 주소 */
+/** 현재 해시가 붙은 데이터 파일 주소 (manifest는 6시간 캐시) */
 export async function dataUrl(key: string): Promise<string> {
-  const m = await manifest();
-  const hash = m[key];
-  if (!hash) throw new Error(`manifest에 ${key} 없음`);
-  return `${BASE}/umamusume/${key}.${hash}.json`;
+  return gametoraFileUrl(await fetchManifest(REVALIDATE), key);
 }
 
 export async function load<T>(key: string): Promise<T> {
@@ -47,24 +38,7 @@ export async function load<T>(key: string): Promise<T> {
 // 원본 파일(수백 KB)을 데이터 캐시에 두면 페이지를 그릴 때마다 통째로 읽어 Vercel Runtime Cache 읽기 한도를 넘긴다.
 // 카드·배너는 원본을 캐시 없이 받아 화면에 필요한 만큼 줄인 결과만 unstable_cache에 둔다
 async function loadFresh<T>(key: string): Promise<T> {
-  const m = await fetch(`${BASE}/manifests/umamusume.json`, { cache: "no-store" }).then((r) => {
-    if (!r.ok) throw new Error(`gametora manifest ${r.status}`);
-    return r.json() as Promise<Manifest>;
-  });
-  if (!m[key]) throw new Error(`manifest에 ${key} 없음`);
-  const res = await fetch(`${BASE}/umamusume/${key}.${m[key]}.json`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`gametora ${key} ${res.status}`);
-  return res.json() as Promise<T>;
-}
-
-/** 실패하면 fallback을 돌려주고 서버 로그에 남긴다 */
-async function safe<T>(what: string, fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await fn();
-  } catch (err) {
-    logFailure(what, err);
-    return fallback;
-  }
+  return fetchJsonNoStore<T>(gametoraFileUrl(await fetchManifest(), key));
 }
 
 // ── 카드 ─────────────────────────────────────────────
@@ -357,12 +331,7 @@ const checkImages = unstable_cache(
 /** 아직 안 올라온 이미지가 있어서 있는지 확인한다 (하루 캐시). 확인이 실패하면 모두 없는 것으로 본다 */
 async function existingImages(urls: string[]): Promise<Set<string>> {
   if (urls.length === 0) return new Set();
-  try {
-    return new Set(await checkImages([...new Set(urls)].sort()));
-  } catch (e) {
-    logFailure("gametora 이미지 확인", e);
-    return new Set();
-  }
+  return safe("gametora 이미지 확인", async () => new Set(await checkImages([...new Set(urls)].sort())), new Set<string>());
 }
 
 const OFFICIAL_IMG = "https://prd-info-umamusume.akamaized.net/";

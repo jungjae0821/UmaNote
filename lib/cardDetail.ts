@@ -3,7 +3,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { skillArt } from "./art";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
 import { fixKo } from "./koName";
 import { KANA, namuSkill, norm, realKo } from "./namuKo";
 import { dataUrl, load, type Lane } from "./gametora";
@@ -39,9 +39,7 @@ let skillsCache: { at: number; data: Promise<Map<number, Skill>> } | null = null
 // fetch를 unstable_cache 안에서 해야 상세 페이지가 요청마다 새로 그려지지 않는다
 const rawSkills = unstable_cache(
   async (): Promise<RawSkill[]> => {
-    const res = await fetch(await dataUrl("skills"), { cache: "no-store" });
-    if (!res.ok) throw new Error(`skills ${res.status}`);
-    const raw = (await res.json()) as RawSkill[];
+    const raw = await fetchJsonNoStore<RawSkill[]>(await dataUrl("skills"));
     return raw.map(({ id, iconid, rarity, name_ko, desc_ko, jpname, jpdesc }) => ({ id, iconid, rarity, name_ko, desc_ko, jpname, jpdesc }));
   },
   ["gametora-skills-v1"],
@@ -122,11 +120,7 @@ type RawCharacterCard = {
 type RawEvolution = { old: number; new: number; servers?: string[] };
 type RawCardEvolutions = { card_id?: number; evolutions: RawEvolution[] };
 
-const loadEvolutions = () =>
-  load<RawCardEvolutions[]>("evolutions").catch((err): RawCardEvolutions[] => {
-    logFailure("gametora 스킬 진화", err);
-    return [];
-  });
+const loadEvolutions = () => safe("gametora 스킬 진화", () => load<RawCardEvolutions[]>("evolutions"), [] as RawCardEvolutions[]);
 
 /** 한국서버에 나온 카드는 한국서버에 열린 진화만. 일본서버에만 먼저 추가된 진화가 섞이지 않게 한다 */
 const openEvolutions = (c: RawCharacterCard, all: RawCardEvolutions[]) =>

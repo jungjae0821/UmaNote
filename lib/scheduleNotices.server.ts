@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure } from "./fetchJson";
 import { isEndUndecided, OUTAGE_NOTICE } from "./gachaEnd";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import type { OfficialNotice, UmapyoiGacha } from "./jpGacha";
@@ -16,11 +16,7 @@ const PLACEHOLDER_END = 2_000_000_000;
 const MAX_EXTRA = 16;
 
 // 태그로 한꺼번에 비우기 때문에 안쪽 요청은 따로 캐시하지 않는다
-async function json<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) throw new Error(`${url} ${res.status}`);
-  return res.json() as Promise<T>;
-}
+const json = fetchJsonNoStore;
 
 /** 최근 공식 공지 96개와, 거기 없더라도 꼭 봐야 하는 공지 */
 export async function scheduleNews(extra: number[] = []): Promise<OfficialNotice[]> {

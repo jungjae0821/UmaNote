@@ -2,7 +2,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, fetchTextNoStore, logFailure } from "./fetchJson";
 import { dataUrl, load, type SupportType } from "./gametora";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import {
@@ -43,12 +43,7 @@ export const getCompareCards = unstable_cache(
   async (): Promise<CompareCard[]> => {
     try {
       const [raw, defs] = await Promise.all([
-        fetch(await dataUrl("support-cards"), { cache: "no-store" }).then(
-          (r) => {
-            if (!r.ok) throw new Error(`support-cards ${r.status}`);
-            return r.json() as Promise<RawSupportCard[]>;
-          },
-        ),
+        fetchJsonNoStore<RawSupportCard[]>(await dataUrl("support-cards")),
         load<RawEffect[]>("support_effects"),
       ]);
       const known = new Set(defs.map((d) => d.id));
@@ -103,9 +98,7 @@ export type CompareScenario = {
 
 /** 시나리오 페이지(__NEXT_DATA__)의 기본 훈련 수치 표. 변형(UAF 스피어·파이트·프리 등)마다 Lv1~5 */
 async function pageTrainingValues(urlName: string, id: number): Promise<Record<string, TrainingLevel[]>> {
-  const res = await fetch(`https://gametora.com/umamusume/${urlName}`, { cache: "no-store" });
-  if (!res.ok) throw new Error(`gametora ${urlName} ${res.status}`);
-  const html = await res.text();
+  const html = await fetchTextNoStore(`https://gametora.com/umamusume/${urlName}`);
   const json = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
   if (!json) throw new Error(`gametora ${urlName} __NEXT_DATA__ 없음`);
   const embed = JSON.parse(json)?.props?.pageProps?.embedData ?? {};
@@ -126,10 +119,7 @@ export const getCompareScenarios = unstable_cache(
     const known = TRAINING_SCENARIOS.map((t) => ({ key: t.key, name: t.name, scenarioId: t.scenarioId, values: t.values }));
     let raw: RawScenario[];
     try {
-      raw = await fetch(await dataUrl("scenarios"), { cache: "no-store" }).then((r) => {
-        if (!r.ok) throw new Error(`scenarios ${r.status}`);
-        return r.json() as Promise<RawScenario[]>;
-      });
+      raw = await fetchJsonNoStore<RawScenario[]>(await dataUrl("scenarios"));
     } catch (err) {
       logFailure("gametora 시나리오", err);
       return known.map(({ scenarioId: _, ...t }) => ({ ...t, startTs: null }));

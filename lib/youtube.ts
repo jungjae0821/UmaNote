@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import krIntroVideos from "./data/krIntroVideos.json";
 import victoryShorts from "./data/victoryShorts.json";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, fetchTextNoStore, logFailure } from "./fetchJson";
 import { dataUrl } from "./gametora";
 import { matchVictoryShorts, type OutfitCard } from "./victoryShorts";
 import { DHEE_SHORTS_FEED, introName, KR_INTRO_FEED, normName, parseYoutubeFeed, type Video } from "./youtubeFeed";
@@ -46,14 +46,9 @@ const victoryShortsSnapshot = (victoryShorts as { videos: Record<string, string>
 
 const newVictoryShorts = unstable_cache(
   async (): Promise<Record<number, string>> => {
-    const res = await fetch(DHEE_SHORTS_FEED, { cache: "no-store" });
-    if (!res.ok) throw new Error(`youtube feed ${res.status}`);
-    const shorts = parseYoutubeFeed(await res.text());
+    const shorts = parseYoutubeFeed(await fetchTextNoStore(DHEE_SHORTS_FEED));
     if (!shorts.some((s) => /Victory Pose/i.test(s.title))) return {};
-    const cards = await fetch(await dataUrl("character-cards"), { cache: "no-store" }).then((r) => {
-      if (!r.ok) throw new Error(`gametora character-cards ${r.status}`);
-      return r.json() as Promise<OutfitCard[]>;
-    });
+    const cards = await fetchJsonNoStore<OutfitCard[]>(await dataUrl("character-cards"));
     return matchVictoryShorts(shorts, cards);
   },
   ["victory-shorts-feed"],

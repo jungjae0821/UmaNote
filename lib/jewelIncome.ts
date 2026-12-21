@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { dayFromIso, dayFromTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
-import { logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
 import { load, type GameEvent } from "./gametora";
 import type { Income } from "./jewelPlan";
 import { giftIncomes, type Scheduled } from "./jewelSources";
@@ -26,21 +26,15 @@ type Mission = { id: number; itemId: number; itemNumber: number; originalText?: 
 type Group = { eventId?: number; eventOriginal?: string; startDate?: number; endDate?: number; missions: Mission[] };
 const EXCLUDED = /シンデレラグレイ|Cinderella Gray|신데렐라 그레이/i;
 
-const plannerSchedules = unstable_cache(async (): Promise<Income[]> => {
-  try {
-    const { app, source } = await fetchPlannerModules();
-    return plannerRewardIncomes(app, source);
-  } catch (err) { logFailure("일본 이벤트 개최 일정 (기존 일정 사용)", err); return []; }
-}, ["sheet-planner-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+const plannerSchedules = unstable_cache(async (): Promise<Income[]> => safe("일본 이벤트 개최 일정 (기존 일정 사용)", async () => {
+  const { app, source } = await fetchPlannerModules();
+  return plannerRewardIncomes(app, source);
+}, []), ["sheet-planner-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 
 const operatorIncomes = unstable_cache(async (): Promise<Income[]> => {
   try {
     const base = "https://umapyoi.net/api/v1/news";
-    const json = async <T,>(url: string): Promise<T> => {
-      const response = await fetch(url, { cache: "no-store" });
-      if (!response.ok) throw Error(`Operator news ${response.status}`);
-      return response.json();
-    };
+    const json = fetchJsonNoStore;
     // Re-read recent notices for amendments, and every newly published ID since the snapshot.
     const [ids, ...pages] = await Promise.all([json<number[]>(base), json<OperatorNews[]>(`${base}/latest/32/0`), json<OperatorNews[]>(`${base}/latest/32/32`)]);
     const news = pages.flat(), seen = new Set(news.map(r => r.announce_id));
@@ -123,14 +117,8 @@ export async function getJewelIncomes(): Promise<Income[]> {
     const names = new Map(items.map((i) => [i.id, i.name_ko ?? i.name_jp]));
     const [results, stories, cards] = await Promise.all([
       Promise.allSettled(MISSION_KEYS.map((key) => load<Group[] | Group>(key))),
-      load<StorySchedule[]>("events/story-events").catch((err) => {
-        logFailure("스토리 이벤트 일정", err);
-        return [] as StorySchedule[];
-      }),
-      load<Parameters<typeof characterScheduleIncomes>[0]>("character-cards").catch((err) => {
-        logFailure("신캐 스토리 일정", err);
-        return [];
-      }),
+      safe("스토리 이벤트 일정", () => load<StorySchedule[]>("events/story-events"), [] as StorySchedule[]),
+      safe("신캐 스토리 일정", () => load<Parameters<typeof characterScheduleIncomes>[0]>("character-cards"), []),
     ]);
     const byId = new Map(stories.map((s) => [`story-${s.id}`, s]));
     baseline = baseline.map((r) => {
