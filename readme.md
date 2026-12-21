@@ -453,6 +453,7 @@ npm run dev
 | `npm run build` | 프로덕션 빌드 |
 | `npm start` | 빌드 결과 실행 (포트 5640) |
 | `npm run typecheck` | 타입 검사 (`tsc --noEmit`) |
+| `npm run lint` | React hooks 규칙 검사 (`eslint.config.mjs`). 빌드는 lint 결과로 멈추지 않는다 |
 | `npm test` | 단위 테스트 (`tests/*.test.mts`, Node 내장 테스트 러너) |
 | `npm run smoke` | 띄워 둔 서버에 주요 화면·상세·API를 요청해 응답 코드와 제목만 확인 (기본 `localhost:5640`, `npm run smoke -- <주소>`로 다른 서버) |
 | `npm run check` | 외부 자료·새 빌드·운영 사이트·스냅샷 갱신을 한 번에 점검 ([자동 점검과 수정](#자동-점검과-수정)) |
@@ -469,7 +470,7 @@ npm run dev
 
 ### 검증
 
-- `npm run typecheck`와 `npm test`로 검증하고, 배포 전 `npm run build`로 빌드를 확인합니다.
+- `npm run typecheck`·`npm run lint`·`npm test`로 검증하고, 배포 전 `npm run build`로 빌드를 확인합니다.
 - 테스트 범위: 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 추가 시트 보상, GⅠ 캠페인, 사료 계획·목표 픽업·일일 초기화, 픽업 무료 뽑기, 일본 가챠 일정 병합, 가챠 추첨, 셀렉트 스텝업, 패키지 생성·흑우팩, 출시 상태, 카페 공지 파싱·스케줄 대조, 점검 알림·한국·일본서버 상태, 픽업 확률, 찜 목록, 데이터 옮기기, 서포트 비교, 승리 포즈 쇼츠 짝짓기.
 
 ## 스냅샷 자동 갱신
@@ -527,10 +528,10 @@ app/
     [id]/LegendRivals.tsx 레전드 레이스 상대별 일정
     [id]/MastersRaces.tsx 마스터즈 챌린지 경기·상대
     [id]/CmPicks.tsx      챔미 GameWith 추천
-  characters/           도감 목록 CharactersView, [id] 카드 상세·없는 카드 화면
+  characters/           도감 목록 CharactersView, [id] 카드 상세(page, 능력치·스킬 CardSections, 준비 중 카드 PendingDetail, 영상 고르기 cardVideo)·없는 카드 화면
   shop/                 패키지 ShopView
   birthdays/            생일달력 BirthdaysView
-  calculator/           사료계산기 Calculator, 픽업 고르기 창 PickupPicker
+  calculator/           사료계산기 Calculator(상태·계산), 입력 칸 fields, 결과 CalcResult, 공통 표시 글 labels, 픽업 고르기 창 PickupPicker
   simulator/            가챠 시뮬레이터
     SimulatorScreen.tsx   일반 배너 화면 (기본 배너 시각 판정)
     Simulator.tsx         단차·10연차·천장·기록
@@ -571,6 +572,8 @@ components/
 lib/
   dates.ts, dailyReset.ts, serverClock.ts, useToday.ts  날짜(일 번호, UTC+9)·05:00 초기화·서버 시계
   gametora.ts, umapyoi.ts, art.ts, cardDetail.ts, bannerView.ts  카드·배너·이벤트·프로필·일러스트
+  gametora/             gametora.ts의 구역별 구현 (core 파일 읽기·이미지 확인, cards, banners, events, courses)
+  gametoraFiles.ts      gametora manifest와 해시 붙은 데이터 파일 주소
   jpGacha.ts, jpGacha.server.ts  일본서버 가챠 일정 병합과 캐시
   krSchedule.ts, krSchedule.server.ts  한국 카페 스케줄 공지 대조
   release.ts            한국 출시 상태 (예정·신규·출시)
@@ -584,6 +587,7 @@ lib/
   plannerSource.ts, plannerEventSchedule.ts  uma.guide 모듈 읽기 (데이터 리터럴만)
   freePulls.ts, freePulls.server.ts  픽업 무료 뽑기
   shop.ts, shop.server.ts, shopBuild.ts, shopScope.ts  패키지 스냅샷·자동 갱신·생성 규칙·카드 범위
+  shopBuild/            shopBuild.ts의 구역별 구현 (common, select, jewelPacks, tickets, gacha)
   supportCompare.ts, supportCompare.server.ts, trainingValues.ts  서포트 비교 계산·데이터·시나리오 훈련 수치
   wishlist.ts, useWishlist.ts  찜한 픽업
   transfer.ts, transfer.server.ts  데이터 옮기기
@@ -593,7 +597,8 @@ lib/
   youtube.ts, youtubeFeed.ts, victoryShorts.ts  유튜브 RSS·쇼츠 짝짓기
   sfx.ts, bgm.ts, bgmTracks.ts  효과음·배경음악
   img.ts, site.ts, navState.ts, shine.ts  그림 줄이기·사이트 주소·사이드바 접힘·빛 쓸기
-  birthdays.ts, search.ts, fetchJson.ts, cacheTags.ts  생일·검색·캐시 호출·캐시 태그
+  birthdays.ts, search.ts, fetchJson.ts, cacheTags.ts  생일·검색·외부 자료 받기(캐시·캐시 없음·실패 시 대체 값)·캐시 태그
+  storage.ts, format.ts  브라우저 저장소 읽기·쓰기, 숫자 표시
 lib/data/               출처를 보존한 스냅샷
   rewards.json, eventMaster.json, operatorRewards.json, sheetRewards.json  보상
   shop.json             패키지·셀렉트 스텝업·흑우팩
@@ -603,7 +608,7 @@ lib/data/               출처를 보존한 스냅샷
 scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs), 스모크 검사(smoke.mjs), 파비콘·폰트 조각·공유 이미지 만들기
 scripts/oracle/         오라클 서버의 스냅샷 자동 갱신 작업
 public/                 아이콘, 공유 이미지, 서비스 워커(sw.js), 사이드바 메뉴 그림(nav/), 가챠 게이트·등급 테두리(gacha/), 배경음악(bgm/), 효과음(sfx/), 웹폰트 조각(fonts/), 이벤트 이미지(images/events/)
-tests/                  단위 테스트 25개 파일
+tests/                  단위 테스트 37개 파일
 .claude/launch.json     로컬 미리보기 서버 설정
 DESIGN.md               디자인 시스템
 PRODUCT.md              제품 정의
