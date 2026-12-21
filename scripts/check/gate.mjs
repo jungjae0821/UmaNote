@@ -1,4 +1,4 @@
-// 자동 수정 PR을 사람 확인 없이 머지해도 되는지 변경 내용만 보고 가린다. 하나라도 걸리면 PR만 열어 둔다.
+// 자동 수정 PR에서 사람이 따로 봐야 할 변경을 골라 낸다. 결과는 PR 본문에 적는 참고용이며 머지를 막지 않는다(AUTOFIX.md 4).
 // 수정한 브랜치가 이 파일을 바꿔 통과하지 못하게, 반드시 main에 있는 것을 꺼내 쓴다:
 //   git show origin/main:scripts/check/gate.mjs > /tmp/gate.mjs && node /tmp/gate.mjs
 // 자동 머지한 PR을 되돌릴 때: node /tmp/gate.mjs --revert <머지 커밋>
