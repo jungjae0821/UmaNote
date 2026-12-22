@@ -51,7 +51,7 @@ export const getExtendedGachaEnds = unstable_cache(
     const news = await scheduleNews(gachas.flatMap((g) => (g.announce !== null ? [g.announce] : [])));
     return extendedGachaEnds(news, gachas);
   },
-  ["jp-gacha-extended-v1"],
+  ["jp-gacha-extended-v2"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );
