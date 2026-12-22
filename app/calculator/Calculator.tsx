@@ -64,6 +64,8 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   const [picking, setPicking] = useState(false);
   const today = useToday(serverToday);
   const serverNow = useNow();
+  // 저장값 읽기와 ?add= 처리는 처음 열 때 한 번만 하므로, 그때의 목록과 날짜를 붙잡아 둔다
+  const [initial] = useState(() => ({ allTargets, serverToday }));
 
   useEffect(() => {
     let calc = readCalc();
@@ -71,7 +73,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     const params = new URLSearchParams(window.location.search);
     const add = Number(params.get("add"));
     if (params.has("add")) {
-      const target = allTargets.find((g) => g.id === add && g.end >= serverToday);
+      const target = initial.allTargets.find((g) => g.id === add && g.end >= initial.serverToday);
       if (target && !calc.plans.some((pp) => pp.id === add)) {
         calc = { ...calc, plans: [...calc.plans, { id: add, pulls: DEFAULT_PLAN_PULLS }] };
         writeCalc(calc);
@@ -88,7 +90,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     // 열어 둔 채 05:00을 넘겨도 데일리가 더해지게 1분마다 시각을 갱신한다
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [initial]);
 
   const owned = saved ? currentJewels(saved, form, now) : { paid: 0, free: 0, accrual: { days: 0, jewels: 0 }, circle: { months: 0, jewels: 0 } };
   // 입력한 게임 날짜 안이면 오늘 데일리는 입력값에 들어 있으므로 앞으로 받을 몫에서 뺀다

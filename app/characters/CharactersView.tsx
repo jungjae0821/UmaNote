@@ -1,7 +1,7 @@
 "use client";
 
 import { HoverLink } from "@/components/HoverLink";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { skillArt } from "@/lib/art";
@@ -139,7 +139,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   }, []);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  const isUpcoming = (c: ListCard) => c.releaseAt === null || now < c.releaseAt;
+  const isUpcoming = useCallback((c: ListCard) => c.releaseAt === null || now < c.releaseAt, [now]);
   const isNew = (c: ListCard) => !isUpcoming(c) && c.newUntil !== null && now <= c.newUntil;
 
   // 탭에 조건에 맞는 장수를 적으므로 두 종류를 함께 거른다. 한쪽에만 있는 조건은 그쪽 카드에만 건다
@@ -157,7 +157,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
       if (!skills.every((s) => s.cards[cardKey(c)])) return false;
       return true;
     });
-  }, [cards, f, query, skills, now]);
+  }, [cards, f, query, skills, isUpcoming]);
 
   const list = useMemo(() => {
     return matched.filter((c) => c.lane === lane).sort((a, b) =>
@@ -166,7 +166,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
         : // 미출시 카드는 일정이 잡혀 있어도 맨 뒤로
           (isUpcoming(b) ? -Infinity : (b.releaseKr as number)) - (isUpcoming(a) ? -Infinity : (a.releaseKr as number)) || b.id - a.id,
     );
-  }, [matched, lane, sort, now]);
+  }, [matched, lane, sort, isUpcoming]);
 
   const RARITY_LABEL = lane === "support" ? ["", "R", "SR", "SSR"] : ["", "★1", "★2", "★3"];
   const active = JSON.stringify(f) !== JSON.stringify(EMPTY);
