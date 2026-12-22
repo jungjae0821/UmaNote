@@ -57,6 +57,9 @@ function readPeriod(line: string, postAt: number): NoticePeriod | null {
 /** 개최 기간이 아닌 기간들의 이름표 */
 const OTHER_PERIOD = /発生|受け?取|販売|登録|選択|集計|編成|マッチング|受付|解放|再開催|対象ガチャ|変更前|延長前|使用|交換|強化期間|スクラッチ|購入/;
 
+/** 기간 앞에 끼는 고침 안내: 【12/22 18:00追記】, ○○の開催期間を延長しました。 */
+const EDIT_NOTE = /^【[^】]*(?:追記|更新)】$|延長(?:いた)?しました。?$/;
+
 /** 「開催期間」 아래의 기간들. 이름이 적힌 줄이 있으면 함께 준다 */
 export function openingPeriods(n: OfficialNotice): { name: string | null; start: number; end: number }[] {
   const lines = toLines(n.message ?? "");
@@ -73,7 +76,7 @@ export function openingPeriods(n: OfficialNotice): { name: string | null; start:
     if (/期間$/.test(line) && line.length <= 40) {
       open = /開催期間$/.test(line) && !OTHER_PERIOD.test(line);
       name = null;
-    } else if (open) {
+    } else if (open && !EDIT_NOTE.test(line)) {
       // 기간 바로 앞의 가챠 이름 (여러 가챠를 한 공지에 알릴 때). 그 밖의 글이 나오면 기간 부분이 끝난 것이다
       if (/ガチャ」?$/.test(line) && line.length <= 60) name = line.replace(/^[・■\s]+/, "");
       else open = false;
@@ -102,6 +105,8 @@ function gachaNames(n: OfficialNotice, lane: "train" | "support"): Set<string> {
 const NOT_CHANGE = /ぱかライブ|発表|EVENT|イベント出展|グッズ|不具合について/;
 /** 이름 줄과 기간 줄 사이에 낄 수 있는 다른 글의 줄 수 (「延長前」「開催期間」 같은 이름표와 날짜는 세지 않는다) */
 const MAX_GAP = 3;
+/** 날짜만 적힌 줄. 이 날짜가 제목이고 가챠 이름이 그 아래에 이어질 수 있다 */
+const DATE_ONLY = new RegExp(`^[・■▼●◆]?\\s*${DATE}\\s*まで$`);
 
 type Change = NoticePeriod & { names: string[]; postAt: number };
 
@@ -118,6 +123,8 @@ export function scheduleChanges(n: OfficialNotice): Change[] {
   let gap = 0;
   let before = false;
   let other = false;
+  // 날짜가 제목이고 이름이 그 아래에 적히는 묶음인지
+  let dateFirst = false;
   // 변경을 밝힌 말이 나온 묶음(▼·■ 제목 단위)만 본다
   let changed = /延長|日程|延期|再開/.test(n.title);
   for (let i = 0; i < lines.length; i++) {
@@ -127,6 +134,7 @@ export function scheduleChanges(n: OfficialNotice): Change[] {
       consumed = false;
       other = false;
       before = false;
+      dateFirst = false;
       changed = /延長|日程|延期|再開/.test(n.title);
     }
     if (/延長前|変更前/.test(line)) before = true;
@@ -137,8 +145,11 @@ export function scheduleChanges(n: OfficialNotice): Change[] {
       if (/期間$|期限$/.test(line)) other = OTHER_PERIOD.test(line) || /期限/.test(line);
       // "「○○」の開催期間を延長しました。"처럼 문장으로 시작하고 날짜는 아래에 적는 공지
       const sentence = /延長|再開/.test(line) && namesIn(line).length > 0;
-      if (sentence) names = [];
-      if (sentence || isNameLine(line)) {
+      if (sentence) {
+        names = [];
+        dateFirst = false;
+      }
+      if (sentence || (isNameLine(line) && !dateFirst)) {
         if (consumed) names = [];
         consumed = false;
         names.push(...namesIn(line));
@@ -148,7 +159,11 @@ export function scheduleChanges(n: OfficialNotice): Change[] {
     }
     if (before || other || OTHER_PERIOD.test(line.replace(/延長後|変更後/g, "")) || !changed) continue;
     let mine = namesIn(line);
-    if (mine.length === 0 && /以下|下記|次の/.test(line)) {
+    if (DATE_ONLY.test(line) && i + 1 < lines.length && isNameLine(lines[i + 1])) {
+      const prev = lines[i - 1] ?? "";
+      dateFirst ||= names.length === 0 || (/以下|下記|次の/.test(prev) && !isNameLine(prev));
+    } else dateFirst = false;
+    if (mine.length === 0 && (dateFirst || /以下|下記|次の/.test(line))) {
       for (let j = i + 1; j < lines.length && isNameLine(lines[j]) && !readPeriod(lines[j], n.post_at); j++) mine.push(...namesIn(lines[j]));
     }
     if (mine.length === 0 && gap <= MAX_GAP) mine = names;
