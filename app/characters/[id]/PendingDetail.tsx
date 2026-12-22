@@ -59,7 +59,7 @@ export async function PendingDetail({ p }: { p: PendingCard }) {
                   <dt>한국서버 출시</dt>
                   <dd>
                     {formatFull(p.start)} {formatTime(p.startTs)} {showEstimate(true, p.start) ? "예상" : "예정"}
-                    <Live start={p.start} end={p.start} today={today} />
+                    <Live start={p.start} end={p.start} today={today} startTs={p.startTs} startOnly />
                   </dd>
                 </div>
                 <div>
@@ -108,7 +108,7 @@ export async function PendingDetail({ p }: { p: PendingCard }) {
                     {p.isNew && <span className="tag">신규</span>}
                   </span>
                 </span>
-                {p.end >= today && <Live start={p.start} end={p.end} today={today} />}
+                {p.end >= today && <Live start={p.start} end={p.end} today={today} startTs={p.startTs} endTs={p.endTs} />}
               </HoverLink>
             </li>
           </ul>

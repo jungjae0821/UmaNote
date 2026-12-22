@@ -1,8 +1,7 @@
 // 흑우팩(회수 한정 쥬얼팩)과 유료 선택권 패키지의 판매
 import type { ShopItem } from "../shop.ts";
 import { jewelPackPrice, type JewelPackSale } from "../calcOptions.ts";
-import { kstDate } from "../dates.ts";
-import { csvRows, dayOfYmd, GAP, type Notice, noticeUrl, PACKAGE_GID, SHEET, sheetDay, z2h } from "./common.ts";
+import { csvRows, dayOfYmd, GAP, type Notice, noticeUrl, PACKAGE_GID, saleYear, SHEET, sheetDay, z2h } from "./common.ts";
 
 // ---------- 흑우팩 ----------
 /** 판매 기간을 공지에서 찾지 못한 흑우팩의 판매 일수. 지금까지 판매는 21~64일이고 대부분 한 달 남짓이다 */
@@ -22,20 +21,19 @@ export type PackPeriod = {
 
 /**
  * 일본 공식 공지 → 흑우팩 판매 기간. 「N回限定 ジュエル M個」 다음에 나오는 「販売期間 M/D 12:00 ～ M/D 4:59」를 짝짓는다.
- * WebStore 한정 상품(「（有償ジュエル…」이 붙은 것)은 건너뛴다. 연도가 없으면 공지 연도, 끝 달이 시작 달보다 앞이면 다음 해로 본다
+ * WebStore 한정 상품(「（有償ジュエル…」이 붙은 것)은 건너뛴다. 연도가 없으면 게시일에 가까운 연도, 끝 달이 시작 달보다 앞이면 다음 해로 본다
  */
 export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
   const out: PackPeriod[] = [];
   for (const n of notices) {
     if (!n.postAt) continue;
-    const year = kstDate(n.postAt).getUTCFullYear();
     const t = z2h(n.text);
     for (const m of t.matchAll(/([^・\n]*?)\s*(\d+)回限定\s*ジュエル\s*(\d+)個(?!\s*\((?:有償|WebStore))/g)) {
       const rest = t.slice(m.index! + m[0].length, m.index! + m[0].length + 400);
       const p = rest.match(/販売期間\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*12:00\s*~\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*4:59/);
       if (!p) continue;
       const [sy, sm, sd, ey, em, ed] = [p[1], p[2], p[3], p[4], p[5], p[6]].map((x) => (x ? Number(x) : null));
-      const y1 = sy ?? (sm! > kstDate(n.postAt).getUTCMonth() + 3 ? year - 1 : year);
+      const y1 = sy ?? saleYear(n.postAt, sm!);
       const y2 = ey ?? (em! < sm! ? y1 + 1 : y1);
       const label = m[1].replace(/^.*販売内容/, "").replace(/^[\s▼]+|\s+$/g, "");
       out.push({ jewels: Number(m[3]), count: Number(m[2]), label, startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });

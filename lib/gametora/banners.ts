@@ -155,6 +155,8 @@ const bannerCore = unstable_cache(
         getCards(),
         safe("일본 공식 배너 이미지", getOfficialBannerArt, {} as Record<number, string>),
       ]);
+      // 카드 목록 없이 만든 배너는 픽업·공지 일정이 빠진다. 던져서 캐시에 남지 않게 한다
+      if (cards.length === 0) throw new Error("카드 목록이 비어 있음");
       const idx = cardIndex(cards);
       const estimated = new Set(
         [...timeline.future_char_banners, ...timeline.future_support_banners].filter((b) => b.is_estimated).map((b) => b.id),

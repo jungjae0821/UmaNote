@@ -77,14 +77,15 @@ const EDITION_SUBTITLE = new Map(
 );
 
 /** uma.guide 플래너의 일본서버 회차 일정. 실패하면 빈 목록 */
-const getPlannerEditions = unstable_cache(
-  () => safe("uma.guide 인자연구·기능시험·마스터즈 일정", async () => {
+const plannerEditionsCore = unstable_cache(
+  async (): Promise<PlannerEdition[]> => {
     const { app, source } = await fetchPlannerModules();
     return plannerEditions(app, source);
-  }, [] as PlannerEdition[]),
+  },
   ["planner-editions-v2"],
   { revalidate: PLANNER_REVALIDATE, tags: [DAILY_REFRESH_TAG] },
 );
+const getPlannerEditions = () => safe("uma.guide 인자연구·기능시험·마스터즈 일정", plannerEditionsCore, [] as PlannerEdition[]);
 
 const TRACK_NAME: Record<number, string> = {
   10001: "삿포로", 10002: "하코다테", 10003: "니가타", 10004: "후쿠시마", 10005: "나카야마",

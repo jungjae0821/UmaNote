@@ -167,3 +167,12 @@ test("유료 선택권 패키지의 쥬얼과 가격을 흑우팩 판매로 바�
   const p = plan({ today: 20790, target: 20810, paid: 0, free: 0, trainTickets: 0, supportTickets: 0, monthly: false, pass: "none", teamClass: 0, incomes: [], jewelPacks: [s], jewelPackBuys: { [s.id]: 1 } });
   assert.equal(p.packPaid, 1500);
 });
+
+test("연도가 없는 판매 기간은 게시일에 가까운 연도로 읽는다", () => {
+  const read = (postAt: number, period: string) =>
+    parseJewelPackPeriods([{ id: 1, title: "", text: `・新年記念 3回限定 ジュエル 7500個 販売期間 ${period}`, postAt }]).map((p) => [p.startJp, p.endJp]);
+  // 12월 공지의 1월 판매는 다음 해
+  assert.deepEqual(read(Date.UTC(2026, 11, 28, 3) / 1000, "1/1 12:00 ～ 1/31 4:59"), [[dayOfYmd(2027, 1, 1), dayOfYmd(2027, 1, 30)]]);
+  // 1월 공지의 12월 판매는 지난해
+  assert.deepEqual(read(Date.UTC(2027, 0, 4, 3) / 1000, "12/26 12:00 ～ 1/31 4:59"), [[dayOfYmd(2026, 12, 26), dayOfYmd(2027, 1, 30)]]);
+});

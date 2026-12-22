@@ -54,11 +54,11 @@ export function parseWish(raw: unknown): WishBanner[] {
 /** 찜한 순서와 상관없이 시작이 빠른 것부터 */
 export const byStart = (a: WishBanner, b: WishBanner) => a.startTs - b.startTs || a.id - b.id;
 
-/** 찜을 켜거나 끈다. 상한을 넘으면 가장 먼저 끝나는 것부터 밀어낸다 */
+/** 찜을 켜거나 끈다. 상한을 넘으면 이미 있던 것 중 가장 먼저 끝나는 것부터 밀어낸다 (방금 찜한 것은 남긴다) */
 export function toggleWish(list: WishBanner[], w: WishBanner): WishBanner[] {
   if (list.some((x) => x.id === w.id)) return list.filter((x) => x.id !== w.id);
-  const next = [...list, w];
-  return next.length > WISH_MAX ? [...next].sort((a, b) => a.endTs - b.endTs).slice(next.length - WISH_MAX) : next;
+  const over = list.length + 1 - WISH_MAX;
+  return [...(over > 0 ? [...list].sort((a, b) => a.endTs - b.endTs).slice(over) : list), w];
 }
 
 /** 저장해 둔 요약을 최신 배너 요약으로 바꾼다. 바뀐 것이 없으면 같은 배열을 돌려준다 */

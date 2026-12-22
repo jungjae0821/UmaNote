@@ -144,7 +144,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
 
   // 탭에 조건에 맞는 장수를 적으므로 두 종류를 함께 거른다. 한쪽에만 있는 조건은 그쪽 카드에만 건다
   const matched = useMemo(() => {
-    const q = query.trim().replace(/\s/g, "");
+    const q = query.replace(/\s/g, "").toLowerCase();
     return cards.filter((c) => {
       if (f.rarity.length && !f.rarity.includes(c.rarity)) return false;
       if (f.types.length && c.lane === "support" && !f.types.includes(c.supportType as SupportType)) return false;
@@ -153,7 +153,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
       if (f.obtained.length && !f.obtained.includes(c.obtained)) return false;
       if (f.release === "released" && isUpcoming(c)) return false;
       if (f.release === "upcoming" && !isUpcoming(c)) return false;
-      if (q && !`${c.name}${c.title}`.replace(/\s/g, "").includes(q)) return false;
+      if (q && !`${c.name}${c.title}`.replace(/\s/g, "").toLowerCase().includes(q)) return false;
       if (!skills.every((s) => s.cards[cardKey(c)])) return false;
       return true;
     });

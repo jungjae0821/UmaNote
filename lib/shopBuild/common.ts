@@ -1,6 +1,6 @@
 // 상품정보 만들기가 같이 쓰는 도구: 날짜, 공지 글자, 일본어 이름 → 한국어, 카드 이름표, 시트 CSV
 import type { Lane } from "../gametora.ts";
-import { dayFromTimestamp, dayFromYmd, DAY_SEC } from "../dates.ts";
+import { dayFromTimestamp, dayFromYmd, DAY_SEC, kstDate } from "../dates.ts";
 
 export const GAP = 476;
 /** 한국서버 출시일. gametora 한국 자료의 상설 가챠 시작일은 이보다 앞선 임시값이다 */
@@ -32,6 +32,13 @@ export const plain = (html: string) =>
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/[ \t　]+/g, " ");
+
+/** 연도 없이 적힌 판매 시작 달의 연도. 게시일에 가까운 쪽으로 본다 (12월 공지의 1월 판매는 다음 해, 1월 공지의 12월 판매는 지난해) */
+export function saleYear(postAt: number, month: number): number {
+  const posted = kstDate(postAt);
+  const diff = month - (posted.getUTCMonth() + 1);
+  return posted.getUTCFullYear() + (diff < -6 ? 1 : diff > 6 ? -1 : 0);
+}
 
 export type Notice = { id: number; title: string; text: string; postAt?: number };
 

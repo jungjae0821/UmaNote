@@ -2,7 +2,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
-import { fetchJsonNoStore, fetchTextNoStore, logFailure } from "./fetchJson";
+import { fetchJsonNoStore, fetchTextNoStore, logFailure, safe } from "./fetchJson";
 import { dataUrl, load, type SupportType } from "./gametora";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import {
@@ -39,44 +39,40 @@ export type CompareCard = {
 /** 비교에 넣는 타입: 능력치 5타입과 친구·그룹 카드 */
 const COMPARE_TYPES: SupportType[] = [...STAT_TYPES, "friend", "group"];
 
-export const getCompareCards = unstable_cache(
+const compareCardsCore = unstable_cache(
   async (): Promise<CompareCard[]> => {
-    try {
-      const [raw, defs] = await Promise.all([
-        fetchJsonNoStore<RawSupportCard[]>(await dataUrl("support-cards")),
-        load<RawEffect[]>("support_effects"),
-      ]);
-      const known = new Set(defs.map((d) => d.id));
-      return raw
-        .filter((s) => COMPARE_TYPES.includes(s.type))
-        .map((s) => {
-          const split = splitUnique(s.unique?.effects ?? [], known);
-          const unique = s.unique
-            ? { level: s.unique.level, effects: split.effects }
-            : null;
-          return {
-            id: s.support_id,
-            rarity: s.rarity,
-            type: s.type,
-            lb: limitBreakLevels(s.rarity).map((level) => {
-              const all = effectsAtLevel(s.effects, level, unique);
-              const kept: Record<number, number> = {};
-              for (const id of USED_EFFECTS)
-                if (all[id]) kept[id] = Math.round(all[id] * 100) / 100;
-              return kept;
-            }),
-            conditional: split.conditional,
-          };
-        });
-    } catch (err) {
-      logFailure("gametora 서포트 비교", err);
-      return [];
-    }
+    const [raw, defs] = await Promise.all([
+      fetchJsonNoStore<RawSupportCard[]>(await dataUrl("support-cards")),
+      load<RawEffect[]>("support_effects"),
+    ]);
+    const known = new Set(defs.map((d) => d.id));
+    return raw
+      .filter((s) => COMPARE_TYPES.includes(s.type))
+      .map((s) => {
+        const split = splitUnique(s.unique?.effects ?? [], known);
+        const unique = s.unique
+          ? { level: s.unique.level, effects: split.effects }
+          : null;
+        return {
+          id: s.support_id,
+          rarity: s.rarity,
+          type: s.type,
+          lb: limitBreakLevels(s.rarity).map((level) => {
+            const all = effectsAtLevel(s.effects, level, unique);
+            const kept: Record<number, number> = {};
+            for (const id of USED_EFFECTS)
+              if (all[id]) kept[id] = Math.round(all[id] * 100) / 100;
+            return kept;
+          }),
+          conditional: split.conditional,
+        };
+      });
   },
   ["support-compare-v3"],
   // 카드 목록(getCards)과 같은 태그로 비워, 일본서버 새 카드가 목록에 들어올 때 비교 수치도 함께 들어오게 한다
   { revalidate: 21_600, tags: [JP_GACHA_TAG] },
 );
+export const getCompareCards = () => safe("gametora 서포트 비교", compareCardsCore, [] as CompareCard[]);
 
 type RawScenario = {
   id: number;
@@ -114,16 +110,10 @@ async function pageTrainingValues(urlName: string, id: number): Promise<Record<s
  * gametora에 새로 올라온 시나리오는 시나리오 페이지에서 훈련 수치를 받아 덧붙인다.
  * 일본서버 카드·배너와 같은 태그로 0시·6시·12시·18시에 새로 받는다
  */
-export const getCompareScenarios = unstable_cache(
+const compareScenariosCore = unstable_cache(
   async (): Promise<CompareScenario[]> => {
     const known = TRAINING_SCENARIOS.map((t) => ({ key: t.key, name: t.name, scenarioId: t.scenarioId, values: t.values }));
-    let raw: RawScenario[];
-    try {
-      raw = await fetchJsonNoStore<RawScenario[]>(await dataUrl("scenarios"));
-    } catch (err) {
-      logFailure("gametora 시나리오", err);
-      return known.map(({ scenarioId: _, ...t }) => ({ ...t, startTs: null }));
-    }
+    const raw = await fetchJsonNoStore<RawScenario[]>(await dataUrl("scenarios"));
     const byId = new Map(raw.map((s) => [s.id, s]));
     const added: typeof known = [];
     for (const s of [...raw].sort((a, b) => (a.order ?? a.id) - (b.order ?? b.id))) {
@@ -151,3 +141,11 @@ export const getCompareScenarios = unstable_cache(
   ["support-compare-scenarios-v1"],
   { revalidate: 21_600, tags: [JP_GACHA_TAG] },
 );
+
+/** 시나리오 자료를 못 받으면 확인해 둔 표만 쓴다 (시작 시각은 모름) */
+export const getCompareScenarios = () =>
+  safe(
+    "gametora 시나리오",
+    compareScenariosCore,
+    TRAINING_SCENARIOS.map((t): CompareScenario => ({ key: t.key, name: t.name, values: t.values, startTs: null })),
+  );

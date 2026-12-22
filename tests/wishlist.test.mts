@@ -63,3 +63,12 @@ test("dropStarted는 시작한 픽업만 빼고, 뺄 것이 없으면 같은 배
   );
   assert.equal(dropStarted(list, 50), list);
 });
+
+test("toggleWish는 상한에서 가장 먼저 끝나는 픽업을 찜해도 그 픽업을 남긴다", () => {
+  let list: WishBanner[] = [];
+  for (let i = 1; i <= WISH_MAX; i++) list = toggleWish(list, wish(i));
+  const next = toggleWish(list, wish(999, 1));
+  assert.equal(next.length, WISH_MAX);
+  assert.ok(next.some((w) => w.id === 999));
+  assert.ok(!next.some((w) => w.id === 1));
+});
