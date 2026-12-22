@@ -1,7 +1,7 @@
 {
   "checkedAt": "2026-12-22",
-  "announcementCount": 2763,
-  "lastAnnouncementId": 3602,
+  "announcementCount": 2766,
+  "lastAnnouncementId": 3608,
   "reference": "https://umapyoi.net/",
   "rows": [
     {
@@ -1488,6 +1488,19 @@
       "specialTickets": {},
       "reference": "https://umamusume.jp/news/detail?id=3587",
       "condition": "운영팀 별도 지급 선물 수령"
+    },
+    {
+      "id": "operator-news-3607",
+      "source": "operator-gift",
+      "name": "12/23のサービス再開に向けた対応状況と、長期メンテナンスに伴うお詫び・補てんについて",
+      "startJp": 20809,
+      "endJp": 20809,
+      "free": 7340,
+      "trainTickets": 0,
+      "supportTickets": 0,
+      "specialTickets": {},
+      "reference": "https://umamusume.jp/news/detail?id=3607",
+      "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     }
   ]
 }
