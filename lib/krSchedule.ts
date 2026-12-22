@@ -31,6 +31,8 @@ export function articleText(html: string): string {
   return html
     .slice(start, end)
     .replace(/<script[\s\S]*?<\/script>/gi, "")
+    // 고친 일정은 예전 날짜를 취소선으로 남기고 새 날짜를 옆에 쓴다 (lib/maintenancePush.ts와 같음)
+    .replace(/<(s|strike|del)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\s*\/?>|<\/(p|div|li|tr|h\d)>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&(lt|gt|quot|#39|nbsp|amp);/g, (m) => ENTITIES[m])
@@ -128,12 +130,11 @@ export type ScheduleFix = { id: number; startTs: number; endTs: number; prevStar
 /** 같은 카드의 복각을 잘못 잡지 않도록, 공지 시작일에서 이만큼 안에 있는 배너만 본다 */
 const MATCH_WINDOW = 45 * DAY_SEC;
 
-/**
- * 공지 뽑기 묶음과 같은 픽업(★3·SSR 카드 제목+이름)을 가진 배너를 찾아, 시작일이나 종료일이 다르면 고칠 값을 돌려준다.
- * "점검 완료 후" 시작은 시각을 모르므로 날짜만 비교하고, 날짜가 같으면 기존 시작 시각을 둔다.
- */
-export function scheduleFixes(gachas: ScheduleGacha[], banners: BannerLike[], card: CardLookup): ScheduleFix[] {
-  const fixes = new Map<number, ScheduleFix>();
+type ScheduleMatch = ScheduleFix & { same: boolean };
+
+/** 공지 뽑기 묶음마다 같은 픽업(★3·SSR 카드 제목+이름)을 가진 배너를 찾는다. 날짜가 이미 같으면 same */
+function scheduleMatches(gachas: ScheduleGacha[], banners: BannerLike[], card: CardLookup): ScheduleMatch[] {
+  const out: ScheduleMatch[] = [];
   for (const g of gachas) {
     for (const lane of ["train", "support"] as const) {
       const wanted = g.pickups.filter((p) => p.lane === lane && p.rarity === 3).map((p) => normName(p.title) + "|" + normName(p.name));
@@ -152,14 +153,39 @@ export function scheduleFixes(gachas: ScheduleGacha[], banners: BannerLike[], ca
       const b = candidates.reduce((a, c) => (Math.abs(c.startTs - g.startTs) < Math.abs(a.startTs - g.startTs) ? c : a));
       const sameStart = dayFromTimestamp(b.startTs) === dayFromTimestamp(g.startTs) && (g.startLoose || b.startTs === g.startTs);
       const sameEnd = Math.abs(b.endTs - g.endTs) < 60;
-      if (sameStart && sameEnd) continue;
-      fixes.set(b.id, {
+      out.push({
         id: b.id,
         startTs: sameStart ? b.startTs : g.startTs,
         endTs: sameEnd ? b.endTs : g.endTs,
         prevStartTs: b.startTs,
         prevEndTs: b.endTs,
+        same: sameStart && sameEnd,
       });
+    }
+  }
+  return out;
+}
+
+/**
+ * 공지와 시작일이나 종료일이 다른 배너의 고칠 값을 돌려준다.
+ * "점검 완료 후" 시작은 시각을 모르므로 날짜만 비교하고, 날짜가 같으면 기존 시작 시각을 둔다.
+ */
+export function scheduleFixes(gachas: ScheduleGacha[], banners: BannerLike[], card: CardLookup): ScheduleFix[] {
+  return latestFixes([{ gachas, url: "" }], banners, card).map(({ id, startTs, endTs, prevStartTs, prevEndTs }) => ({ id, startTs, endTs, prevStartTs, prevEndTs }));
+}
+
+/**
+ * 여러 공지(최신 순)의 고칠 값. 배너마다 그 배너가 나온 가장 최근 공지만 따른다.
+ * 최신 공지가 지금 일정과 같으면 그대로 두고, 예전 공지의 옛 날짜로 되돌리지 않는다
+ */
+export function latestFixes(notices: { gachas: ScheduleGacha[]; url: string }[], banners: BannerLike[], card: CardLookup): (ScheduleFix & { url: string })[] {
+  const settled = new Set<number>();
+  const fixes = new Map<number, ScheduleFix & { url: string }>();
+  for (const { gachas, url } of notices) {
+    const matches = scheduleMatches(gachas, banners, card).filter((m) => !settled.has(m.id));
+    for (const { same, ...fix } of matches) {
+      settled.add(fix.id);
+      if (!same) fixes.set(fix.id, { ...fix, url });
     }
   }
   return [...fixes.values()];

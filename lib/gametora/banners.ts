@@ -11,7 +11,7 @@ import { fixKo } from "../koName";
 import { namuCharName } from "../namuKo";
 import { parsePendingSlug, pendingSlug, type JpBanner } from "../jpGacha";
 import { getJpGacha, getOfficialBannerArt, JP_GACHA_TAG } from "../jpGacha.server";
-import { scheduleFixes } from "../krSchedule";
+import { latestFixes } from "../krSchedule";
 import { getNoticeSchedule } from "../krSchedule.server";
 import { existingImages, FAR_FUTURE, load, loadFresh, REVALIDATE } from "./core";
 import { cardIndex, getCards, type Card, type Lane } from "./cards";
@@ -213,7 +213,7 @@ const bannerCore = unstable_cache(
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v11"],
+  ["banners-v12"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
@@ -244,16 +244,14 @@ function markDebuts(banners: CachedBanner[], raw: RawBanner[]): void {
 async function applyNoticeSchedule(kr: CachedBanner[], idx: ReturnType<typeof cardIndex>): Promise<void> {
   const notices = await safe("카페 스케줄 공지", getNoticeSchedule, []);
   const byId = new Map(kr.map((b) => [b.id, b]));
-  for (const { gachas, url } of notices) {
-    for (const fix of scheduleFixes(gachas, kr, (lane, id) => idx.get(lane, id))) {
-      const b = byId.get(fix.id);
-      if (!b || b.noticeFix) continue;
-      b.noticeFix = { prevStartTs: fix.prevStartTs, prevEndTs: fix.prevEndTs, url };
-      b.startTs = fix.startTs;
-      b.endTs = fix.endTs;
-      b.start = dayFromTimestamp(fix.startTs);
-      b.end = dayFromTimestamp(fix.endTs);
-    }
+  for (const fix of latestFixes(notices, kr, (lane, id) => idx.get(lane, id))) {
+    const b = byId.get(fix.id);
+    if (!b) continue;
+    b.noticeFix = { prevStartTs: fix.prevStartTs, prevEndTs: fix.prevEndTs, url: fix.url };
+    b.startTs = fix.startTs;
+    b.endTs = fix.endTs;
+    b.start = dayFromTimestamp(fix.startTs);
+    b.end = dayFromTimestamp(fix.endTs);
   }
 }
 

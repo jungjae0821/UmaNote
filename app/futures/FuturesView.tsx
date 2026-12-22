@@ -125,7 +125,10 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
   const last = monthStart(month.y, month.m + 1) - 1;
   const visible = useMemo(() => banners.filter((b) => prefs.lanes.length === 0 || prefs.lanes.includes(b.lane)), [banners, prefs.lanes]);
   // 진행 중 → 예정 → 종료 순, 같은 상태 안에서는 시작일 순
-  const stateRank = (b: ViewBanner) => (b.end < today ? 2 : b.start > today ? 1 : 0);
+  // 픽업은 시작일·종료일 정오에 바뀌므로 서버 시각을 받으면 시각으로 판정한다
+  const statusOf = (b: ViewBanner) => relative(b.start, b.end, today, now === null ? undefined : { now, startTs: b.startTs, endTs: b.endTs });
+  const STATE_RANK = { live: 0, soon: 1, ended: 2 };
+  const stateRank = (b: ViewBanner) => STATE_RANK[statusOf(b).state];
   const inMonth = visible
     .filter((b) => b.start <= last && b.end >= first)
     .sort((a, b) => stateRank(a) - stateRank(b) || a.start - b.start || a.id - b.id);
@@ -170,7 +173,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
       <div className="fut-list">
         {inMonth.length === 0 && <p className="empty glass panel">이 달에는 고른 종류의 픽업이 없습니다.</p>}
         {inMonth.map((b) => {
-          const r = relative(b.start, b.end, today);
+          const r = statusOf(b);
           const wished = wish.has(b.id);
           return (
             <div key={b.id} className="fut-row">
@@ -236,7 +239,7 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
                 {showEstimate(selected.estimated, selected.start) && <span className="tag">날짜 예상</span>}
               </div>
               <p className="fd-period">
-                {formatMdTime(selected.startTs)} ~ {endText(selected.endUndecided, formatMdTime(selected.endTs))} · {relative(selected.start, selected.end, today).text}
+                {formatMdTime(selected.startTs)} ~ {endText(selected.endUndecided, formatMdTime(selected.endTs))} · {statusOf(selected).text}
               </p>
               {selected.noticeFix && (
                 <p className="fd-notice-fix">

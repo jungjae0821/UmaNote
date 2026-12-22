@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
-import { formatFull, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
+import { formatFull, noonTimestamp, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
 import type { PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
 import { bonusLabel, buildStepOdds, pullStep, STEP_UP_PICKS, type StepBonus } from "@/lib/stepUp";
-import { useToday } from "@/lib/useToday";
+import { useNow, useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 import { fit } from "@/lib/img";
 import { ConfirmReset } from "./ConfirmReset";
@@ -100,6 +100,7 @@ export function StepUpSimulator({
   switcher?: ReactNode;
 }) {
   const today = useToday(serverToday);
+  const now = useNow();
   const ids = useMemo(() => new Set(candidates.map((c) => c.id)), [candidates]);
   const byId = useMemo(() => new Map(candidates.map((c) => [c.id, c])), [candidates]);
   const [rec, setRec] = useState<Record_>(empty);
@@ -172,7 +173,7 @@ export function StepUpSimulator({
 
   const q = query.trim().toLowerCase();
   const shown = q ? candidates.filter((c) => `${c.name} ${c.title}`.toLowerCase().includes(q)) : candidates;
-  const status = relative(banner.startKr, banner.endKr, today);
+  const status = relative(banner.startKr, banner.endKr, today, now === null ? undefined : { now, startTs: noonTimestamp(banner.startKr), endTs: noonTimestamp(banner.endKr) - 1 });
   const lapCost = banner.steps.reduce((n, s) => n + s.cost, 0);
   const topRate = rec.pulls > 0 ? `${((rec.counts[2] / rec.pulls) * 100).toFixed(2)}%` : "–";
   const targetGot = rec.target !== null ? rec.got[rec.target] ?? 0 : 0;

@@ -361,7 +361,8 @@ export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarge
   return targets.map((t) => {
     const p = plan({ ...input, target: pullDay(t, input.today) });
     const before = {
-      free: p.free - spent.free,
+      // 쥬얼로 TP를 회복하는 계획이면 앞 픽업에서 쓴 양보다 줄 수 있다. 0개 아래로 내려가 티켓 횟수까지 깎지 않게 한다
+      free: Math.max(0, p.free - spent.free),
       paid: p.paid - spent.paid,
       trainTickets: p.trainTickets - spent.trainTickets,
       supportTickets: p.supportTickets - spent.supportTickets,
@@ -395,7 +396,7 @@ export function planTargets(input: Omit<PlanInput, "target">, targets: PlanTarge
       shortPulls,
       shortJewels: Math.max(0, shortJewels),
       after: {
-        free: p.free - spent.free,
+        free: before.free - freeCost,
         paid: p.paid - spent.paid,
         trainTickets: p.trainTickets - spent.trainTickets,
         supportTickets: p.supportTickets - spent.supportTickets,

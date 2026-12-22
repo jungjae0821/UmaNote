@@ -131,3 +131,16 @@ test("진행 중인 픽업 다음 픽업은 그 시작일까지 받은 몫에서
   assert.equal(a.after.free, 0);
   assert.equal(b.before.free, b.plan.free - 1_500);
 });
+
+test("쓴 뒤에 하루 추가 쥬얼이 음수여도 쥬얼은 0에서 멈추고 티켓은 모두 쓸 수 있다", () => {
+  const steps = planTargets({ ...base, free: 3000, trainTickets: 30, trainingPerDay: -500 }, [
+    { start: 101, lane: "train", paidOnly: false, pulls: 10 },
+    { start: 105, lane: "support", paidOnly: false, pulls: 5 },
+    { start: 106, lane: "train", paidOnly: false, pulls: 40 },
+  ]);
+  const last = steps[2];
+  assert.equal(last.before.free, 0);
+  assert.equal(last.available, 20);
+  assert.equal(last.pulled, 20);
+  assert.deepEqual(last.after, { free: 0, paid: 0, trainTickets: 0, supportTickets: 0 });
+});

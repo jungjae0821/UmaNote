@@ -11,10 +11,10 @@ import {
   type PassPlan,
   type ShopSource,
   type TeamClass,
-} from "./calcOptions";
+} from "./calcOptions.ts";
 
-import { accrue, accrueCircle, type Accrual, type CircleAccrual } from "./dailyReset";
-import { readStoredJson, writeStoredJson } from "./storage";
+import { accrue, accrueCircle, gameDay, gameDayStart, type Accrual, type CircleAccrual } from "./dailyReset.ts";
+import { readStoredJson, writeStoredJson } from "./storage.ts";
 
 const CM_RESULTS: CmResult[] = ["none", "out", "B3", "B2", "B1", "A3", "A2", "A1"];
 
@@ -55,6 +55,19 @@ export function currentJewels(j: SavedJewels, calc: { monthly: boolean; circleRa
   // 입력한 뒤 매달 1일이 지났으면 그때 받은 서클 월간 보상도 더한다
   const circle = accrueCircle(j.savedAt, now, calc.circleRank);
   return { paid: j.paid, free: j.free + accrual.jewels + circle.jewels, accrual, circle };
+}
+
+/**
+ * 지금까지 더한 데일리·서클 보상을 보유량에 확정한다. 월정액·서클 랭크를 바꾸거나 유료 쥬얼만 고칠 때,
+ * 새 설정이 지난 날에 소급되지 않게 쓴다. 입력 시각을 어제 게임 날짜의 끝으로 두어 오늘 데일리는 앞으로 받을 몫으로 남기고,
+ * 오늘이 1일이면 오늘 서클 보상은 넣지 않는다 (currentJewels가 다시 더한다)
+ */
+export function settleJewels(j: SavedJewels, calc: { monthly: boolean; circleRank?: CircleRank }, now = Date.now()): SavedJewels {
+  const today = gameDay(now);
+  if (gameDay(j.savedAt) >= today) return j;
+  const savedAt = gameDayStart(today) - 1;
+  const free = j.free + accrue(j.savedAt, now, calc.monthly).jewels + accrueCircle(j.savedAt, savedAt, calc.circleRank).jewels;
+  return { paid: j.paid, free, savedAt };
 }
 
 // 쥬얼 외 사료계산기 입력값
