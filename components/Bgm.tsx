@@ -66,6 +66,8 @@ function writeResume(r: Resume | null) {
  * preload: 나중에 요청될 곡. 파일만 미리 받아 두고 디코드는 useBgmWarm이나 처음 틀 때 한다 (디코드한 소리는 메모리를 많이 쓴다)
  */
 export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; preload?: BgmTrack[]; volume?: number }) {
+  // preload는 배열이라 매번 새로 만들어지므로, 다시 시작하지 않게 파일 주소만 글자로 묶어 본다
+  const preloadSrcs = preload.map((t) => t.src).join("\n");
   useEffect(() => {
     let ctx: AudioContext;
     try {
@@ -172,7 +174,7 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
     wake();
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("pagehide", save);
-    void play(track, readResume(track)).then(() => preload.forEach((t) => void fetchBgm(t.src)));
+    void play(track, readResume(track)).then(() => preloadSrcs.split("\n").forEach((src) => src && void fetchBgm(src)));
 
     return () => {
       disposed = true;
@@ -186,8 +188,7 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       void ctx.close().catch(() => {});
       releaseBgm();
     };
-    // preload는 배열이라 매번 새로 만들어져도 다시 시작하지 않게 src만 본다
-  }, [track.src, volume, preload.map((t) => t.src).join()]);
+  }, [track, volume, preloadSrcs]);
 
   return null;
 }
