@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { dayFromIso, dayFromTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { DAILY_REFRESH_SECONDS, DAILY_REFRESH_TAG } from "./cacheTags";
-import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, retrySoon, safe } from "./fetchJson";
 import { load, type GameEvent } from "./gametora";
 import type { Income } from "./jewelPlan";
 import { giftIncomes, type Scheduled } from "./jewelSources";
@@ -26,27 +26,27 @@ type Mission = { id: number; itemId: number; itemNumber: number; originalText?: 
 type Group = { eventId?: number; eventOriginal?: string; startDate?: number; endDate?: number; missions: Mission[] };
 const EXCLUDED = /シンデレラグレイ|Cinderella Gray|신데렐라 그레이/i;
 
-const plannerSchedules = unstable_cache(async (): Promise<Income[]> => safe("일본 이벤트 개최 일정 (기존 일정 사용)", async () => {
+const plannerSchedulesCore = unstable_cache(async (): Promise<Income[]> => {
   const { app, source } = await fetchPlannerModules();
   return plannerRewardIncomes(app, source);
-}, []), ["sheet-planner-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+}, ["sheet-planner-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+const plannerSchedules = () => safe("일본 이벤트 개최 일정 (기존 일정 사용)", plannerSchedulesCore, [] as Income[]);
 
-const operatorIncomes = unstable_cache(async (): Promise<Income[]> => {
-  try {
-    const base = "https://umapyoi.net/api/v1/news";
-    const json = fetchJsonNoStore;
-    // Re-read recent notices for amendments, and every newly published ID since the snapshot.
-    const [ids, ...pages] = await Promise.all([json<number[]>(base), json<OperatorNews[]>(`${base}/latest/32/0`), json<OperatorNews[]>(`${base}/latest/32/32`)]);
-    const news = pages.flat(), seen = new Set(news.map(r => r.announce_id));
-    const missing = ids.filter(id => id > operatorSnapshot.lastAnnouncementId && !seen.has(id));
-    for (let n = 0; n < missing.length; n += 4) {
-      const batch = await Promise.allSettled(missing.slice(n, n + 4).map(id => json<OperatorNews>(`${base}/${id}`)));
-      for (const result of batch) if (result.status === "fulfilled") news.push(result.value); else logFailure("개별 운영 공지", result.reason);
-    }
-    // 같은 공지 묶음에서 일본 GⅠ 캠페인의 경기별 미션 일정도 읽는다 (gametora보다 먼저 올라온다)
-    return [...catalogIncomes(operatorNewsRewards(news, giftIncomes())), ...g1NoticeIncomes(news)];
-  } catch (err) { logFailure("운영팀 지급 최신 공지 (기존 보상 사용)", err); return []; }
+const operatorIncomesCore = unstable_cache(async (): Promise<Income[]> => {
+  const base = "https://umapyoi.net/api/v1/news";
+  const json = fetchJsonNoStore;
+  // Re-read recent notices for amendments, and every newly published ID since the snapshot.
+  const [ids, ...pages] = await Promise.all([json<number[]>(base), json<OperatorNews[]>(`${base}/latest/32/0`), json<OperatorNews[]>(`${base}/latest/32/32`)]);
+  const news = pages.flat(), seen = new Set(news.map(r => r.announce_id));
+  const missing = ids.filter(id => id > operatorSnapshot.lastAnnouncementId && !seen.has(id));
+  for (let n = 0; n < missing.length; n += 4) {
+    const batch = await Promise.allSettled(missing.slice(n, n + 4).map(id => json<OperatorNews>(`${base}/${id}`)));
+    for (const result of batch) if (result.status === "fulfilled") news.push(result.value); else logFailure("개별 운영 공지", result.reason);
+  }
+  // 같은 공지 묶음에서 일본 GⅠ 캠페인의 경기별 미션 일정도 읽는다 (gametora보다 먼저 올라온다)
+  return [...catalogIncomes(operatorNewsRewards(news, giftIncomes())), ...g1NoticeIncomes(news)];
 }, ["operator-live-rewards-v2"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+const operatorIncomes = () => safe("운영팀 지급 최신 공지 (기존 보상 사용)", operatorIncomesCore, [] as Income[]);
 
 const applyRewards = (incomes: Income[]) => futureScenarioRewards(applySheetRewards(incomes));
 
@@ -127,6 +127,7 @@ export async function getJewelIncomes(): Promise<Income[]> {
       const krDates = s.start_ko && s.end_ko ? { startKr: dayFromTimestamp(s.start_ko), endKr: dayFromTimestamp(s.end_ko) } : {};
       return { ...r, name: storyNameKo(s) || r.name, ...krDates };
     });
+    if (results.some((r) => r.status === "rejected")) await retrySoon();
     const live = results.flatMap((result, i) => {
       if (result.status === "rejected") {
         logFailure(MISSION_KEYS[i], result.reason);
@@ -139,6 +140,7 @@ export async function getJewelIncomes(): Promise<Income[]> {
     return applyRewards(mergeIncomes(discovered, mergeIncomes(baseline, live)).filter(isEventReward));
   } catch (err) {
     logFailure("보상 실시간 갱신 (검증된 보상 목록 사용)", err);
+    await retrySoon();
     return applyRewards(baseline.filter(isEventReward));
   }
 }

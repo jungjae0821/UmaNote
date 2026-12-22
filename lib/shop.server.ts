@@ -1,9 +1,10 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { noonTimestamp } from "./dates";
 import { isEndUndecided } from "./gachaEnd";
 import { getExtendedGachaEnds } from "./scheduleNotices.server";
-import { fetchJsonNoStore, logFailure } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
 import { fetchManifest, gametoraFileUrl } from "./gametoraFiles";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import type { JewelPackSale } from "./calcOptions";
@@ -63,70 +64,67 @@ const markEnd = (i: ShopItem): ShopItem => (isShopEndUndecided(i) ? { ...i, endU
 
 const knownAnnounces = new Set([...SHOP_ITEMS.map((i) => announceOfUrl(i.url)), ...STEP_UPS.map((s) => announceOfUrl(s.url))].filter((id): id is number => id !== null));
 
-const liveOverlay = unstable_cache(
-  async (): Promise<ShopOverlay | null> => {
-    try {
-      const manifest = await fetchManifest();
-      const gt = <T,>(key: string) => json<T>(gametoraFileUrl(manifest, key));
-      const [list, krSpecial, latest, csv] = await Promise.all([
-        json<UmapyoiGacha[]>(`${UMAPYOI}/gacha`),
-        gt<KrSpecial[]>("ko/gacha/special"),
-        Promise.all([json<RawNews[]>(`${UMAPYOI}/news/latest/32/0`), json<RawNews[]>(`${UMAPYOI}/news/latest/32/32`)]).then((p) => p.flat().map(toNotice)),
-        fetch(`${SHEET}/gviz/tq?tqx=out:csv&gid=${PACKAGE_GID}`, { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null),
-      ]);
-      const kr = new Map(krSpecial.map((b) => [b.id, b]));
+const overlayCore = unstable_cache(
+  async (): Promise<ShopOverlay> => {
+    const manifest = await fetchManifest();
+    const gt = <T,>(key: string) => json<T>(gametoraFileUrl(manifest, key));
+    const [list, krSpecial, latest, csv] = await Promise.all([
+      json<UmapyoiGacha[]>(`${UMAPYOI}/gacha`),
+      gt<KrSpecial[]>("ko/gacha/special"),
+      Promise.all([json<RawNews[]>(`${UMAPYOI}/news/latest/32/0`), json<RawNews[]>(`${UMAPYOI}/news/latest/32/32`)]).then((p) => p.flat().map(toNotice)),
+      fetch(`${SHEET}/gviz/tq?tqx=out:csv&gid=${PACKAGE_GID}`, { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null),
+    ]);
+    const kr = new Map(krSpecial.map((b) => [b.id, b]));
 
-      // 새로 생긴 확정 가챠·스텝업 공지만 읽는다
-      const groups = gachaGroups(list).filter((g) => !knownAnnounces.has(g.announce));
-      const newSelect = parseSelectNotices(latest);
-      // 카드 이름표(큰 파일)는 새 공지를 읽거나 새 선택권 제외 카드가 있을 때만 받는다
-      const needTables = groups.length > 0 || Object.values(newSelect).some((d) => d.exclude?.length);
-      let tables: CardTables | null = null;
-      if (needTables) {
-        const [charCards, supportCards] = await Promise.all([gt<Parameters<typeof cardTables>[0]>("character-cards"), gt<Parameters<typeof cardTables>[1]>("support-cards")]);
-        tables = cardTables(charCards, supportCards);
-      }
-      const notices = new Map<number, Notice>();
-      const fromLatest = new Map(latest.map((n) => [n.id, n]));
-      for (const id of [...new Set(groups.map((g) => g.announce))].slice(0, MAX_NEW_NOTICES)) {
-        const cached = fromLatest.get(id);
-        if (cached) notices.set(id, cached);
-        else await json<RawNews>(`${UMAPYOI}/news/${id}`).then((n) => notices.set(id, toNotice(n))).catch((err) => logFailure(`일본 공지 ${id}`, err));
-      }
-      const fresh = tables ? buildGachaItems(groups, notices, kr, tables, (msg) => logFailure("상품정보 스텝업", msg)) : { confirmed: [], stepUps: [] };
-
-      // 스냅샷 때는 한국 일정에 없던 확정 가챠가 이제 한국 일정에 올라왔으면 한국 날짜로 바꾼다
-      const noticeEnds = await getExtendedGachaEnds().catch((err) => (logFailure("일본 공지 일정 변경(상품)", err), {} as Record<number, number>));
-      const krPatches: ShopOverlay["krPatches"] = {};
-      for (const i of SHOP_ITEMS) {
-        if (i.kind !== "random" || !i.paid || i.krConfirmed) continue;
-        const first = Number(i.id.split("-").at(-1));
-        // 연장된 가챠는 스냅샷을 다시 만들기 전에도 새 종료일을 바로 쓴다. 공식 공지나 가챠 목록 중 먼저 바뀐 쪽을 본다
-        const listed = list.find((g) => g.id === first)?.end_date;
-        const end = noticeEnds[first] ?? (isShopEndUndecided(i) && listed !== undefined && !isEndUndecided(first, listed) ? listed : null);
-        const extended = end !== null && i.endJp !== null && dayOfTs(end) > i.endJp;
-        const endJp = extended ? dayOfTs(end) : i.endJp;
-        const d = krDates(first, [], i.startJp, endJp, kr);
-        if (d.krConfirmed || extended) krPatches[i.id] = { ...d, endJp };
-      }
-
-      const knownIds = new Set(SHOP_ITEMS.map((i) => i.id));
-      const paidSelect = csv ? paidSelectFromCsv(csv, { ...BASE_SELECT_SCOPE, ...newSelect }, tables).filter((i) => !knownIds.has(i.id)) : [];
-      // 흑우팩: 시트(끝나는 날은 최신 공지, 없으면 스냅샷 값) + 시트에 없는 최신 공지 판매 + 스냅샷에만 있는 판매.
-      // 시트를 못 읽어도 공지에서 새로 찾은 판매는 스냅샷에 더해 캐시에 담는다
-      const periods = parseJewelPackPeriods(latest);
-      const base = csv ? mergeJewelPacks(jewelPacksFromCsv(csv), periods, new Map(JEWEL_PACKS.map((p) => [p.id, p.endKr]))) : unionPacks(JEWEL_PACKS, packsFromPeriods(periods));
-      const packs = unionPacks(base, JEWEL_PACKS);
-      return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect, jewelPacks: packs.length > 0 ? packs : null };
-    } catch (err) {
-      logFailure("상품정보 자동 갱신 (저장된 자료 사용)", err);
-      return null;
+    // 새로 생긴 확정 가챠·스텝업 공지만 읽는다
+    const groups = gachaGroups(list).filter((g) => !knownAnnounces.has(g.announce));
+    const newSelect = parseSelectNotices(latest);
+    // 카드 이름표(큰 파일)는 새 공지를 읽거나 새 선택권 제외 카드가 있을 때만 받는다
+    const needTables = groups.length > 0 || Object.values(newSelect).some((d) => d.exclude?.length);
+    let tables: CardTables | null = null;
+    if (needTables) {
+      const [charCards, supportCards] = await Promise.all([gt<Parameters<typeof cardTables>[0]>("character-cards"), gt<Parameters<typeof cardTables>[1]>("support-cards")]);
+      tables = cardTables(charCards, supportCards);
     }
+    const notices = new Map<number, Notice>();
+    const fromLatest = new Map(latest.map((n) => [n.id, n]));
+    for (const id of [...new Set(groups.map((g) => g.announce))].slice(0, MAX_NEW_NOTICES)) {
+      const cached = fromLatest.get(id);
+      if (cached) notices.set(id, cached);
+      else await json<RawNews>(`${UMAPYOI}/news/${id}`).then((n) => notices.set(id, toNotice(n))).catch((err) => logFailure(`일본 공지 ${id}`, err));
+    }
+    const fresh = tables ? buildGachaItems(groups, notices, kr, tables, (msg) => logFailure("상품정보 스텝업", msg)) : { confirmed: [], stepUps: [] };
+
+    // 스냅샷 때는 한국 일정에 없던 확정 가챠가 이제 한국 일정에 올라왔으면 한국 날짜로 바꾼다
+    const noticeEnds = await getExtendedGachaEnds().catch((err) => (logFailure("일본 공지 일정 변경(상품)", err), {} as Record<number, number>));
+    const krPatches: ShopOverlay["krPatches"] = {};
+    for (const i of SHOP_ITEMS) {
+      if (i.kind !== "random" || !i.paid || i.krConfirmed) continue;
+      const first = Number(i.id.split("-").at(-1));
+      // 연장된 가챠는 스냅샷을 다시 만들기 전에도 새 종료일을 바로 쓴다. 공식 공지나 가챠 목록 중 먼저 바뀐 쪽을 본다
+      const listed = list.find((g) => g.id === first)?.end_date;
+      const end = noticeEnds[first] ?? (isShopEndUndecided(i) && listed !== undefined && !isEndUndecided(first, listed) ? listed : null);
+      const extended = end !== null && i.endJp !== null && dayOfTs(end) > i.endJp;
+      const endJp = extended ? dayOfTs(end) : i.endJp;
+      const d = krDates(first, [], i.startJp, endJp, kr);
+      if (d.krConfirmed || extended) krPatches[i.id] = { ...d, endJp };
+    }
+
+    const knownIds = new Set(SHOP_ITEMS.map((i) => i.id));
+    const paidSelect = csv ? paidSelectFromCsv(csv, { ...BASE_SELECT_SCOPE, ...newSelect }, tables).filter((i) => !knownIds.has(i.id)) : [];
+    // 흑우팩: 시트(끝나는 날은 최신 공지, 없으면 스냅샷 값) + 시트에 없는 최신 공지 판매 + 스냅샷에만 있는 판매.
+    // 시트를 못 읽어도 공지에서 새로 찾은 판매는 스냅샷에 더해 캐시에 담는다
+    const periods = parseJewelPackPeriods(latest);
+    const base = csv ? mergeJewelPacks(jewelPacksFromCsv(csv), periods, new Map(JEWEL_PACKS.map((p) => [p.id, p.endKr]))) : unionPacks(JEWEL_PACKS, packsFromPeriods(periods));
+    const packs = unionPacks(base, JEWEL_PACKS);
+    return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect, jewelPacks: packs.length > 0 ? packs : null };
   },
   ["shop-overlay-v6"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·6시·12시·18시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
 );
+/** 한 요청 안에서는 한 번만 읽는다. 실패하면 null이고, 실패는 캐시하지 않는다 */
+const liveOverlay = cache(() => safe<ShopOverlay | null>("상품정보 자동 갱신 (저장된 자료 사용)", overlayCore, null));
 
 /**
  * 상품정보·셀렉트 스텝업. 스냅샷(npm run sync:shop)에 0시·6시·12시·18시 자동 갱신으로 받은 새 공지·한국 일정·선택권 시트를 덧씌운다.

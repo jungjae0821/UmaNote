@@ -54,3 +54,13 @@ test("새 확정 가챠 공지로 가격·제한·범위(한국 기준 날짜)�
   assert.equal(support.scope, "2026/4/22~2028/4/20 출시 · 스피드 타입");
   assert.deepEqual(support.rules?.[0].types, ["speed"]);
 });
+
+test("12월 공지에 적힌 1월 선택권 판매는 다음 해로 읽는다", () => {
+  const n: Notice = {
+    id: 9100,
+    postAt: Date.UTC(2026, 11, 28, 3) / 1000,
+    title: "",
+    text: "販売期間 1/2 12:00 ~ 1/31 4:59\n「6th Anniversary ★3引換券」で引き換えができる育成ウマ娘は、2026/12/31までに登場した★3育成ウマ娘が対象です。",
+  };
+  assert.deepEqual(parseSelectNotices([n])["6주년|train"].sale, ["2027/1/2", "2027/1/31"]);
+});

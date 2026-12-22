@@ -32,31 +32,31 @@ export type Course = {
   spurtStart?: { meters: number };
 };
 
-const getCourses = unstable_cache(
-  () =>
-    safe("gametora 경기장 코스", async () => {
-      const tracks = await load<{ courses: Course[] }[]>("racetracks");
-      return tracks.flatMap((t) =>
-        t.courses.map((c) => ({
-          id: c.id,
-          length: c.length,
-          distance: c.distance,
-          turn: c.turn,
-          inout: c.inout,
-          statThresholds: c.statThresholds ?? [],
-          corners: c.corners ?? [],
-          straights: c.straights ?? [],
-          slopes: c.slopes ?? [],
-          phases: c.phases ?? [],
-          laps: c.laps ?? [],
-          positionKeepEnd: c.positionKeepEnd,
-          spurtStart: c.spurtStart ? { meters: c.spurtStart.meters } : undefined,
-        })),
-      );
-    }, [] as Course[]),
+const coursesCore = unstable_cache(
+  async (): Promise<Course[]> => {
+    const tracks = await load<{ courses: Course[] }[]>("racetracks");
+    return tracks.flatMap((t) =>
+      t.courses.map((c) => ({
+        id: c.id,
+        length: c.length,
+        distance: c.distance,
+        turn: c.turn,
+        inout: c.inout,
+        statThresholds: c.statThresholds ?? [],
+        corners: c.corners ?? [],
+        straights: c.straights ?? [],
+        slopes: c.slopes ?? [],
+        phases: c.phases ?? [],
+        laps: c.laps ?? [],
+        positionKeepEnd: c.positionKeepEnd,
+        spurtStart: c.spurtStart ? { meters: c.spurtStart.meters } : undefined,
+      })),
+    );
+  },
   ["racetracks-v4"],
   { revalidate: REVALIDATE },
 );
+const getCourses = () => safe("gametora 경기장 코스", coursesCore, [] as Course[]);
 
 export async function getCourse(id: number): Promise<Course | undefined> {
   return (await getCourses()).find((c) => c.id === id);

@@ -5,6 +5,7 @@ import { SERVER_GAP_DAYS, todayKr } from "@/lib/dates";
 import { getFreePulls } from "@/lib/freePulls.server";
 import { getBanners, getCards, getEvents } from "@/lib/gametora";
 import { competitionSchedule, getJewelIncomes } from "@/lib/jewelIncome";
+import { jewelPackEndsAt } from "@/lib/jewelPlan";
 import { getJewelPacks, getShopData } from "@/lib/shop.server";
 import { selectPackSales } from "@/lib/shopBuild";
 import { Calculator } from "./Calculator";
@@ -16,6 +17,7 @@ export const revalidate = 21600;
 
 export default async function CalculatorPage() {
   const today = todayKr();
+  const now = Math.floor(Date.now() / 1000);
   // 목표로 고를 수 있는 범위: 아직 끝나지 않은 픽업부터 지금 일본서버에서 진행 중인 픽업까지 (한국 예상일 = 일본 날짜 + 476일)
   const until = today + SERVER_GAP_DAYS;
   const cards = await getCards();
@@ -40,7 +42,7 @@ export default async function CalculatorPage() {
           today={today}
           targets={targets}
           incomes={incomes.filter((i) => (i.claimKr ?? i.startKr) >= today && i.startKr <= until)}
-          packs={packs.filter((s) => s.endKr >= today && s.startKr <= until)}
+          packs={packs.filter((s) => now < jewelPackEndsAt(s) && s.startKr <= until)}
           schedule={competitionSchedule(events).filter((s) => s.endKr >= today && s.startKr <= until)}
         />
       )}

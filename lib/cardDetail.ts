@@ -3,7 +3,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { skillArt } from "./art";
-import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, retrySoon, safe } from "./fetchJson";
 import { fixKo } from "./koName";
 import { KANA, namuSkill, norm, realKo } from "./namuKo";
 import { dataUrl, load, type Lane } from "./gametora";
@@ -256,6 +256,7 @@ export async function getCardDetail(lane: Lane, id: number): Promise<CardDetail 
     };
   } catch (err) {
     logFailure("gametora 카드 상세", err);
+    await retrySoon();
     return null;
   }
 }

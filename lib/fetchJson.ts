@@ -41,12 +41,30 @@ export async function fetchTextNoStore(url: string): Promise<string> {
   return res.text();
 }
 
-/** 실패하면 fallback을 돌려주고 서버 로그에 남긴다 */
+/** 자료를 못 받은 채 그린 페이지를 다시 그리기까지의 시간(초) */
+const RETRY_SECONDS = 120;
+
+/**
+ * 자료를 못 받고 대체 값으로 그린 페이지를 6시간 동안 두지 않고 곧 다시 그리게 한다.
+ * 페이지의 캐시 시간은 그리는 동안 쓴 캐시 중 가장 짧은 시간을 따르므로, 짧은 캐시를 하나 읽어 줄인다.
+ * unstable_cache 안쪽에서는 바깥 캐시의 시간이 줄지 않으니, 그 안에서는 실패를 던지고 바깥에서 safe로 감싼다
+ */
+export async function retrySoon(): Promise<void> {
+  try {
+    const { unstable_cache } = await import("next/cache");
+    await unstable_cache(async () => true, ["retry-soon"], { revalidate: RETRY_SECONDS })();
+  } catch {
+    // Next.js 밖(테스트·스크립트)에서는 줄일 캐시가 없다
+  }
+}
+
+/** 실패하면 fallback을 돌려주고 서버 로그에 남긴다. 그 페이지는 곧 다시 그린다 */
 export async function safe<T>(what: string, fn: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     logFailure(what, err);
+    await retrySoon();
     return fallback;
   }
 }

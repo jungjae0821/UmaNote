@@ -7,7 +7,7 @@ import { Icon } from "@/components/Icon";
 import { Live } from "@/components/Live";
 import { SUPPORT_TYPE_LABEL, SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { getCardDetail } from "@/lib/cardDetail";
-import { formatFull, formatMd, formatTime, todayKr, showEstimate } from "@/lib/dates";
+import { formatFull, formatMd, formatTime, noonTimestamp, todayKr, showEstimate } from "@/lib/dates";
 import { formatRate } from "@/lib/gachaPool";
 import { krRelease, releaseState } from "@/lib/release";
 import { cardIndex, getBanners, getCards, getCharacters, getPendingCards, getPredictedReleases, resolvePendingSlug, type Card, type PendingCard } from "@/lib/gametora";
@@ -149,7 +149,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                       <>
                         {formatFull(krDay)}
                         {releaseTime(krDay)} {showEstimate(krEstimated, krDay) ? "예상" : "예정"}
-                        <Live start={krDay} end={krDay} today={today} />
+                        <Live start={krDay} end={krDay} today={today} startTs={kr.releaseAt ?? noonTimestamp(krDay) - 12 * 3600} startOnly />
                       </>
                     ) : (
                       "아직 일정 없음"
@@ -226,7 +226,7 @@ export default async function CharacterDetail({ params }: { params: Promise<{ id
                             {p && <span className="tag">{formatRate(p.rate)}</span>}
                           </span>
                         </span>
-                        {b.end >= today && <Live start={b.start} end={b.end} today={today} />}
+                        {b.end >= today && <Live start={b.start} end={b.end} today={today} startTs={b.startTs} endTs={b.endTs} />}
                       </HoverLink>
                     </li>
                   );

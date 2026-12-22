@@ -2,8 +2,7 @@
 import type { ShopItem } from "../shop.ts";
 import type { ScopeRule } from "../shopScope.ts";
 import type { Lane } from "../gametora.ts";
-import { kstDate } from "../dates.ts";
-import { type CardTables, csvRows, GAP, idOf, krYmd, type Notice, noticeUrl, PACKAGE_GID, SHEET, sheetDay, ymd, z2h } from "./common.ts";
+import { type CardTables, csvRows, GAP, idOf, krYmd, type Notice, noticeUrl, PACKAGE_GID, saleYear, SHEET, sheetDay, ymd, z2h } from "./common.ts";
 
 // ---------- 선택권 ----------
 /** to = 이 날까지 가챠로 출시된 카드, exclude = 「交換対象外」 ★3 ([의상]이름), sale = 일본 판매 [시작일, 끝나는 날(4:59)], notice = 범위 공지 */
@@ -52,14 +51,14 @@ export function parseSelectNotices(notices: Notice[], known: Record<string, Sele
   const sorted = notices.slice().sort((a, b) => a.id - b.id);
   for (const n of sorted) {
     const t = z2h(n.text);
-    const year = n.postAt ? kstDate(n.postAt).getUTCFullYear() : null;
     const sale = t.match(/販売期間\s*(\d+)\/(\d+)\s*12:00\s*~\s*(\d+)\/(\d+)\s*4:59/);
     for (const m of t.matchAll(/「([\d.]+(?:st|nd|rd|th)) Anniversary (★3|SSR)引換券」で引き換えができる(?:育成ウマ娘|サポートカード)は、(\d{4}\/\d+\/\d+)までに/g)) {
       const key = `${annivKo(m[1])}|${m[2] === "★3" ? "train" : "support"}`;
       if (known[key]) continue;
       const def: SelectScopeDef = { to: m[3], notice: n.id };
-      if (sale && year) {
+      if (sale && n.postAt) {
         const [, sm, sd, em, ed] = sale.map(Number);
+        const year = saleYear(n.postAt, sm);
         def.sale = [`${year}/${sm}/${sd}`, `${em < sm ? year + 1 : year}/${em}/${ed}`];
       }
       // 같은 회차를 여러 공지가 적으면 게임 안 캠페인 공지(판매 기간이 있는 쪽)를 쓴다
