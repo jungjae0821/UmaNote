@@ -20,7 +20,7 @@ import {
 } from "@/lib/jewelSources";
 import { CIRCLE_RANKS, packPrice, type CircleRank } from "@/lib/calcOptions";
 import { Icon } from "@/components/Icon";
-import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
+import { currentJewels, DEFAULT_PLAN_PULLS, EMPTY_CALC, readCalc, readJewels, settleJewels, writeCalc, writeJewels, writeSummary, type CalcInput, type Jewels, type SavedJewels } from "@/lib/jewels";
 import { DAILY_RESET_HOUR, dailyDoneToday, dailyJewels, gameDay } from "@/lib/dailyReset";
 import { useWishlist } from "@/lib/useWishlist";
 import { PickupPicker } from "./PickupPicker";
@@ -111,8 +111,9 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
   }
 
   function update(patch: Partial<CalcInput>) {
-    // 월정액을 바꾸면 하루에 더하는 양이 달라지므로, 지금까지 더한 값을 먼저 확정해 둔다
-    if ("monthly" in patch && saved && patch.monthly !== form.monthly) setSaved(writeJewels(owned));
+    // 월정액이나 서클 랭크를 바꾸면 더하는 양이 달라지므로, 지금까지 더한 값을 먼저 확정해 둔다
+    const rateChanged = ("monthly" in patch && patch.monthly !== form.monthly) || ("circleRank" in patch && patch.circleRank !== form.circleRank);
+    if (rateChanged && saved) settle(saved);
     setForm((prev) => {
       const next = { ...prev, ...patch };
       writeCalc(next);
@@ -120,7 +121,14 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     });
   }
 
+  function settle(from: SavedJewels, patch: Partial<Jewels> = {}) {
+    const s = settleJewels(from, form, now);
+    setSaved(writeJewels({ ...s, ...patch }, s.savedAt));
+  }
+
   function updateJewels(patch: Partial<Jewels>) {
+    // 유료 쥬얼만 고치면 무료 쥬얼의 입력 시각은 그대로라, 오늘 데일리를 받은 것으로 보지 않는다
+    if (saved && patch.free === undefined) return settle(saved, patch);
     setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }));
   }
 

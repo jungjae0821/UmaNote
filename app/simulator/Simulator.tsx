@@ -7,7 +7,7 @@ import { formatMdTime, relative } from "@/lib/dates";
 import { buildOdds, draw } from "@/lib/gachaDraw";
 import { formatRate, type PoolCard } from "@/lib/gachaPool";
 import type { Lane } from "@/lib/gametora";
-import { useToday } from "@/lib/useToday";
+import { useNow, useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
@@ -92,6 +92,7 @@ const persist = (store: Store) => writeStoredJson(STORAGE_KEY, store);
 
 export function Simulator({ lane, banner, pool, today: serverToday, switcher }: { lane: Lane; banner: ViewBanner; pool: PoolCard[]; today: number; switcher?: ReactNode }) {
   const today = useToday(serverToday);
+  const now = useNow();
   const [store, setStore] = useState<Store>({});
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
@@ -150,7 +151,7 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
   const topRate = rec.pulls > 0 ? `${((rec.counts[2] / rec.pulls) * 100).toFixed(2)}%` : "–";
   const filled = Math.min(rec.points, CEILING) / CEILING;
   const ready = rec.points >= CEILING && pickups.length > 0;
-  const status = relative(banner.start, banner.end, today);
+  const status = relative(banner.start, banner.end, today, now === null ? undefined : { now, startTs: banner.startTs, endTs: banner.endTs });
 
   return (
     <div className="sim">

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { articleText, isSchedulePost, normName, parsePeriod, parseSchedule, scheduleFixes } from "../lib/krSchedule.ts";
+import { articleText, isSchedulePost, latestFixes, normName, parsePeriod, parseSchedule, scheduleFixes } from "../lib/krSchedule.ts";
 
 const DAY = 86_400;
 const kr = (y: number, m: number, d: number, hh: number, mm: number, ss = 0) => Date.UTC(y, m - 1, d, hh, mm, ss) / 1000 - 9 * 3600;
@@ -141,4 +141,23 @@ test("여러 후보 중 공지 시작일에 가장 가까운 배너를 고른다
     scheduleFixes(parseSchedule(text, REF), banners, lookup).map((f) => f.id),
     [31],
   );
+});
+
+test("취소선으로 남긴 예전 날짜는 읽지 않는다", () => {
+  const html = `<div id="article"><p>❖ 픽업 뽑기</p><p>- 12월 3일(목) 12:00 ~ <s>12월 10일(목) 11:59</s> 12월 17일(목) 11:59</p><p>· ★★★ [A] 이름</p></div>`;
+  assert.equal(parseSchedule(articleText(html), REF)[0].endTs, kr(2026, 12, 17, 11, 59, 59));
+});
+
+test("최신 공지가 지금 일정과 같으면 예전 공지 날짜로 되돌리지 않는다", () => {
+  const banner = { id: 1, lane: "train" as const, startTs: kr(2026, 11, 26, 12, 0), endTs: kr(2026, 12, 10, 11, 59, 59), paidOnly: false, pickups: [[1, 7500, true]] as [number, number, boolean][] };
+  const notice = (url: string, endTs: number) => ({
+    url,
+    gachas: [{ startTs: banner.startTs, startLoose: false, endTs, heading: "", pickups: [{ lane: "train" as const, rarity: 3, title: "A", name: "B" }] }],
+  });
+  const card = () => ({ title: "A", name: "B", rarity: 3 });
+  const old = notice("old", kr(2026, 12, 3, 11, 59, 59));
+  assert.deepEqual(latestFixes([notice("new", banner.endTs), old], [banner], card), []);
+  // 두 공지가 모두 다르면 최신 공지를 따른다
+  const fixed = latestFixes([notice("new", kr(2026, 12, 17, 11, 59, 59)), old], [banner], card);
+  assert.deepEqual(fixed.map((f) => [f.url, f.endTs]), [["new", kr(2026, 12, 17, 11, 59, 59)]]);
 });

@@ -22,14 +22,14 @@ function useNow(active: boolean) {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [active]);
-  return now;
+  return [now, setNow] as const;
 }
 
 function SendPanel() {
   const [sent, setSent] = useState<Sent | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const now = useNow(sent !== null);
+  const [now, setNow] = useNow(sent !== null);
   const left = sent ? Math.max(0, Math.floor((sent.expiresAt - now) / 1000)) : 0;
   const expired = sent !== null && left === 0;
 
@@ -41,7 +41,10 @@ function SendPanel() {
       const res = await fetch("/api/transfer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(bundle) });
       if (!res.ok) throw new Error(await errorOf(res, "코드를 만들지 못했습니다."));
       const { code, expiresInSec } = (await res.json()) as { code: string; expiresInSec: number };
-      setSent({ code, expiresAt: Date.now() + expiresInSec * 1000 });
+      // 1초 시계는 코드가 생긴 뒤에야 돌므로, 남은 시간이 맞게 나오도록 지금 시각도 같이 맞춘다
+      const at = Date.now();
+      setNow(at);
+      setSent({ code, expiresAt: at + expiresInSec * 1000 });
     } catch (err) {
       setError((err as Error).message || "코드를 만들지 못했습니다.");
     } finally {
