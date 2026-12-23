@@ -483,7 +483,7 @@ npm run dev
 4. `sync:rewards` (`rewards.json`)
 5. `sync:shop` (`shop.json`)
 6. `sync:event-banners` (`eventBanners.json`) → 이어서 `sync:cm-picks` (`cmPicks.json`)
-7. `sync:videos` (`krIntroVideos.json`, `victoryShorts.json`)
+7. `sync:videos` (`krIntroVideos.json`, `victoryShorts.json`) → 이어서 `sync:skill-icons` (`localSkillIcons.json`: 직접 둔 스킬 아이콘이 gametora에 올라오면 목록에서 빼 원본을 쓴다)
 
 - 순서가 중요합니다: 시트·마스터 DB·운영 공지 → 보상 → 패키지.
 - 서버의 Node.js 24와 Python 3(`-I` 격리 모드)로 실행합니다.
@@ -604,11 +604,12 @@ lib/data/               출처를 보존한 스냅샷
   shop.json             패키지·셀렉트 스텝업·흑우팩
   eventBanners.json, cmPicks.json, mastersChallenge.json  이벤트
   krIntroVideos.json, victoryShorts.json  영상
+  localSkillIcons.json  gametora에 없어 직접 둔 스킬 아이콘 번호
   namuKo.json, freePulls.json  한국어 표기·무료 뽑기 대체본
 scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs), 스모크 검사(smoke.mjs), 파비콘·폰트 조각·공유 이미지 만들기
 scripts/oracle/         오라클 서버의 스냅샷 자동 갱신 작업
-public/                 아이콘, 공유 이미지, 서비스 워커(sw.js), 사이드바 메뉴 그림(nav/), 가챠 게이트·등급 테두리(gacha/), 배경음악(bgm/), 효과음(sfx/), 웹폰트 조각(fonts/), 이벤트 이미지(images/events/)
-tests/                  단위 테스트 37개 파일
+public/                 아이콘, 공유 이미지, 서비스 워커(sw.js), 사이드바 메뉴 그림(nav/), 가챠 게이트·등급 테두리(gacha/), 배경음악(bgm/), 효과음(sfx/), 웹폰트 조각(fonts/), 이벤트 이미지(images/events/), 직접 둔 스킬 아이콘(images/skills/)
+tests/                  단위 테스트 39개 파일
 .claude/launch.json     로컬 미리보기 서버 설정
 DESIGN.md               디자인 시스템
 PRODUCT.md              제품 정의
