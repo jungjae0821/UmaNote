@@ -430,6 +430,7 @@
 
 /* 뽑을 픽업 목록: 픽업마다 돌릴 횟수를 고친다 */
 .plan-list {
+  container-type: inline-size;
   display: grid;
   gap: 8px;
   margin-bottom: 12px;
@@ -458,6 +459,9 @@
   font-family: var(--body);
   font-size: 12px;
   color: var(--sub);
+}
+.plan-when {
+  white-space: nowrap;
 }
 /* 라벨은 화면 읽기 프로그램에만 남기고, 칸 안의 '회'로 뜻을 보인다 */
 .plan-pulls .field > span:first-child {
@@ -569,13 +573,22 @@
   color: var(--ink);
 }
 
-@media (max-width: 479px) {
+/* 목록 칸이 좁으면 횟수 칸을 이름 아래로 내려 이름이 세로로 쪼개지지 않게 한다. 사이드바와 결과 칸 때문에 화면 폭으로는 알 수 없다 */
+@container (max-width: 459px) {
   .plan-list li {
-    grid-template-columns: minmax(0, 1fr) 88px auto;
-    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 10px;
   }
   .plan-list .res-faces {
-    display: none;
+    grid-row: span 2;
+  }
+  .plan-list .plan-pulls {
+    grid-area: 2 / 2;
+    width: 96px;
+  }
+  .plan-list .plan-remove {
+    grid-area: 1 / 3;
+    align-self: start;
   }
 }
 .calc-pack-actions {

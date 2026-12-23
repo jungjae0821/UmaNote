@@ -373,8 +373,10 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
                       {c.banner.paidOnly && <span className="tag">유료 쥬얼 전용</span>}
                       {c.banner.selectPickup && <span className="tag">셀렉트</span>}
                       {c.banner.freePulls > 0 && <span className="tag">무료 {num(c.banner.freePulls)}회</span>}
-                      {formatFull(c.banner.start)} · {formatPickupDday(c.banner.start, c.banner.end, today)}
-                      {showEstimate(c.banner.estimated, c.banner.start) && " · 날짜 예상"}
+                      <span className="plan-when">
+                        {formatFull(c.banner.start)} · {formatPickupDday(c.banner.start, c.banner.end, today)}
+                      </span>
+                      {showEstimate(c.banner.estimated, c.banner.start) && <span className="tag">날짜 예상</span>}
                     </small>
                   </span>
                   <span className="plan-pulls">
