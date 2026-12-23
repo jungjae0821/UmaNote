@@ -30,7 +30,7 @@ export default async function EventsPage() {
       <div className="page-head">
         <h1>이벤트</h1>
       </div>
-      <EventsView events={events} today={today} />
+      <EventsView events={events} today={today} serverNow={Math.floor(Date.now() / 1000)} />
     </>
   );
 }
