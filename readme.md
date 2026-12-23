@@ -284,7 +284,7 @@
 - `lib/rewardSupplement.ts`: 인자연구 총 26회, 기능시험 총 14회, 팀 스카우트 8회, 레이싱 카니발 7회, 마스터즈 챌린지 9회, 쇼타임, 우마 산책, 주년 협동 이벤트(Beyond Memories 등), 기념 한정 교환소. 개최별 수량·출처·수령 조건을 보존합니다.
 - `lib/jewelSources.ts`: 로그인 보너스, 팀 경기장, 챔피언스 미팅 등 고정 보상표.
 - `lib/data/eventMaster.json`: 공개 일본 마스터 데이터의 이벤트 보상표. `node scripts/extract-event-rewards.mjs <master.mdb 경로>`로 추출합니다.
-- `lib/data/operatorRewards.json`: [umapyoi.net 뉴스 API](https://umapyoi.net/docs/news.html)의 공식 공지 보관본에서 대조한 운영팀 지급. 점검·오류·파카라이브의 명시된 지급 블록에서 쥬얼·일반/확정 티켓·결정/조각을 읽습니다. 실행 중에는 1시간 캐시로 최신 공지 64건과 마지막 수집 공지 ID 이후의 공지를 재확인합니다. 수량이 불명확한 문구는 선물로 만들지 않고, 플랫폼 복제 공지와 차액 보전도 중복하지 않습니다.
+- `lib/data/operatorRewards.json`: [umapyoi.net 뉴스 API](https://umapyoi.net/docs/news.html)의 공식 공지 보관본에서 대조한 운영팀 지급. 점검·오류·파카라이브의 명시된 지급 블록에서 쥬얼·일반/확정 티켓·특별 교환권·결정/조각을 읽습니다. 서비스 재개 전에 올린 점검 보상 안내는 게시일이 아니라 재개일에 지급한 것으로 봅니다. 실행 중에는 1시간 캐시로 최신 공지 64건과 마지막 수집 공지 ID 이후의 공지를 재확인합니다. 수량이 불명확한 문구는 선물로 만들지 않고, 플랫폼 복제 공지와 차액 보전도 중복하지 않습니다.
 
 ### 계산 세부
 

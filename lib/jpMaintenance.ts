@@ -48,6 +48,12 @@ function resumeAt(text: string, postAt: number): MaintenanceWindow["resume"] {
   return found.sort((a, b) => dayOf(b) - dayOf(a) || Number(a.dayOnly) - Number(b.dayOnly) || b.ts - a.ts)[0];
 }
 
+/** 공지에 적힌 서비스 재개 날짜(일 번호). 미정이거나 적혀 있지 않으면 null */
+export function resumeDay(message: string, postAt: number): number | null {
+  const r = resumeAt(plain(message), postAt);
+  return r ? dayOf(r) : null;
+}
+
 const newsUrl = (id: number) => `https://umamusume.jp/news/detail?id=${id}`;
 
 /** 끝났다는 글이 없는 전체 점검들. 점검 공지가 있는데 언제 시작하는지 하나도 못 읽었으면 null (확인 불가) */

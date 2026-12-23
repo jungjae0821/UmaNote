@@ -45,7 +45,7 @@ const operatorIncomesCore = unstable_cache(async (): Promise<Income[]> => {
   }
   // 같은 공지 묶음에서 일본 GⅠ 캠페인의 경기별 미션 일정도 읽는다 (gametora보다 먼저 올라온다)
   return [...catalogIncomes(operatorNewsRewards(news, giftIncomes())), ...g1NoticeIncomes(news)];
-}, ["operator-live-rewards-v2"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
+}, ["operator-live-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 const operatorIncomes = () => safe("운영팀 지급 최신 공지 (기존 보상 사용)", operatorIncomesCore, [] as Income[]);
 
 const applyRewards = (incomes: Income[]) => futureScenarioRewards(applySheetRewards(incomes));
