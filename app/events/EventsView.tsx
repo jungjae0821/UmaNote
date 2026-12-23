@@ -65,12 +65,22 @@ function RaceTag({ e }: { e: ViewEvent }) {
   );
 }
 
-export function EventsView({ events, today: serverToday }: { events: ViewEvent[]; today: number }) {
+export function EventsView({
+  events,
+  today: serverToday,
+  serverNow,
+}: {
+  events: ViewEvent[];
+  today: number;
+  /** 페이지를 그린 시각(초). 서버 시각을 받기 전 첫 화면은 이 시각으로 나눠 hydration을 맞춘다 */
+  serverNow: number;
+}) {
   const today = useToday(serverToday);
-  // 이벤트는 날짜 중간(예: 04:59)에 끝나기도 해서, 브라우저 시각을 알면 시각으로 진행 여부를 가른다
-  const now = useNow();
-  const started = (e: ViewEvent) => (now === null ? e.start <= today : e.startTs <= now);
-  const ended = (e: ViewEvent) => (now === null ? e.end < today : e.endTs < now);
+  // 이벤트는 날짜 중간(예: 12:00 시작, 04:59 종료)에 바뀌니 시각으로 진행 여부를 가른다.
+  // 첫 화면을 날짜로만 나누면 오늘 시작할 이벤트가 진행 중에 들어갔다 빠지면서 아래 목록이 밀린다
+  const now = useNow() ?? serverNow;
+  const started = (e: ViewEvent) => e.startTs <= now;
+  const ended = (e: ViewEvent) => e.endTs < now;
   const [kinds, setKinds] = useState<EventKind[]>(KINDS.map((k) => k.kind));
   // 홈에서 /events#이벤트ID로 들어오면 그 줄을 잠깐 강조한다. 강조한 히스토리 항목에는 표시를 남겨
   // 상세 페이지에 갔다가 뒤로 왔을 때는 다시 강조하지 않는다. 주소는 그대로 둬야 Next 라우터와 어긋나지 않는다
@@ -106,7 +116,7 @@ export function EventsView({ events, today: serverToday }: { events: ViewEvent[]
   };
 
   const renderItem = (e: ViewEvent) => {
-    const r = relative(e.start, e.end, today, now === null ? undefined : { now, startTs: e.startTs, endTs: e.endTs });
+    const r = relative(e.start, e.end, today, { now, startTs: e.startTs, endTs: e.endTs });
     return (
       <li key={e.id} id={e.id} className={`ev-item${e.id === flashId ? " flash" : ""}`}>
         <span className={`ev-kind k-${e.kind}`}>{KIND_NAME[e.kind]}</span>
