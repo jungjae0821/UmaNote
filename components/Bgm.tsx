@@ -66,8 +66,10 @@ function writeResume(r: Resume | null) {
  * useBgmOverride로 다른 곡을 요청하면 잠시 그 곡을 처음부터 틀고, 요청이 풀리면 원래 곡을 멈춘 곳부터 잇는다.
  * 곡은 첫 화면을 다 받은 뒤에 받는다. 다른 곡은 필요한 화면이 useBgmWarm으로 미리 받는다
  */
-export function Bgm({ track, volume = 0.35 }: { track: BgmTrack; volume?: number }) {
+export function Bgm({ track: { src, loopStart, loopEnd }, volume = 0.35 }: { track: BgmTrack; volume?: number }) {
+  // 서버 layout이 넘긴 곡은 페이지를 옮길 때마다 새 객체로 다시 오니, 객체가 아니라 값이 바뀔 때만 다시 시작해야 곡이 끊기지 않는다
   useEffect(() => {
+    const track: BgmTrack = { src, loopStart, loopEnd };
     let ctx: AudioContext;
     try {
       // 디코드를 32kHz로 하니 재생도 같은 빠르기로 맞춰 다시 샘플링하지 않게 한다.
@@ -191,7 +193,7 @@ export function Bgm({ track, volume = 0.35 }: { track: BgmTrack; volume?: number
       void ctx.close().catch(() => {});
       releaseBgm();
     };
-  }, [track, volume]);
+  }, [src, loopStart, loopEnd, volume]);
 
   return null;
 }
