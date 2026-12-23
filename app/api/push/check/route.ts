@@ -1,6 +1,9 @@
+import { revalidatePath, revalidateTag } from "next/cache";
 import { BOARDS, CAFE, boardPosts, parseBoard, postUrl } from "@/lib/cafeNotices";
 import { todayIso } from "@/lib/cafeNotices.server";
 import { fetchTextNoStore as cafeHtml } from "@/lib/fetchJson";
+import { JP_GACHA_TAG } from "@/lib/jpGacha.server";
+import { isSchedulePost } from "@/lib/krSchedule";
 import { articleText, findSchedule, noticeKind, pushMessage } from "@/lib/maintenancePush";
 import { getLastNoticeId, pushConfigured, sendToAll, setLastNoticeId } from "@/lib/push.server";
 
@@ -30,6 +33,11 @@ export async function GET(request: Request) {
   }
 
   const fresh = posts.filter((p) => p.dataid > last).sort((a, b) => a.dataid - b.dataid);
+  // 다음 달 스케줄 공지가 올라오면 6시간 갱신을 기다리지 않고 픽업 일정을 바로 다시 맞춘다
+  if (fresh.some((p) => isSchedulePost(p.title))) {
+    revalidateTag(JP_GACHA_TAG);
+    revalidatePath("/", "layout");
+  }
   const results = [];
   for (const post of fresh) {
     const kind = noticeKind(post.title);

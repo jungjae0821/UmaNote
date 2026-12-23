@@ -1,0 +1,141 @@
+{
+ "source": "https://m.cafe.daum.net/umamusume-kor/Z4os",
+ "notices": [
+  {
+   "dataid": 809,
+   "title": "(수정) 우마무스메 프리티 더비 12월 스케줄",
+   "date": "2026-11-26",
+   "url": "https://m.cafe.daum.net/umamusume-kor/Z4os/809",
+   "gachas": [
+    {
+     "startTs": 1796266800,
+     "startLoose": false,
+     "endTs": 1797130799,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "Éclat d'été",
+       "name": "비블로스"
+      }
+     ],
+     "heading": "12월 3일(목) 개최 예정, 픽업 프리티 더비 뽑기 & 4.5th Anniv. 셀렉트 픽업 서포트 카드 뽑기"
+    },
+    {
+     "startTs": 1797130800,
+     "startLoose": true,
+     "endTs": 1799377199,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "진홍빛 염원의 서의",
+       "name": "스틸 인 러브"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "변덕스러운 나그네별",
+       "name": "스테이 골드"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "고요한 빙원",
+       "name": "어드마이어 그루브"
+      },
+      {
+       "lane": "support",
+       "rarity": 1,
+       "title": "트레센 학원",
+       "name": "스테이 골드"
+      },
+      {
+       "lane": "support",
+       "rarity": 1,
+       "title": "트레센 학원",
+       "name": "어드마이어 그루브"
+      },
+      {
+       "lane": "support",
+       "rarity": 1,
+       "title": "트레센 학원",
+       "name": "크로노 제네시스"
+      }
+     ],
+     "heading": "12월 13일(일) 개최 예정, 4.5th Anniv. 뽑기"
+    },
+    {
+     "startTs": 1797562800,
+     "startLoose": true,
+     "endTs": 1798513199,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "가을빛 안단테",
+       "name": "케이에스 미라클"
+      },
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "해피・리틀・노츠",
+       "name": "히시 미라클"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "칼스톤 라이트 오, 고양이입니다",
+       "name": "칼스톤 라이트 오"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "오늘 밤, 주군을 위하여",
+       "name": "뒤랑달"
+      },
+      {
+       "lane": "support",
+       "rarity": 1,
+       "title": "트레센 학원",
+       "name": "칼스톤 라이트 오"
+      },
+      {
+       "lane": "support",
+       "rarity": 1,
+       "title": "트레센 학원",
+       "name": "뒤랑달"
+      }
+     ],
+     "heading": "12월 18일(금) 개최 예정, 픽업 프리티 더비 뽑기 & 픽업 서포트 카드 뽑기"
+    },
+    {
+     "startTs": 1798513200,
+     "startLoose": false,
+     "endTs": 1799377199,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "Red Devil Gear",
+       "name": "에스푸아르 시티"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "Inseparable",
+       "name": "다이이치 루비"
+      },
+      {
+       "lane": "support",
+       "rarity": 2,
+       "title": "정말 멋진 히어로다옹",
+       "name": "비코 페가수스"
+      }
+     ],
+     "heading": "12월 29일(화) 개최 예정, 픽업 프리티 더비 뽑기 & 픽업 서포트 카드 뽑기"
+    }
+   ]
+  }
+ ]
+}

@@ -56,6 +56,7 @@ export async function run(report, { root }) {
       ["보상 목록", "rewards.json", node("sync-rewards.mjs")],
       ["패키지", "shop.json", node("sync-shop.mjs")],
       ["이벤트 배너", "eventBanners.json", node("sync-event-banners.mjs")],
+      ["카페 스케줄 공지", "krSchedule.json", node("sync-kr-schedule.mjs")],
       ["챔미 추천", "cmPicks.json", node("sync-cm-picks.mjs")],
       ["영상", "victoryShorts.json", node("sync-videos.mjs")],
     ];
@@ -70,6 +71,9 @@ export async function run(report, { root }) {
           report.fail("갱신", name, r.out.slice(-1200) || errorText(r.err));
           continue;
         }
+        // 공지에 있는 픽업이 미래시에 없으면 날짜를 못 맞춘 것이다. gametora 자료를 기다리는 일이 많아 알리기만 한다
+        const missed = r.out.split("\n").filter((l) => /^\s+배너 못 찾음 /.test(l));
+        if (missed.length) report.fail("갱신", `${name} 대조`, missed.join("\n"), "ops");
         const fresh = await read(file);
         const after = sizes(fresh);
         if (content(old) !== content(fresh)) stale.push(file);

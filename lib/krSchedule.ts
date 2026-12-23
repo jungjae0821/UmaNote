@@ -5,6 +5,37 @@ import { dayFromTimestamp, DAY_SEC, KST_OFFSET_SEC } from "./dates.ts";
 /** 월간 스케줄 공지 제목: "(수정) 우마무스메 프리티 더비 12월 스케줄" */
 export const isSchedulePost = (title: string) => /\d{1,2}월\s*스케줄/.test(title);
 
+/** 읽어 둔 스케줄 공지 하나. lib/data/krSchedule.json에도 이 모양으로 쌓는다 */
+export type ScheduleNotice = { dataid: number; title: string; date: string | null; url: string; gachas: ScheduleGacha[] };
+export type SchedulePost = Omit<ScheduleNotice, "gachas">;
+
+/** 공지가 올라온 뒤에도 고쳐지므로, 가장 최근 글은 이만큼 매번 다시 읽는다 (이번 달·다음 달) */
+const LIVE_POSTS = 2;
+
+/**
+ * 다시 읽을 스케줄 글. 게시판 첫 페이지에서 밀려난 글도 스냅샷의 주소로 계속 읽어,
+ * 나중에 고친 날짜를 놓치지 않는다
+ */
+export function livePosts(board: SchedulePost[], saved: ScheduleNotice[]): SchedulePost[] {
+  const byId = new Map<number, SchedulePost>();
+  for (const { dataid, title, date, url } of [...saved, ...board.filter((p) => isSchedulePost(p.title))]) byId.set(dataid, { dataid, title, date, url });
+  return [...byId.values()].sort((a, b) => b.dataid - a.dataid).slice(0, LIVE_POSTS);
+}
+
+/** 새로 읽은 공지를 스냅샷 위에 얹는다(최신 순). 못 읽은 글은 스냅샷 값이 남는다 */
+export function mergeNotices(fresh: ScheduleNotice[], saved: ScheduleNotice[]): ScheduleNotice[] {
+  const byId = new Map([...saved, ...fresh].map((n) => [n.dataid, n]));
+  return [...byId.values()].sort((a, b) => b.dataid - a.dataid);
+}
+
+/** 글 HTML → 공지 하나. 뽑기 일정이 하나도 없으면 던진다 */
+export function readNotice(post: SchedulePost, html: string, today: number): ScheduleNotice {
+  const refDay = post.date ? Math.floor(Date.parse(post.date) / 1000 / DAY_SEC) : today;
+  const gachas = parseSchedule(articleText(html), refDay);
+  if (gachas.length === 0) throw new Error("뽑기 일정을 찾지 못함(본문 형식 변경?)");
+  return { ...post, gachas };
+}
+
 export type SchedulePickup = { lane: "train" | "support"; rarity: number; title: string; name: string };
 
 export type ScheduleGacha = {
@@ -130,40 +161,79 @@ export type ScheduleFix = { id: number; startTs: number; endTs: number; prevStar
 /** 같은 카드의 복각을 잘못 잡지 않도록, 공지 시작일에서 이만큼 안에 있는 배너만 본다 */
 const MATCH_WINDOW = 45 * DAY_SEC;
 
+/** 카드 제목이 달라 이름만으로 맞출 때는 더 좁게 본다 */
+const NAME_WINDOW = 14 * DAY_SEC;
+
 type ScheduleMatch = ScheduleFix & { same: boolean };
 
-/** 공지 뽑기 묶음마다 같은 픽업(★3·SSR 카드 제목+이름)을 가진 배너를 찾는다. 날짜가 이미 같으면 same */
-function scheduleMatches(gachas: ScheduleGacha[], banners: BannerLike[], card: CardLookup): ScheduleMatch[] {
-  const out: ScheduleMatch[] = [];
+const cardKey = (c: { title: string; name: string }) => normName(c.title) + "|" + normName(c.name);
+
+/**
+ * 공지 뽑기 한 묶음의 한 종류(육성·서포트)에 해당하는 배너들.
+ * 1) 공지 픽업을 모두 가진 배너 하나
+ * 2) 공지는 한 묶음인데 배너가 나뉘어 있으면, 픽업이 모두 공지에 들어 있는 배너들
+ * 3) gametora 카드 제목이 공식 번역과 다르면, 가까운 날짜에서 캐릭터 이름이 모두 같은 배너가 하나뿐일 때만
+ */
+function matchBanners(g: ScheduleGacha, wanted: SchedulePickup[], lane: "train" | "support", banners: BannerLike[], card: CardLookup): BannerLike[] {
+  const top = wanted[0].rarity;
+  const pool = banners
+    .filter((b) => b.lane === lane && !b.paidOnly && Math.abs(b.startTs - g.startTs) <= MATCH_WINDOW)
+    .map((b) => {
+      const cards = b.pickups.flatMap(([id]) => {
+        const c = card(lane, id);
+        return c && c.rarity === top ? [c] : [];
+      });
+      return { b, keys: new Set(cards.map(cardKey)), names: cards.map((c) => normName(c.name)).sort().join("|") };
+    })
+    .sort((x, y) => Math.abs(x.b.startTs - g.startTs) - Math.abs(y.b.startTs - g.startTs));
+  const keys = new Set(wanted.map(cardKey));
+  const whole = pool.find((x) => [...keys].every((k) => x.keys.has(k)));
+  if (whole) return [whole.b];
+
+  const left = new Set(keys);
+  const parts: BannerLike[] = [];
+  for (const x of pool) {
+    if (x.keys.size === 0 || ![...x.keys].every((k) => left.has(k))) continue;
+    for (const k of x.keys) left.delete(k);
+    parts.push(x.b);
+  }
+  if (left.size === 0) return parts;
+
+  const names = wanted.map((p) => normName(p.name)).sort().join("|");
+  const byName = pool.filter((x) => x.names === names && Math.abs(x.b.startTs - g.startTs) <= NAME_WINDOW);
+  return byName.length === 1 ? [byName[0].b] : [];
+}
+
+/** 공지에는 있는데 같은 배너를 못 찾은 픽업 묶음 */
+export type ScheduleMiss = { startTs: number; endTs: number; lane: "train" | "support"; pickups: SchedulePickup[] };
+
+/** 공지 뽑기 묶음마다 같은 픽업(가장 높은 등급, 보통 ★3·SSR)을 가진 배너를 찾는다. 날짜가 이미 같으면 same */
+export function matchSchedule(gachas: ScheduleGacha[], banners: BannerLike[], card: CardLookup): { matches: ScheduleMatch[]; missing: ScheduleMiss[] } {
+  const matches: ScheduleMatch[] = [];
+  const missing: ScheduleMiss[] = [];
   for (const g of gachas) {
     for (const lane of ["train", "support"] as const) {
-      const wanted = g.pickups.filter((p) => p.lane === lane && p.rarity === 3).map((p) => normName(p.title) + "|" + normName(p.name));
-      if (wanted.length === 0) continue;
-      const candidates = banners.filter((b) => {
-        if (b.lane !== lane || b.paidOnly || Math.abs(b.startTs - g.startTs) > MATCH_WINDOW) return false;
-        const keys = new Set(
-          b.pickups.flatMap(([id]) => {
-            const c = card(lane, id);
-            return c && c.rarity === 3 ? [normName(c.title) + "|" + normName(c.name)] : [];
-          }),
-        );
-        return wanted.every((k) => keys.has(k));
-      });
-      if (candidates.length === 0) continue;
-      const b = candidates.reduce((a, c) => (Math.abs(c.startTs - g.startTs) < Math.abs(a.startTs - g.startTs) ? c : a));
-      const sameStart = dayFromTimestamp(b.startTs) === dayFromTimestamp(g.startTs) && (g.startLoose || b.startTs === g.startTs);
-      const sameEnd = Math.abs(b.endTs - g.endTs) < 60;
-      out.push({
-        id: b.id,
-        startTs: sameStart ? b.startTs : g.startTs,
-        endTs: sameEnd ? b.endTs : g.endTs,
-        prevStartTs: b.startTs,
-        prevEndTs: b.endTs,
-        same: sameStart && sameEnd,
-      });
+      const picks = g.pickups.filter((p) => p.lane === lane);
+      if (picks.length === 0) continue;
+      const top = Math.max(...picks.map((p) => p.rarity));
+      const wanted = picks.filter((p) => p.rarity === top);
+      const found = matchBanners(g, wanted, lane, banners, card);
+      if (found.length === 0) missing.push({ startTs: g.startTs, endTs: g.endTs, lane, pickups: wanted });
+      for (const b of found) {
+        const sameStart = dayFromTimestamp(b.startTs) === dayFromTimestamp(g.startTs) && (g.startLoose || b.startTs === g.startTs);
+        const sameEnd = Math.abs(b.endTs - g.endTs) < 60;
+        matches.push({
+          id: b.id,
+          startTs: sameStart ? b.startTs : g.startTs,
+          endTs: sameEnd ? b.endTs : g.endTs,
+          prevStartTs: b.startTs,
+          prevEndTs: b.endTs,
+          same: sameStart && sameEnd,
+        });
+      }
     }
   }
-  return out;
+  return { matches, missing };
 }
 
 /**
@@ -182,7 +252,7 @@ export function latestFixes(notices: { gachas: ScheduleGacha[]; url: string }[],
   const settled = new Set<number>();
   const fixes = new Map<number, ScheduleFix & { url: string }>();
   for (const { gachas, url } of notices) {
-    const matches = scheduleMatches(gachas, banners, card).filter((m) => !settled.has(m.id));
+    const matches = matchSchedule(gachas, banners, card).matches.filter((m) => !settled.has(m.id));
     for (const { same, ...fix } of matches) {
       settled.add(fix.id);
       if (!same) fixes.set(fix.id, { ...fix, url });

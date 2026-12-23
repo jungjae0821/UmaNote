@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { articleText, isSchedulePost, latestFixes, normName, parsePeriod, parseSchedule, scheduleFixes } from "../lib/krSchedule.ts";
+import { articleText, isSchedulePost, latestFixes, livePosts, matchSchedule, mergeNotices, normName, parsePeriod, parseSchedule, scheduleFixes } from "../lib/krSchedule.ts";
 
 const DAY = 86_400;
 const kr = (y: number, m: number, d: number, hh: number, mm: number, ss = 0) => Date.UTC(y, m - 1, d, hh, mm, ss) / 1000 - 9 * 3600;
@@ -160,4 +160,47 @@ test("최신 공지가 지금 일정과 같으면 예전 공지 날짜로 되돌
   // 두 공지가 모두 다르면 최신 공지를 따른다
   const fixed = latestFixes([notice("new", kr(2026, 12, 17, 11, 59, 59)), old], [banner], card);
   assert.deepEqual(fixed.map((f) => [f.url, f.endTs]), [["new", kr(2026, 12, 17, 11, 59, 59)]]);
+});
+
+const gacha = (pickups: [string, string][], rarity = 3) => ({
+  startTs: kr(2026, 10, 30, 12, 0),
+  startLoose: false,
+  endTs: kr(2026, 11, 10, 11, 59, 59),
+  heading: "",
+  pickups: pickups.map(([title, name]) => ({ lane: "train" as const, rarity, title, name })),
+});
+const names: Record<number, { title: string; name: string; rarity: number }> = {
+  1: { title: "A", name: "가", rarity: 3 },
+  2: { title: "B", name: "나", rarity: 3 },
+  3: { title: "다른 번역", name: "나", rarity: 3 },
+  4: { title: "D", name: "라", rarity: 2 },
+};
+const byId = (_: string, id: number) => names[id];
+const at = (id: number, day: number, ids: number[]) => banner(id, "train", kr(2026, 10, day, 12, 0), kr(2026, 11, 9, 11, 59, 59), ids);
+
+test("공지 한 묶음이 배너 둘로 나뉘어 있으면 둘 다 고친다", () => {
+  const { matches, missing } = matchSchedule([gacha([["A", "가"], ["B", "나"]])], [at(1, 30, [1]), at(2, 30, [2])], byId);
+  assert.deepEqual(matches.map((m) => [m.id, m.same]), [[1, false], [2, false]]);
+  assert.equal(missing.length, 0);
+});
+
+test("카드 제목 번역이 다르면 가까운 날짜의 이름이 같은 배너가 하나일 때만 맞춘다", () => {
+  const g = [gacha([["A", "가"], ["B", "나"]])];
+  assert.deepEqual(matchSchedule(g, [at(1, 29, [1, 3])], byId).matches.map((m) => m.id), [1]);
+  // 후보가 둘이거나 멀리 떨어져 있으면 짐작하지 않고 못 찾았다고 알린다
+  assert.equal(matchSchedule(g, [at(1, 29, [1, 3]), at(2, 28, [1, 3])], byId).missing.length, 1);
+  assert.equal(matchSchedule(g, [at(1, 1, [1, 3])], byId).missing.length, 1);
+});
+
+test("★3 없이 ★2만 픽업해도 맞춘다", () => {
+  assert.deepEqual(matchSchedule([gacha([["D", "라"]], 2)], [at(1, 30, [4])], byId).matches.map((m) => m.id), [1]);
+});
+
+test("게시판에서 밀려난 글도 다시 읽고, 못 읽은 글은 저장한 값을 쓴다", () => {
+  const post = (dataid: number, title = `${dataid}월 스케줄`) => ({ dataid, title, date: "2026-11-26", url: `u${dataid}` });
+  const saved = [{ ...post(11), gachas: [gacha([["A", "가"]])] }, { ...post(10), gachas: [] }];
+  assert.deepEqual(livePosts([post(12), post(13, "점검 안내")], saved).map((p) => p.dataid), [12, 11]);
+  assert.deepEqual(livePosts([], saved).map((p) => p.dataid), [11, 10]);
+  const merged = mergeNotices([{ ...post(12), gachas: [] }, { ...post(10), gachas: [gacha([["B", "나"]])] }], saved);
+  assert.deepEqual(merged.map((n) => [n.dataid, n.gachas.length]), [[12, 0], [11, 1], [10, 1]]);
 });

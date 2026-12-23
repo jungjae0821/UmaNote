@@ -14,7 +14,8 @@
     "sync:rewards": "node scripts/sync-rewards.mjs",
     "sync:operator-rewards": "node scripts/sync-operator-rewards.mjs",
     "sync:shop": "node scripts/sync-shop.mjs",
-    "sync:event-banners": "node scripts/sync-event-banners.mjs && npm run sync:cm-picks",
+    "sync:event-banners": "node scripts/sync-event-banners.mjs && npm run sync:cm-picks && npm run sync:kr-schedule",
+    "sync:kr-schedule": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync-kr-schedule.mjs",
     "sync:cm-picks": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync-cm-picks.mjs",
     "sync:videos": "node scripts/sync-videos.mjs && npm run sync:skill-icons",
     "sync:skill-icons": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/sync-skill-icons.mjs"
