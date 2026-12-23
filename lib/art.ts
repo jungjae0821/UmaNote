@@ -1,4 +1,6 @@
 // 일러스트는 gametora의 ID 기반 경로를 쓴다.
+import localSkillIcons from "./data/localSkillIcons.json" with { type: "json" };
+
 export const GAMETORA_IMG = "https://gametora.com/images/umamusume";
 
 /** 육성 의상 일러스트. umapyoi 의상 목록과 같은 512px 원본 경로를 쓴다. */
@@ -21,8 +23,15 @@ export const supportTypeArt = (type: keyof typeof SUPPORT_TYPE_ICON) =>
 /** 능력치 아이콘 (스피드·스태미나·파워·근성·지능). 서포트 타입 아이콘과 같은 그림이다 */
 export const statArt = (i: number) => `${GAMETORA_IMG}/icons/utx_ico_obtain_0${i}.png`;
 
+/** gametora에 아직 없어 public/images/skills에 직접 둔 스킬 아이콘(빌리빌리 위키의 같은 번호 그림).
+ *  gametora에 올라오면 scripts/sync-skill-icons.mjs가 목록에서 뺀다 */
+const LOCAL_SKILL_ICONS = new Set(localSkillIcons.icons as number[]);
+
+export const gametoraSkillArt = (iconId: number) => `${GAMETORA_IMG}/skill_icons/utx_ico_skill_${iconId}.png`;
+
 /** 게임 내 스킬 아이콘 */
-export const skillArt = (iconId: number) => `${GAMETORA_IMG}/skill_icons/utx_ico_skill_${iconId}.png`;
+export const skillArt = (iconId: number) =>
+  LOCAL_SKILL_ICONS.has(iconId) ? `/images/skills/${iconId}.webp` : gametoraSkillArt(iconId);
 
 /** 캐릭터 얼굴 아이콘 */
 export const charIcon = (charId: number) => `${GAMETORA_IMG}/characters/icons/chr_icon_${charId}.png`;
