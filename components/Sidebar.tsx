@@ -38,7 +38,7 @@ const GROUPS: { title: string | null; items: Item[] }[] = [
     title: "플래너·계산기",
     items: [
       { href: "/calculator", label: "사료계산기", icon: "calc", img: "/nav/calculator.webp" },
-      { href: "/simulator", label: "가챠 시뮬레이터", icon: "cards", img: "/nav/simulator.webp" },
+      { href: "/simulator", label: "가챠 시뮬레이터", icon: "cards", img: "/nav/simulator.webp?v=2" },
       { href: "/support-compare", label: "서포트 비교", icon: "chart", img: "/nav/support-compare.webp" },
     ],
   },
