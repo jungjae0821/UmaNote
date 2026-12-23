@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { decodeBgm, fetchBgm, isBgmMuted, onBgmMuted, onBgmOverride, releaseBgm } from "@/lib/bgm";
+import { afterLoad } from "@/lib/afterLoad";
+import { decodeBgm, isBgmMuted, onBgmMuted, onBgmOverride, releaseBgm } from "@/lib/bgm";
 import type { BgmTrack } from "@/lib/bgmTracks";
 
 /** 곡을 바꿀 때 서로 겹쳐 넘기는 시간 (초) */
@@ -63,11 +64,9 @@ function writeResume(r: Resume | null) {
  * 브라우저가 소리 자동재생을 막으면 첫 클릭·키 입력 때 시작한다.
  * 음소거하면 소리를 멈춰 두었다가, 풀면 멈춘 곳부터 잇는다.
  * useBgmOverride로 다른 곡을 요청하면 잠시 그 곡을 처음부터 틀고, 요청이 풀리면 원래 곡을 멈춘 곳부터 잇는다.
- * preload: 나중에 요청될 곡. 파일만 미리 받아 두고 디코드는 useBgmWarm이나 처음 틀 때 한다 (디코드한 소리는 메모리를 많이 쓴다)
+ * 곡은 첫 화면을 다 받은 뒤에 받는다. 다른 곡은 필요한 화면이 useBgmWarm으로 미리 받는다
  */
-export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; preload?: BgmTrack[]; volume?: number }) {
-  // preload는 배열이라 매번 새로 만들어지므로, 다시 시작하지 않게 파일 주소만 글자로 묶어 본다
-  const preloadSrcs = preload.map((t) => t.src).join("\n");
+export function Bgm({ track, volume = 0.35 }: { track: BgmTrack; volume?: number }) {
   useEffect(() => {
     let ctx: AudioContext;
     try {
@@ -174,10 +173,14 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
     wake();
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("pagehide", save);
-    void play(track, readResume(track)).then(() => preloadSrcs.split("\n").forEach((src) => src && void fetchBgm(src)));
+    // 기다리는 사이 다른 곡 요청이 먼저 들어왔으면 그 곡을 끊지 않는다
+    const cancelStart = afterLoad(() => {
+      if (token === 0) void play(track, readResume(track));
+    });
 
     return () => {
       disposed = true;
+      cancelStart();
       clearInterval(saveTimer);
       writeResume(null);
       listen(false);
@@ -188,7 +191,7 @@ export function Bgm({ track, preload = [], volume = 0.35 }: { track: BgmTrack; p
       void ctx.close().catch(() => {});
       releaseBgm();
     };
-  }, [track, volume, preloadSrcs]);
+  }, [track, volume]);
 
   return null;
 }

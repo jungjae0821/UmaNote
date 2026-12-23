@@ -18,6 +18,9 @@ import { readStoredJson, writeStoredJson } from "@/lib/storage";
 import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 
+/** 휴대폰 첫 화면에 함께 보이는 배너 수. 화면이 뜨자마자 보이니 먼저 받는다 */
+const EAGER_BANNERS = 3;
+
 const KEY = "umanote:futures:v1";
 /** lanes가 비어 있으면 전부 보여 준다. 칩을 누르면 그 종류만 보이도록 좁힌다 */
 type Prefs = { lanes: Lane[] };
@@ -172,13 +175,13 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
 
       <div className="fut-list">
         {inMonth.length === 0 && <p className="empty glass panel">이 달에는 고른 종류의 픽업이 없습니다.</p>}
-        {inMonth.map((b) => {
+        {inMonth.map((b, i) => {
           const r = statusOf(b);
           const wished = wish.has(b.id);
           return (
             <div key={b.id} className="fut-row">
               <button type="button" className="fut-item glass" onClick={() => setSelected(b)}>
-                {b.art ? <img className="fut-art" {...fit(b.art, 300)} alt="" loading="lazy" /> : <ArtFallback b={b} className="fut-art" />}
+                {b.art ? <img className="fut-art" {...fit(b.art, 300)} alt="" loading={i < EAGER_BANNERS ? undefined : "lazy"} fetchPriority={i < EAGER_BANNERS ? "high" : undefined} /> : <ArtFallback b={b} className="fut-art" />}
                 <div className="fut-body">
                   <div className="fut-top">
                     <span className={`tag ${b.lane}`}>{b.lane === "train" ? "육성" : "서포트"}</span>

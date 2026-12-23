@@ -11,12 +11,12 @@ import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./fonts.css";
 import "./globals.css";
 
-// 모든 페이지가 쓰는 조각(기본 글자 + 자주 쓰는 한글 2,350자)은 CSS를 읽기 전에 미리 받기 시작한다
+// 모든 페이지가 쓰는 조각(기본 글자 + 사이트에 나오는 한글)은 CSS를 읽기 전에 미리 받기 시작한다
 const PRELOAD_FONTS = [
   "/fonts/gyeonggi-title/v1/base.woff2",
-  "/fonts/gyeonggi-title/v1/ko.woff2",
+  "/fonts/gyeonggi-title/v1/ko-site.woff2",
   "/fonts/gyeonggi-batang/v1/base.woff2",
-  "/fonts/gyeonggi-batang/v1/ko.woff2",
+  "/fonts/gyeonggi-batang/v1/ko-site.woff2",
 ];
 
 const NAV_STATE_SCRIPT = `try{if(localStorage.getItem("${NAV_COLLAPSED_KEY}")==="1")document.documentElement.dataset.nav="collapsed"}catch(e){}`;

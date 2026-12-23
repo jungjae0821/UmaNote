@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 
-/** next.config.ts의 images.remotePatterns와 같은 곳. 그 밖의 주소는 서버가 줄여 주지 않으니 그대로 쓴다 */
-const ALLOWED = /^https:\/\/(gametora\.com\/images\/umamusume\/|media\.gametora\.com\/umamusume\/|prd-info-umamusume\.akamaized\.net\/announce\/|[a-z0-9]+\.ytimg\.com\/vi\/)/;
+/** next.config.ts의 images.remotePatterns와 같은 곳과 직접 둔 이벤트 그림(public/images/events, 바꿀 때는 파일 이름도 바꾼다). 그 밖의 주소는 서버가 줄여 주지 않으니 그대로 쓴다 */
+const ALLOWED = /^(?:\/images\/events\/|https:\/\/(gametora\.com\/images\/umamusume\/|media\.gametora\.com\/umamusume\/|prd-info-umamusume\.akamaized\.net\/announce\/|[a-z0-9]+\.ytimg\.com\/vi\/))/;
 
 /** Next 기본 imageSizes·deviceSizes. 서버는 이 폭으로만 줄여 준다 */
 const WIDTHS = [16, 32, 48, 64, 96, 128, 256, 384, 640, 750, 828, 1080, 1200, 1920, 2048, 3840];

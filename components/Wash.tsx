@@ -1,5 +1,6 @@
 "use client";
 
+import { fit } from "@/lib/img";
 import { useNow } from "@/lib/useToday";
 
 type WashCandidate = { art: string; startTs: number; endTs: number };
@@ -19,6 +20,7 @@ export function Wash({
 }) {
   const now = useNow() ?? serverNow;
   const live = candidates.find((c) => c.startTs <= now && now <= c.endTs);
-  const style = live ? ({ "--wash-img": `url(${live.art})` } as React.CSSProperties) : undefined;
+  // 크게 흐려지니 작은 그림이면 된다
+  const style = live ? ({ "--wash-img": `url("${fit(live.art, 128).src}")` } as React.CSSProperties) : undefined;
   return <div className="wash" style={style} aria-hidden />;
 }
