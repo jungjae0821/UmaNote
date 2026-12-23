@@ -21,9 +21,13 @@ const DATE = String.raw`(\d{1,2})(?:/|月)(\d{1,2})日?(?:\s*\([^)]{1,3}\))?`;
 const TIME = String.raw`(\d{1,2}):(\d{2})(?:\s*(?:頃|ごろ))?`;
 const PERIOD = new RegExp(String.raw`メンテナンス(?:実施)?(?:期間|日時)\s*:?\s*${DATE}\s*${TIME}(?: *~ *(?:(?:${DATE} *)?${TIME})?)?`);
 const SINCE = new RegExp(String.raw`${DATE}\s*(?:${TIME}\s*)?(?:より|から)[^。\n]{0,12}実施`);
-const RESUME_BEFORE = new RegExp(String.raw`${DATE}\s*(?:${TIME})?\s*(?:の|に|より|から)?[、\s]*サービス(?:の|を)?再開(?!後)`, "g");
-const RESUME_AFTER = new RegExp(String.raw`サービス(?:の|を)?再開(?!後)[^。\n\d]{0,15}${DATE}\s*(?:${TIME})?`, "g");
+// "再開後", "再開直後", "再開時から12/28 4:59まで"처럼 재개한 다음을 말하는 날짜는 재개 날짜가 아니다
+const RESUME = String.raw`サービス(?:の|を)?再開(?!後|直後|時から|日から)`;
+const RESUME_BEFORE = new RegExp(String.raw`${DATE}\s*(?:${TIME})?\s*】?\s*(?:の|に|より|から)?[、\s]*${RESUME}`, "g");
+const RESUME_AFTER = new RegExp(String.raw`${RESUME}[^。\n\d]{0,15}${DATE}\s*(?:${TIME})?`, "g");
 const DONE = /メンテナンス[^。\n]{0,40}終了(?:いたしました|致しました|しました|しております)|サービス(?:の提供)?[をは]?[^。\n]{0,20}再開(?:いたしました|致しました|しました|しております)/;
+/** 점검에 대한 선물을 이미 게임으로 보냈다는 글. "お送りいたします"(보낼 예정)는 아니다 */
+const GIFT_SENT = /お[贈送]り(?:いたしました|致しました|しました)/;
 
 /** 공지에는 연도가 없다. 게시일에 가장 가까운 연도로 본다 */
 function toTs(postAt: number, mo: string, d: string, h = "0", mi = "0"): number {
@@ -34,13 +38,14 @@ function toTs(postAt: number, mo: string, d: string, h = "0", mi = "0"): number 
 
 const dayOf = (r: { ts: number; dayOnly: boolean }) => Math.floor((r.ts + KST_OFFSET_SEC - (r.dayOnly ? 1 : 0)) / DAY_SEC);
 
+/** 재개 목표. 미정이라고 적혔으면 null, 재개 얘기가 없으면 undefined */
 function resumeAt(text: string, postAt: number): MaintenanceWindow["resume"] {
   if (/再開[^。\n]{0,25}(?:未定|見送)/.test(text)) return null;
   // 미뤄지면 예전 날짜가 글에 남을 수 있어 가장 늦은 날짜를 쓴다. 같은 날이면 시각이 적힌 쪽이 먼저다
   const found = [...text.matchAll(RESUME_BEFORE), ...text.matchAll(RESUME_AFTER)].map((m) =>
     m[3] === undefined ? { ts: toTs(postAt, m[1], m[2]) + DAY_SEC, dayOnly: true } : { ts: toTs(postAt, m[1], m[2], m[3], m[4]), dayOnly: false },
   );
-  return found.sort((a, b) => dayOf(b) - dayOf(a) || Number(a.dayOnly) - Number(b.dayOnly) || b.ts - a.ts)[0] ?? null;
+  return found.sort((a, b) => dayOf(b) - dayOf(a) || Number(a.dayOnly) - Number(b.dayOnly) || b.ts - a.ts)[0];
 }
 
 const newsUrl = (id: number) => `https://umamusume.jp/news/detail?id=${id}`;
@@ -51,6 +56,17 @@ export function jpMaintenanceWindows(news: OfficialNotice[]): MaintenanceWindow[
     .map((n) => ({ n, title: n.title.normalize("NFKC"), text: plain(n.message ?? "") }))
     .filter((x) => /メンテナンス|サービス.*再開/.test(x.title) && !PARTIAL.test(x.title));
   const doneAt = items.filter((x) => DONE.test(x.text)).map((x) => x.n);
+  // 재개 시각은 점검 공지가 아니라 뒤에 올린 보상 안내 등에 적히기도 한다. 재개를 말한 가장 새 글을 따른다
+  const newest = [...items].sort((a, b) => b.n.post_at - a.n.post_at || b.n.announce_id - a.n.announce_id);
+  const latestResume = (since: number) => {
+    for (const { n, text } of newest) {
+      const r = n.post_at >= since ? resumeAt(text, n.post_at) : undefined;
+      if (r !== undefined) return r;
+    }
+    return null;
+  };
+  // 종료 공지 없이 여는 때가 있다. 예고한 재개 시각 뒤에 점검 선물을 보냈다는 글이 올라왔으면 열린 것으로 본다
+  const gifts = news.filter((n) => /メンテナンス/.test(n.message ?? "") && GIFT_SENT.test(plain(n.message ?? "")));
   const out: MaintenanceWindow[] = [];
   let unread = false;
   for (const { n, title, text } of items) {
@@ -70,7 +86,9 @@ export function jpMaintenanceWindows(news: OfficialNotice[]): MaintenanceWindow[
       endTs = toTs(n.post_at, p[5] ?? p[1], p[6] ?? p[2], p[7], p[8]);
       if (endTs <= startTs) endTs += DAY_SEC;
     }
-    out.push({ startTs, endTs, resume: endTs === null ? resumeAt(text, n.post_at) : null, url: newsUrl(n.announce_id) });
+    const resume = endTs === null ? latestResume(n.post_at) : null;
+    if (resume && gifts.some((g) => g.post_at >= resume.ts)) continue;
+    out.push({ startTs, endTs, resume, url: newsUrl(n.announce_id) });
   }
   return unread && out.length === 0 ? null : out;
 }
