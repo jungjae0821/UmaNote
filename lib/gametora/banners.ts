@@ -205,8 +205,9 @@ const bannerCore = unstable_cache(
       const kr = [...std, ...paid].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
-      await applyNoticeSchedule(kr, idx);
       const projected = jpProjection ? await jpProjectedBanners(kr, toBanner, cards) : [];
+      // gametora 한국 일정에 아직 없어 일본 날짜로 옮긴 배너도 공지가 나오면 공지 날짜를 따른다
+      await applyNoticeSchedule([...kr, ...projected], idx);
       const all = [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
       const now = Date.now() / 1000;
       // gametora 이미지만 아직 안 올라왔을 수 있다 (공식 공지 이미지는 이미 공개된 것)
@@ -215,7 +216,7 @@ const bannerCore = unstable_cache(
       for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
       return all;
   },
-  ["banners-v12"],
+  ["banners-v13"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
 );
@@ -243,10 +244,10 @@ function markDebuts(banners: CachedBanner[], raw: RawBanner[]): void {
  * 한국 카페 월간 스케줄 공지와 시작일·종료일이 다른 배너를 공지 날짜로 고친다(공지가 공식 일정이다).
  * 공지를 못 읽거나 같은 픽업을 못 찾으면 그대로 둔다.
  */
-async function applyNoticeSchedule(kr: CachedBanner[], idx: ReturnType<typeof cardIndex>): Promise<void> {
+async function applyNoticeSchedule(banners: CachedBanner[], idx: ReturnType<typeof cardIndex>): Promise<void> {
   const notices = await safe("카페 스케줄 공지", getNoticeSchedule, []);
-  const byId = new Map(kr.map((b) => [b.id, b]));
-  for (const fix of latestFixes(notices, kr, (lane, id) => idx.get(lane, id))) {
+  const byId = new Map(banners.map((b) => [b.id, b]));
+  for (const fix of latestFixes(notices, banners, (lane, id) => idx.get(lane, id))) {
     const b = byId.get(fix.id);
     if (!b) continue;
     b.noticeFix = { prevStartTs: fix.prevStartTs, prevEndTs: fix.prevEndTs, url: fix.url };
