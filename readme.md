@@ -420,7 +420,7 @@
 - Vercel 배포, 함수 리전 서울(`icn1`). PWA 매니페스트(`app/manifest.ts`, standalone)와 투명 배경 아이콘·`favicon.ico`를 제공하고, 사이드바 맨 아래에 "앱으로 설치"(크롬 계열)·"홈 화면에 추가" 안내(iOS) 버튼을 둡니다.
 - **방문 통계**(쿠키 없음): 평소에는 오라클 서버의 Umami(`/u/script.js`)에, Vercel로 넘어가 있는 동안에는 Vercel Analytics에 모입니다.
 - **그림 줄이기**(`lib/img.ts`): 바깥 사이트 그림(gametora·일본 공지 배너·YouTube 썸네일)은 화면 폭에 맞게 줄인 webp로 받습니다. Vercel(`VERCEL` 환경)에서는 줄이지 않고 원본을 씁니다.
-- **웹폰트**: 경기천년제목·경기천년바탕을 unicode-range woff2 조각으로 `public/fonts`에서 내려주고, 자주 쓰는 조각 4개를 preload합니다(조각 만들기: `scripts/subset-fonts.py`).
+- **웹폰트**: 경기천년제목·경기천년바탕을 unicode-range woff2 조각으로 `public/fonts`에서 내려주고, 기본 글자와 사이트에 나오는 한글(`scripts/font-site-chars.txt`) 조각 4개를 preload합니다(조각 만들기: `scripts/subset-fonts.py`).
 - **검색엔진**: `sitemap.xml`(목록·카드·이벤트 상세), `robots.txt`(`/api/`만 제외), 페이지별 description·canonical, 공유 미리보기 `public/og-image.png`, 홈 WebSite·상세 BreadcrumbList 구조화 데이터(`components/JsonLd.tsx`). 사이트 주소는 `NEXT_PUBLIC_SITE_URL`, 없으면 `VERCEL_PROJECT_PRODUCTION_URL`을 쓰고(`lib/site.ts`), `GOOGLE_SITE_VERIFICATION`이 있으면 서치 콘솔 확인 태그를 넣습니다.
 - `vercel.json`의 Vercel Schedules가 한국시간 0시·6시·12시·18시에 `/api/revalidate`를 부릅니다. API는 `CRON_SECRET`과 일치하는 Bearer 인증을 확인하므로 **배포 환경에 `CRON_SECRET` 환경 변수를 설정해야 합니다.** 맞지 않으면 401을 돌려줍니다.
 

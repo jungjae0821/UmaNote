@@ -4,6 +4,8 @@
 조각마다 unicode-range를 달아 두면 브라우저는 페이지에 쓰인 글자가 든 조각만 받는다.
 같은 글자를 덮는 @font-face가 여럿이면 나중에 선언한 것부터 고르므로,
 자주 쓰는 한글 2,350자(KS X 1001) 조각을 맨 뒤에 두고 나머지 한글은 연속 구간으로 나눠 앞에 둔다.
+2,350자는 다시 이 사이트의 화면·데이터에 나오는 글자(scripts/font-site-chars.txt)인 ko-site와 나머지 ko-rest로 나눈다.
+ko-site에 없는 글자가 나오면 ko-rest를 함께 받을 뿐 글꼴은 깨지지 않는다.
 
 준비: pip install fonttools brotli
 원본: https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff
@@ -33,6 +35,8 @@ CJK = (0x4E00, 0x9FFF)
 HANGUL_CHUNKS = 8
 CJK_CHUNK_GLYPHS = 240
 
+SITE_CHARS = Path(__file__).resolve().parent / "font-site-chars.txt"
+
 BASE = [(0x20, 0x7E), (0xA0, 0xFF), (0x2000, 0x206F), (0x2100, 0x27FF), (0x3000, 0x303F), (0x3130, 0x318F), (0xFF00, 0xFFEF)]
 KANA = [(0x3040, 0x30FF)]
 
@@ -47,6 +51,12 @@ def ks_hangul() -> list[int]:
             except UnicodeDecodeError:
                 pass
     return sorted(c for c in out if HANGUL[0] <= c <= HANGUL[1])
+
+
+def site_hangul() -> list[int]:
+    """사이트에 나오는 한글 가운데 KS X 1001에 든 것"""
+    used = {ord(c) for c in SITE_CHARS.read_text(encoding="utf-8")}
+    return [c for c in ks_hangul() if c in used]
 
 
 def to_ranges(codes: list[int]) -> list[tuple[int, int]]:
@@ -81,7 +91,9 @@ def slices(cmap: set[int]) -> list[tuple[str, list[tuple[int, int]]]]:
         out.append((f"cjk-{i // CJK_CHUNK_GLYPHS + 1}", [(part[0], part[-1])]))
     if any(KANA[0][0] <= c <= KANA[0][1] for c in cmap):
         out.append(("kana", KANA))
-    out.append(("ko", to_ranges(ks_hangul())))
+    site = set(site_hangul())
+    out.append(("ko-rest", to_ranges([c for c in ks_hangul() if c not in site])))
+    out.append(("ko-site", to_ranges(sorted(site))))
     return out
 
 
@@ -118,15 +130,15 @@ def main() -> None:
         common = set(ks_hangul())
         for part, ranges in slices(cmap):
             codes = [c for c in expand(ranges) if c in cmap]
-            # ko-N은 2,350자 밖 글자를 쓸 때만 받으므로, ko 조각에 이미 있는 글자는 빼서 가볍게 한다
-            if part.startswith("ko-"):
+            # ko-N은 2,350자 밖 글자를 쓸 때만 받으므로, ko-site·ko-rest 조각에 이미 있는 글자는 빼서 가볍게 한다
+            if part.startswith("ko-") and part not in ("ko-site", "ko-rest"):
                 codes = [c for c in codes if c not in common]
             if not codes:
                 continue
             file = out_dir / VERSION / f"{part}.woff2"
             write_slice(src, codes, file)
             url = f"/fonts/{slug}/{VERSION}/{part}.woff2"
-            if part in ("base", "ko"):
+            if part in ("base", "ko-site"):
                 preload.append(url)
             css.append(
                 "@font-face {\n"

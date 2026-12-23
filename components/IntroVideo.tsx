@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fit } from "@/lib/img";
 
 type YTPlayer = { playVideo(): void; unMute(): void; destroy(): void };
 type YTNamespace = {
@@ -91,7 +92,7 @@ export function IntroVideo({ id, title, vertical = false }: { id: string; title:
   // API를 못 불러오면 예전처럼 iframe을 바로 띄운다
   const player = !playing ? (
     <button type="button" className="iv-thumb" onClick={() => setPlaying(true)} aria-label={`${title} 재생`}>
-      <img src={thumb} alt="" loading="lazy" />
+      <img {...fit(thumb, 360)} alt="" fetchPriority="high" />
       <span className="iv-play" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22">
           <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
@@ -112,7 +113,7 @@ export function IntroVideo({ id, title, vertical = false }: { id: string; title:
   if (!vertical) return player;
   return (
     <div className="iv-vertical">
-      <img className="iv-backdrop" src={thumb} alt="" loading="lazy" aria-hidden="true" />
+      <img className="iv-backdrop" {...fit(thumb, 128)} alt="" loading="lazy" aria-hidden="true" />
       <div className="iv-portrait">{player}</div>
     </div>
   );

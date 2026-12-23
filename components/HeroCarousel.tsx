@@ -5,6 +5,7 @@ import { formatMd } from "@/lib/dates";
 import { Live } from "./Live";
 import { useNow, useToday } from "@/lib/useToday";
 import { fit } from "@/lib/img";
+import { afterLoad } from "@/lib/afterLoad";
 
 export type HeroSlide = {
   id: string;
@@ -26,6 +27,10 @@ export type HeroSlide = {
   /** 콜라보처럼 직접 넣은 장. 끝나기 전까지는 예정이어도 늘 맨 앞에 둔다 */
   pinned?: boolean;
 };
+
+/** 휴대폰에서는 그림이 이보다 좁게 보이니 작은 것을 고르게 한다 */
+const ART_SIZES = "(max-width: 640px) 280px, 480px";
+const BANNER_SIZES = "(max-width: 640px) 360px, 480px";
 
 const INTERVAL = 4000;
 /** 보여 줄 최대 장 수. 진행 중인 이벤트가 이보다 적으면 다음 예정 이벤트로 채운다 */
@@ -68,6 +73,9 @@ export function HeroCarousel({
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // 둘째 장부터는 첫 화면을 다 받은 뒤에 그림을 넣는다. lazy만으로는 바로 옆 장까지 첫 그림과 함께 받는다
+  const [restReady, setRestReady] = useState(false);
+  useEffect(() => afterLoad(() => setRestReady(true)), []);
   const indexRef = useRef(0);
   indexRef.current = index;
   const many = slides.length > 1;
@@ -104,7 +112,10 @@ export function HeroCarousel({
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
-        onTouchStart={() => setPaused(true)}
+        onTouchStart={() => {
+          setPaused(true);
+          setRestReady(true);
+        }}
         onTouchEnd={() => setPaused(false)}
       >
         <div
@@ -123,17 +134,17 @@ export function HeroCarousel({
               aria-roledescription={many ? "slide" : undefined}
               aria-label={many ? `${i + 1} / ${slides.length}` : undefined}
             >
-              {s.art && (
+              {s.art && (i === 0 || restReady) && (
                 <>
-                  {/* 좁은 칸에서만 보인다. 일러스트를 자르지 않고 가운데 두면 남는 양옆을 같은 그림을 흐리게 깔아 채운다 */}
-                  <img className="hero-bg" {...fit(s.art, 480)} alt="" aria-hidden loading="lazy" />
-                  <img className="hero-art" {...fit(s.art, 480)} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                  {/* 좁은 칸에서만 보인다. 일러스트를 자르지 않고 가운데 두면 남는 양옆을 같은 그림을 흐리게 깔아 채운다. 흐려지니 작은 것이면 된다 */}
+                  <img className="hero-bg" {...fit(s.art, 128)} alt="" aria-hidden loading="lazy" />
+                  <img className="hero-art" {...fit(s.art, s.whole ? 280 : 480)} {...(s.whole ? null : { sizes: ART_SIZES })} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
                 </>
               )}
-              {s.banner && (
+              {s.banner && (i === 0 || restReady) && (
                 <>
-                  <img className="hero-bg" {...fit(s.banner, 480)} alt="" aria-hidden loading={i === 0 ? undefined : "lazy"} />
-                  <img className="hero-banner" {...fit(s.banner, 480)} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                  <img className="hero-bg" {...fit(s.banner, 128)} alt="" aria-hidden loading="lazy" />
+                  <img className="hero-banner" {...fit(s.banner, 480)} sizes={BANNER_SIZES} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
                 </>
               )}
               <div className="hero-over">

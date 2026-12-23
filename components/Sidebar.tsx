@@ -16,6 +16,7 @@ import { writeStored } from "@/lib/storage";
 import { decodeBgm, fetchBgm } from "@/lib/bgm";
 import { BGM } from "@/lib/bgmTracks";
 import { preloadSfx, sfxPress } from "@/lib/sfx";
+import { afterLoad } from "@/lib/afterLoad";
 import "./Sidebar.css";
 
 // img: public/nav/의 그림(게임 그림 저작권: Cygames, Inc.). 없으면 선 아이콘을 쓴다
@@ -84,11 +85,7 @@ export function Sidebar() {
   useEffect(() => {
     if (open) for (const g of GROUPS) for (const it of g.items) router.prefetch(it.href);
   }, [open, router]);
-  useEffect(() => {
-    preloadSfx(MENU_SFX);
-    preloadSfx(BUTTON_SFX);
-    preloadSfx(CLOSE_SFX);
-  }, []);
+  useEffect(() => afterLoad(() => [MENU_SFX, BUTTON_SFX, CLOSE_SFX].forEach(preloadSfx)), []);
 
   // PC에서 사이드바를 아이콘만 남기고 접는다. 첫 값은 layout의 인라인 스크립트가 붙인 data-nav에서 읽는다
   const [navCollapsed, setNavCollapsed] = useState(false);

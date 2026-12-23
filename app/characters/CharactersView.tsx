@@ -13,6 +13,9 @@ import { shineDelay } from "@/lib/shine";
 import { useNow } from "@/lib/useToday";
 import { fit } from "@/lib/img";
 
+/** 휴대폰 첫 화면에 보이는 카드 수(2장씩 두 줄). 화면이 뜨자마자 보이니 먼저 받는다 */
+const EAGER_CARDS = 4;
+
 export type ListCard = {
   id: number;
   lane: Lane;
@@ -319,7 +322,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
                   <HoverLink href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
                     <span className="art">
                       {c.art ? (
-                        <img {...fit(c.art, 140)} alt="" loading="lazy" />
+                        <img {...fit(c.art, 140)} alt="" loading={i < EAGER_CARDS ? undefined : "lazy"} fetchPriority={i < EAGER_CARDS ? "high" : undefined} />
                       ) : (
                         <span className="art-blank" aria-hidden="true">
                           {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}

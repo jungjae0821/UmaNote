@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import type { BgmTrack } from "./bgmTracks";
+import { afterLoad } from "./afterLoad";
 import { readStored, writeStored } from "./storage";
 
 // 화면 일부가 잠시 다른 배경음악을 요청한다. 가장 나중의 요청이 이기고, 모두 풀리면 원래 곡으로 돌아간다
@@ -114,10 +115,10 @@ export function releaseBgm() {
   releaseTimer = setTimeout(() => decoded.clear(), 1000);
 }
 
-/** 곧 틀 곡을 미리 디코드해 둔다 */
+/** 곧 틀 곡을 첫 화면을 다 받은 뒤 미리 디코드해 둔다 */
 export function useBgmWarm(track: BgmTrack | null) {
   useEffect(() => {
-    if (track) void decodeBgm(track.src);
+    if (track) return afterLoad(() => void decodeBgm(track.src));
   }, [track]);
 }
 
