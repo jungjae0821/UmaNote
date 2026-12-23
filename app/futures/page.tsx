@@ -14,6 +14,7 @@ export const revalidate = 21600;
 
 export default async function FuturesPage() {
   const today = todayKr();
+  const now = Math.floor(Date.now() / 1000);
   // 한국 일정 뒤로는 일본서버 픽업(셀렉트 픽업 포함)을 +476일로 옮겨 "날짜 예상"으로 이어 붙인다
   const [banners0, freePulls, shop] = await Promise.all([getBanners(undefined, { jpProjection: true }), getFreePulls(), getShopData()]);
   // 셀렉트 스텝업은 gametora·umapyoi 픽업 일정에 없어서 일본 공지로 만든 스냅샷을 이어 붙인다
@@ -25,8 +26,8 @@ export default async function FuturesPage() {
         <h1>미래시</h1>
       </div>
       {/* 미리 만든 HTML에는 배너를 고르지 않은 화면이 들어가고, 브라우저에서 주소를 읽어 바꾼다 */}
-      <Suspense fallback={<FuturesFallback packed={packed} today={today} />}>
-        <FuturesFromUrl packed={packed} today={today} />
+      <Suspense fallback={<FuturesFallback packed={packed} today={today} serverNow={now} />}>
+        <FuturesFromUrl packed={packed} today={today} serverNow={now} />
       </Suspense>
     </>
   );

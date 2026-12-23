@@ -89,7 +89,18 @@ function StepUpDetail({ b }: { b: ViewBanner }) {
   );
 }
 
-export function FuturesView({ banners, today: serverToday, initialBanner }: { banners: ViewBanner[]; today: number; initialBanner: number | null }) {
+export function FuturesView({
+  banners,
+  today: serverToday,
+  serverNow,
+  initialBanner,
+}: {
+  banners: ViewBanner[];
+  today: number;
+  /** 페이지를 그린 시각(초). 서버 시각을 받기 전 첫 화면은 이 시각으로 판정해 hydration을 맞춘다 */
+  serverNow: number;
+  initialBanner: number | null;
+}) {
   const today = useToday(serverToday);
   const initial = banners.find((b) => b.id === initialBanner) ?? null;
   const [month, setMonth] = useState(() => monthOf(initial ? initial.start : today));
@@ -128,8 +139,8 @@ export function FuturesView({ banners, today: serverToday, initialBanner }: { ba
   const last = monthStart(month.y, month.m + 1) - 1;
   const visible = useMemo(() => banners.filter((b) => prefs.lanes.length === 0 || prefs.lanes.includes(b.lane)), [banners, prefs.lanes]);
   // 진행 중 → 예정 → 종료 순, 같은 상태 안에서는 시작일 순
-  // 픽업은 시작일·종료일 정오에 바뀌므로 서버 시각을 받으면 시각으로 판정한다
-  const statusOf = (b: ViewBanner) => relative(b.start, b.end, today, now === null ? undefined : { now, startTs: b.startTs, endTs: b.endTs });
+  // 픽업은 시작일·종료일 정오에 바뀌므로 시각으로 판정한다. 첫 화면을 날짜로만 판정하면 시작하는 날 오전에 "10일 남음"이 떴다가 "오늘 시작"으로 바뀐다
+  const statusOf = (b: ViewBanner) => relative(b.start, b.end, today, { now: now ?? serverNow, startTs: b.startTs, endTs: b.endTs });
   const STATE_RANK = { live: 0, soon: 1, ended: 2 };
   const stateRank = (b: ViewBanner) => STATE_RANK[statusOf(b).state];
   const inMonth = visible
