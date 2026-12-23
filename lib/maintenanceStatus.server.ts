@@ -47,7 +47,7 @@ const jpWindows = unstable_cache(
     if (!windows) throw new Error("점검 일정을 찾지 못함");
     return windows;
   },
-  ["jp-maintenance-v1"],
+  ["jp-maintenance-v2"],
   { revalidate: REVALIDATE },
 );
 
