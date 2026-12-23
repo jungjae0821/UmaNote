@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-22",
-  "announcementCount": 2766,
-  "lastAnnouncementId": 3608,
+  "checkedAt": "2026-12-23",
+  "announcementCount": 2767,
+  "lastAnnouncementId": 3617,
   "reference": "https://umapyoi.net/",
   "rows": [
     {
@@ -1490,15 +1490,32 @@
       "condition": "운영팀 별도 지급 선물 수령"
     },
     {
+      "id": "operator-news-3617",
+      "source": "operator-gift",
+      "name": "トレーナーの皆さまへ感謝のプレゼント！特別★3引換券プレゼント！",
+      "startJp": 20810,
+      "endJp": 20810,
+      "free": 0,
+      "trainTickets": 0,
+      "supportTickets": 0,
+      "specialTickets": {
+        "特別★3引換券": 1
+      },
+      "reference": "https://umamusume.jp/news/detail?id=3617",
+      "condition": "운영팀 별도 지급 선물 수령"
+    },
+    {
       "id": "operator-news-3607",
       "source": "operator-gift",
       "name": "12/23のサービス再開に向けた対応状況と、長期メンテナンスに伴うお詫び・補てんについて",
-      "startJp": 20809,
-      "endJp": 20809,
+      "startJp": 20810,
+      "endJp": 20810,
       "free": 7340,
       "trainTickets": 0,
       "supportTickets": 0,
       "specialTickets": {},
+      "rainbowShards": 1,
+      "goldShards": 1,
       "reference": "https://umamusume.jp/news/detail?id=3607",
       "condition": "공지의 보상 지급 대상에 해당할 때 수령"
     }

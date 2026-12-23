@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-22",
+  "checkedAt": "2026-12-23",
   "scope": "time-limited-event-rewards-only",
   "sources": [
     "https://gametora.com/umamusume/missions",
@@ -1656,7 +1656,8 @@
     {"id":"mission-1002716","source":"limited","name":"秋のGⅠ記念ミッション 第3弾 全日本ジュニア優駿","startJp":20797,"endJp":20804,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://gametora.com/umamusume/missions"},
     {"id":"login-30265-1","source":"login","name":"『うまゆる ふるげ～と！』第12話配信記念ログインボーナス (1일차)","startJp":20801,"endJp":20801,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},
     {"id":"login-30266-1","source":"login","name":"『うまゆる ふるげ～と！』第13話配信記念ログインボーナス (1일차)","startJp":20808,"endJp":20808,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},
-    {"id":"operator-news-3607","source":"operator-gift","name":"12/23のサービス再開に向けた対応状況と、長期メンテナンスに伴うお詫び・補てんについて","startJp":20809,"endJp":20809,"free":7340,"trainTickets":0,"supportTickets":0,"specialTickets":{},"reference":"https://umamusume.jp/news/detail?id=3607","condition":"공지의 보상 지급 대상에 해당할 때 수령"},
+    {"id":"operator-news-3607","source":"operator-gift","name":"12/23のサービス再開に向けた対応状況と、長期メンテナンスに伴うお詫び・補てんについて","startJp":20810,"endJp":20810,"free":7340,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowShards":1,"goldShards":1,"reference":"https://umamusume.jp/news/detail?id=3607","condition":"공지의 보상 지급 대상에 해당할 때 수령"},
+    {"id":"operator-news-3617","source":"operator-gift","name":"トレーナーの皆さまへ感謝のプレゼント！特別★3引換券プレゼント！","startJp":20810,"endJp":20810,"free":0,"trainTickets":0,"supportTickets":0,"specialTickets":{"特別★3引換券":1},"reference":"https://umamusume.jp/news/detail?id=3617","condition":"운영팀 별도 지급 선물 수령"},
     {"id":"login-30267-1","source":"login","name":"『うまゆる ふるげ～と！』第14話配信記念ログインボーナス (1일차)","startJp":20822,"endJp":20822,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},
     {"id":"login-30268-1","source":"login","name":"『うまゆる ふるげ～と！』第15話配信記念ログインボーナス (1일차)","startJp":20829,"endJp":20829,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},
     {"id":"login-30269-1","source":"login","name":"『うまゆる ふるげ～と！』第16話配信記念ログインボーナス (1일차)","startJp":20836,"endJp":20836,"free":150,"trainTickets":0,"supportTickets":0,"specialTickets":{},"rainbowCrystals":0,"rainbowShards":0,"goldCrystals":0,"goldShards":0,"reference":"https://uma.guide/pull-planner/"},

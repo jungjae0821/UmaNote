@@ -79,6 +79,23 @@ test("운영 공지에 명시된 점검 보상·티켓·조각을 실제 수량�
   assert.equal(rows.length, 1); assert.equal(rows[0].free, 150); assert.equal(rows[0].rainbowShards, 1); assert.equal(rows[0].supportTickets, 2);
 });
 
+test("장기 점검 보상은 ×로 적은 조각까지 읽고 재개일에 지급한다", () => {
+  const post_at = Date.UTC(2026, 11, 22, 9) / 1000;
+  const body = "【12/23 11:00ごろ】のサービス再開を予定しております。<br>サービス再開後、対象のトレーナーのみなさまに、順次プレゼントにお送りいたします。<br>各種お詫びの内容<br>長期メンテナンスのお詫び<br>ジュエル5000個<br>ログインボーナスに関するお詫び<br>ジュエル340個<br>各種補てんの内容<br>ジュエル2000個<br>虹の結晶片×1<br>金の結晶片×1<br>対象のお客様<br>有効だったお客さまにジュエル600個をお送りいたします。<br>サービス再開時から12/28 4:59までを猶予期間といたします。";
+  const [row] = operatorNewsRewards([{ ...news(3607, "12/23のサービス再開に向けた対応状況と、長期メンテナンスに伴うお詫び・補てんについて", body), post_at }]);
+  assert.equal(row.free, 7340); assert.equal(row.rainbowShards, 1); assert.equal(row.goldShards, 1);
+  assert.equal(row.startJp, Date.UTC(2026, 11, 23) / 86400000);
+});
+
+test("일부 대상자에게만 더 준 보상은 세지 않는다", () => {
+  assert.equal(operatorNewsRewards([news(2486, "通信エラーが発生する不具合について", "■お詫び内容①<br>タフネス30×1<br>■対象のお客様②<br>■お詫び内容②<br>サポートカードガチャチケット×1<br>")]).length, 0);
+});
+
+test("장수를 적지 않은 특별 ★3 교환권 선물은 1장으로 읽는다", () => {
+  const [row] = operatorNewsRewards([news(3617, "トレーナーの皆さまへ感謝のプレゼント！特別★3引換券プレゼント！", "「特別★3引換券」をお贈りいたしました！<br>プレゼントの内容<br>特別★3引換券<br>対象のトレーナー<br>")]);
+  assert.deepEqual(row.specialTickets, { "特別★3引換券": 1 });
+});
+
 test("파카라이브 선물 블록과 별도 캠페인 소개를 중복 합산하지 않는다", () => {
   const rows = operatorNewsRewards([news(9004, "ぱかライブ最新情報", "プレゼント内容<br>ジュエル600個<br>SSR確定ガチャチケット ×2<br>配布日時<br>2027年7月1日<br>プレゼント内容<br>ジュエル3000個<br>配布日時<br>2027年7月2日")]);
   assert.equal(rows[0].free, 600);
