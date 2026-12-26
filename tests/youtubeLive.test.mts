@@ -37,3 +37,10 @@ test("플레이어 정보가 빠진 페이지는 화면 정보로 판정한다",
   assert.equal(parseLivePage(botPage("UCother"), CH), null);
   assert.equal(parseLivePage(botPage(CH, false), CH), null);
 });
+
+test("LOGIN_REQUIRED 페이지: 플레이어 정보에 방송 중 표시가 없어도 조회수 칸으로 판정한다", () => {
+  const html = page({ videoId: "HMX1wzOPUlI", title: "ぱかライブTV' #10", channelId: CH }, '"videoViewCountRenderer":{"isLive":true}');
+  assert.deepEqual(parseLivePage(html, CH), { id: "HMX1wzOPUlI", title: "ぱかライブTV' #10" });
+  assert.equal(parseLivePage(html, "UCother"), null);
+  assert.equal(parseLivePage(page({ videoId: "HMX1wzOPUlI", title: "t", channelId: CH }), CH), null);
+});
