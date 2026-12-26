@@ -47,28 +47,28 @@ type ViewCount = { isLive?: boolean };
 type PrimaryInfo = { title?: { runs?: { text?: string }[] } };
 
 /** 시청 페이지의 영상 ID (canonical 주소). 채널 홈이면 null */
-const canonicalVideo = (html: string) => html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/)?.[1] ?? null;
+const canonicalVideo = (html: string) => html.match(/<link[^>]+rel="canonical"[^>]+href="https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([\w-]{11})/)?.[1] ?? null;
 
 /**
  * /live 페이지 HTML에서 지금 방송 중인 영상. 없으면 null.
- * 플레이어 정보(videoDetails)를 먼저 보고, 클라우드 서버에서 받아 플레이어 정보가 빠진 페이지("봇이 아닌지 확인")는
- * 화면 정보(조회수 칸의 방송 중 표시·채널·제목)로 판정한다
+ * 클라우드 서버가 받는 페이지("봇이 아닌지 확인", LOGIN_REQUIRED)는 플레이어 정보(videoDetails)에 방송 중 표시가 빠져 있어서,
+ * 플레이어 정보와 화면 정보(조회수 칸의 방송 중 표시·채널·제목) 중 있는 것을 합쳐 판정한다
  */
 export function parseLivePage(html: string, channelId: string): Omit<LiveStream, "channel"> | null {
   if (html.includes('"playableInEmbed":false')) return null;
-  const d = jsonAt<VideoDetails>(html, '"videoDetails":{');
-  if (d?.videoId) {
-    if (!d.title || d.isLive !== true || d.isUpcoming || d.channelId !== channelId) return null;
-    return { id: d.videoId, title: d.title };
-  }
-  const id = canonicalVideo(html);
+  const d = jsonAt<VideoDetails>(html, '"videoDetails":{') ?? {};
+  if (d.isUpcoming) return null;
+  const id = d.videoId ?? canonicalVideo(html);
   if (!id) return null;
-  if (jsonAt<ViewCount>(html, '"videoViewCountRenderer":{')?.isLive !== true) return null;
-  const owner = jsonAt<object>(html, '"videoOwnerRenderer":{');
-  if (!owner || !JSON.stringify(owner).includes(`"browseId":"${channelId}"`)) return null;
-  const title = jsonAt<PrimaryInfo>(html, '"videoPrimaryInfoRenderer":{')
-    ?.title?.runs?.map((r) => r.text ?? "")
-    .join("");
+  const live = d.isLive === true || jsonAt<ViewCount>(html, '"videoViewCountRenderer":{')?.isLive === true;
+  if (!live) return null;
+  const owner = d.channelId ? d.channelId === channelId : JSON.stringify(jsonAt<object>(html, '"videoOwnerRenderer":{') ?? {}).includes(`"browseId":"${channelId}"`);
+  if (!owner) return null;
+  const title =
+    d.title ||
+    jsonAt<PrimaryInfo>(html, '"videoPrimaryInfoRenderer":{')
+      ?.title?.runs?.map((r) => r.text ?? "")
+      .join("");
   if (!title) return null;
   return { id, title };
 }
