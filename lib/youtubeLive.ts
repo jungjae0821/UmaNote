@@ -29,22 +29,58 @@ function objectAt(html: string, from: number): string | null {
   return null;
 }
 
-type VideoDetails = { videoId?: string; title?: string; channelId?: string; isLive?: boolean; isUpcoming?: boolean };
-
-/** /live 페이지 HTML에서 지금 방송 중인 영상. 없으면 null */
-export function parseLivePage(html: string, channelId: string): Omit<LiveStream, "channel"> | null {
-  const key = '"videoDetails":{';
+/** html에서 key("...":{)로 시작하는 첫 객체를 읽는다. 없거나 깨졌으면 null */
+function jsonAt<T>(html: string, key: string): T | null {
   const at = html.indexOf(key);
   if (at < 0) return null;
   const raw = objectAt(html, at + key.length - 1);
   if (!raw) return null;
-  let d: VideoDetails;
   try {
-    d = JSON.parse(raw) as VideoDetails;
+    return JSON.parse(raw) as T;
   } catch {
     return null;
   }
-  if (!d.videoId || !d.title || d.isLive !== true || d.isUpcoming || d.channelId !== channelId) return null;
+}
+
+type VideoDetails = { videoId?: string; title?: string; channelId?: string; isLive?: boolean; isUpcoming?: boolean };
+type ViewCount = { isLive?: boolean };
+type PrimaryInfo = { title?: { runs?: { text?: string }[] } };
+
+/** 시청 페이지의 영상 ID (canonical 주소). 채널 홈이면 null */
+const canonicalVideo = (html: string) => html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/)?.[1] ?? null;
+
+/**
+ * /live 페이지 HTML에서 지금 방송 중인 영상. 없으면 null.
+ * 플레이어 정보(videoDetails)를 먼저 보고, 클라우드 서버에서 받아 플레이어 정보가 빠진 페이지("봇이 아닌지 확인")는
+ * 화면 정보(조회수 칸의 방송 중 표시·채널·제목)로 판정한다
+ */
+export function parseLivePage(html: string, channelId: string): Omit<LiveStream, "channel"> | null {
   if (html.includes('"playableInEmbed":false')) return null;
-  return { id: d.videoId, title: d.title };
+  const d = jsonAt<VideoDetails>(html, '"videoDetails":{');
+  if (d?.videoId) {
+    if (!d.title || d.isLive !== true || d.isUpcoming || d.channelId !== channelId) return null;
+    return { id: d.videoId, title: d.title };
+  }
+  const id = canonicalVideo(html);
+  if (!id) return null;
+  if (jsonAt<ViewCount>(html, '"videoViewCountRenderer":{')?.isLive !== true) return null;
+  const owner = jsonAt<object>(html, '"videoOwnerRenderer":{');
+  if (!owner || !JSON.stringify(owner).includes(`"browseId":"${channelId}"`)) return null;
+  const title = jsonAt<PrimaryInfo>(html, '"videoPrimaryInfoRenderer":{')
+    ?.title?.runs?.map((r) => r.text ?? "")
+    .join("");
+  if (!title) return null;
+  return { id, title };
+}
+
+/** 서버가 받은 /live 페이지가 어떤 모양인지 (/api/live?why=1). 내용은 담지 않는다 */
+export function describeLivePage(html: string) {
+  return {
+    bytes: html.length,
+    watchPage: canonicalVideo(html) !== null,
+    videoDetails: html.includes('"videoDetails":{'),
+    playability: html.match(/"playabilityStatus":\{"status":"([A-Z_]+)"/)?.[1] ?? null,
+    viewCountLive: jsonAt<ViewCount>(html, '"videoViewCountRenderer":{')?.isLive === true,
+    consent: html.includes("consent.youtube.com"),
+  };
 }

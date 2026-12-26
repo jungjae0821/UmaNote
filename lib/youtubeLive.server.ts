@@ -1,7 +1,16 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { logFailure } from "./fetchJson";
-import { LIVE_CHANNELS, liveUrl, parseLivePage, type LiveStream } from "./youtubeLive";
+import { describeLivePage, LIVE_CHANNELS, liveUrl, parseLivePage, type LiveStream } from "./youtubeLive";
+
+/** 채널의 /live 페이지. 한국어 페이지를 받는다 */
+async function fetchLivePage(channelId: string) {
+  return fetch(liveUrl(channelId), {
+    cache: "no-store",
+    headers: { "Accept-Language": "ko-KR,ko;q=0.9", "User-Agent": "Mozilla/5.0" },
+    signal: AbortSignal.timeout(10_000),
+  });
+}
 
 /** /live 페이지는 1MB가 넘어 데이터 캐시에 두지 않고, 고른 결과만 2분 캐시한다 */
 const cachedLiveStreams = unstable_cache(
@@ -9,11 +18,7 @@ const cachedLiveStreams = unstable_cache(
     const found = await Promise.all(
       LIVE_CHANNELS.map(async ({ channel, id }) => {
         try {
-          const res = await fetch(liveUrl(id), {
-            cache: "no-store",
-            headers: { "Accept-Language": "ko-KR,ko;q=0.9", "User-Agent": "Mozilla/5.0" },
-            signal: AbortSignal.timeout(10_000),
-          });
+          const res = await fetchLivePage(id);
           if (!res.ok) throw new Error(`youtube live ${res.status}`);
           const live = parseLivePage(await res.text(), id);
           return live ? { channel, ...live } : null;
@@ -37,4 +42,19 @@ export async function getLiveStreams(): Promise<LiveStream[]> {
     logFailure("유튜브 라이브", err);
     return [];
   }
+}
+
+/** 서버가 받은 /live 페이지의 모양 (캐시 없이). 프로덕션에서 라이브를 못 찾을 때 원인을 보는 데 쓴다 */
+export async function diagnoseLive() {
+  return Promise.all(
+    LIVE_CHANNELS.map(async ({ channel, id }) => {
+      try {
+        const res = await fetchLivePage(id);
+        const html = await res.text();
+        return { channel, status: res.status, host: new URL(res.url).host, found: parseLivePage(html, id) !== null, ...describeLivePage(html) };
+      } catch (err) {
+        return { channel, error: err instanceof Error ? err.name : "error" };
+      }
+    }),
+  );
 }

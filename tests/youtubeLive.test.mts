@@ -25,3 +25,15 @@ test("끝난 방송·다른 채널·퍼가기 막힘·채널 홈은 null", () =>
   assert.equal(parseLivePage(page(live).replace('"playableInEmbed":true', '"playableInEmbed":false'), CH), null);
   assert.equal(parseLivePage('<link rel="canonical" href="https://www.youtube.com/channel/x">', CH), null);
 });
+
+// 클라우드 서버가 받는 "봇이 아닌지 확인" 페이지: 플레이어 정보 없이 화면 정보만 있다
+const botPage = (owner = CH, isLive = true) =>
+  `<link rel="canonical" href="https://www.youtube.com/watch?v=HMX1wzOPUlI"><script>var ytInitialPlayerResponse = {"playabilityStatus":{"status":"LOGIN_REQUIRED","reason":"Sign in"}};` +
+  `var ytInitialData = {"contents":{"videoPrimaryInfoRenderer":{"title":{"runs":[{"text":"ぱかライブTV' "},{"text":"#10"}]},"viewCount":{"videoViewCountRenderer":{"viewCount":{"runs":[{"text":"68,004"}]},"isLive":${isLive}}}},` +
+  `"videoOwnerRenderer":{"title":{"runs":[{"text":"ぱかチューブっ!","navigationEndpoint":{"browseEndpoint":{"browseId":"${owner}"}}}]}}}};</script>`;
+
+test("플레이어 정보가 빠진 페이지는 화면 정보로 판정한다", () => {
+  assert.deepEqual(parseLivePage(botPage(), CH), { id: "HMX1wzOPUlI", title: "ぱかライブTV' #10" });
+  assert.equal(parseLivePage(botPage("UCother"), CH), null);
+  assert.equal(parseLivePage(botPage(CH, false), CH), null);
+});
