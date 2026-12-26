@@ -766,7 +766,7 @@ a.server-chip.maintenance:hover {
 
 @media (max-width: 1023px) {
   /* 한 줄로 쌓일 때는 두 열 묶음을 풀어
-     이벤트 → 픽업 가챠·경기 → 그 외 컨텐츠 → 생일 → 유튜브 → 찜한 픽업 순서로 둔다 */
+     이벤트 → 라이브 → 픽업 가챠·경기 → 그 외 컨텐츠 → 생일 → 유튜브 → 찜한 픽업 순서로 둔다 */
   .home {
     display: flex;
     flex-direction: column;
@@ -777,6 +777,7 @@ a.server-chip.maintenance:hover {
   .home-main {
     display: contents;
   }
+  .home-live,
   .home-pickup {
     order: 1;
   }
@@ -932,4 +933,56 @@ a.server-chip.maintenance:hover {
 .page:has(.home-wrap) .site-footer {
   max-width: 1680px;
   margin-inline: auto;
+}
+
+/* 공식 유튜브 라이브: 방송 중일 때만 왼쪽 열 맨 위에 플레이어를 둔다 */
+.live-list {
+  display: grid;
+  gap: 12px;
+}
+@container home-main (min-width: 900px) {
+  .live-list.two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.live-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+.live-player {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+.live-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.live-chip {
+  flex: none;
+  color: var(--live);
+}
+.live-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.live-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--title);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--ink);
+}
+.live-text span {
+  font-size: 12px;
+  color: var(--sub);
 }

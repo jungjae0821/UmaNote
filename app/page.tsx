@@ -5,6 +5,8 @@ import { Snow } from "@/components/Snow";
 import { HomeWish } from "@/components/HomeWish";
 import { ServerStatus } from "@/components/ServerStatus";
 import { HomePickups, type HomeRace } from "@/components/HomePickups";
+import { HomeLive } from "@/components/HomeLive";
+import { getLiveStreams } from "@/lib/youtubeLive.server";
 import { HomeOther, type HomeFreePull, type HomeOtherEvent, type HomeStory } from "@/components/HomeOther";
 import { getFreePulls } from "@/lib/freePulls.server";
 import { getServerNotices } from "@/lib/maintenanceStatus.server";
@@ -28,13 +30,14 @@ export const revalidate = 3600;
 export default async function Home() {
   const today = todayKr();
   const cards = await getCards();
-  const [banners, events, characters, videos, freePulls, serverNotices] = await Promise.all([
+  const [banners, events, characters, videos, freePulls, serverNotices, liveStreams] = await Promise.all([
     getBanners(cards),
     getEvents(cards),
     getCharacters(),
     getUmaVideos(15),
     getFreePulls(),
     getServerNotices(),
+    getLiveStreams(),
   ]);
 
   // 진행 중·다음 판정은 화면에서 서버 시각으로 1분마다 다시 한다 (캐시된 페이지라도 끝난 것이 남지 않게).
@@ -184,6 +187,7 @@ export default async function Home() {
 
           {/* 왼쪽 열: 픽업 가챠·경기 아래 남는 높이를 유튜브 영상이 채워 오른쪽 열과 높이를 맞춘다 */}
           <div className="home-main stack">
+            <HomeLive initial={liveStreams} />
             <HomePickups banners={pickupBanners} races={races} today={today} serverNow={now} />
 
             {videos.length > 0 && (
