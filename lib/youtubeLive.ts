@@ -90,3 +90,47 @@ export function describeLivePage(html: string) {
     consent: html.includes("consent.youtube.com"),
   };
 }
+
+/** 확인 결과에 이만큼 연속으로 빠지면 방송이 끝난 것으로 보고 카드를 치운다 (한 번은 잠깐 못 읽은 것일 수 있다) */
+export const MISSES_TO_DROP = 2;
+
+/**
+ * 화면의 라이브 목록(prev)에 새 확인 결과(next)를 합친다.
+ * - 순서를 지켜 자동재생 중인 첫 카드가 뒤로 밀리지 않게 한다.
+ * - 결과에서 빠진 방송은 MISSES_TO_DROP번 연속으로 빠져야 치운다 (misses: 방송별 연속으로 빠진 횟수).
+ * - 같은 채널에 새 방송이 잡히면 방송을 다시 켠 것으로 보고, 빠진 예전 방송 자리를 바로 새 방송으로 바꾼다.
+ * - ended: 플레이어가 끝났다고 알린 방송. 서버 결과가 늦게 따라와도 다시 붙이지 않는다
+ */
+export function mergeLive(
+  prev: LiveStream[],
+  next: LiveStream[],
+  misses: Record<string, number>,
+  ended: ReadonlySet<string>,
+): { list: LiveStream[]; misses: Record<string, number> } {
+  const fresh = next.filter((n) => !ended.has(n.id));
+  const added = fresh.filter((n) => !prev.some((p) => p.id === n.id));
+  const used = new Set<string>();
+  const nextMisses: Record<string, number> = {};
+  const list: LiveStream[] = [];
+  for (const p of prev) {
+    if (ended.has(p.id)) continue;
+    const now = fresh.find((n) => n.id === p.id);
+    if (now) {
+      list.push(now);
+      continue;
+    }
+    const restarted = added.find((n) => n.channel === p.channel && !used.has(n.id));
+    if (restarted) {
+      used.add(restarted.id);
+      list.push(restarted);
+      continue;
+    }
+    const count = (misses[p.id] ?? 0) + 1;
+    if (count < MISSES_TO_DROP) {
+      nextMisses[p.id] = count;
+      list.push(p);
+    }
+  }
+  for (const a of added) if (!used.has(a.id)) list.push(a);
+  return { list, misses: nextMisses };
+}

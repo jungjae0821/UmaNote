@@ -14,7 +14,7 @@ type YTNamespace = {
       width: string;
       height: string;
       playerVars: Record<string, number>;
-      events: { onReady(e: { target: YTPlayer }): void };
+      events: { onReady(e: { target: YTPlayer }): void; onStateChange?(e: { data: number }): void };
     },
   ) => YTPlayer;
 };
@@ -57,20 +57,20 @@ function loadYouTubeApi(): Promise<YTNamespace> {
  * 눌러서 틀면 음소거로 재생하지는 않는다 (막히면 플레이어를 한 번 더 누르면 소리와 함께 재생된다).
  * vertical: 세로 쇼츠를 가로 칸 가운데에 두고, 양옆은 같은 썸네일을 흐리게 깐다.
  * autoplayMuted: 누르지 않아도 화면에 붙자마자 음소거로 재생한다 (브라우저가 소리 나는 자동재생은 막는다).
- * 데이터 절약 모드에서는 자동재생하지 않고 썸네일을 둔다. onPlay는 재생을 시작할 때(자동재생 포함) 부른다
+ * 데이터 절약 모드에서는 자동재생하지 않고 썸네일을 둔다. onEnded는 플레이어가 끝났다고 알릴 때(생방송 종료 포함) 부른다
  */
 export function IntroVideo({
   id,
   title,
   vertical = false,
   autoplayMuted = false,
-  onPlay,
+  onEnded,
 }: {
   id: string;
   title: string;
   vertical?: boolean;
   autoplayMuted?: boolean;
-  onPlay?: () => void;
+  onEnded?: () => void;
 }) {
   const [clicked, setClicked] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -84,14 +84,13 @@ export function IntroVideo({
   );
   const playing = clicked || autoStart;
   const muted = !clicked;
-  const onPlayRef = useRef(onPlay);
+  const onEndedRef = useRef(onEnded);
   useEffect(() => {
-    onPlayRef.current = onPlay;
+    onEndedRef.current = onEnded;
   });
 
   useEffect(() => {
     if (!playing || failed || !mount.current) return;
-    onPlayRef.current?.();
     let player: YTPlayer | null = null;
     let cancelled = false;
     const target = document.createElement("div");
@@ -109,6 +108,10 @@ export function IntroVideo({
             onReady: ({ target: p }) => {
               if (!muted) p.unMute();
               p.playVideo();
+            },
+            // 0: 끝남 (생방송이 끝났을 때도 온다)
+            onStateChange: ({ data }) => {
+              if (data === 0) onEndedRef.current?.();
             },
           },
         });
