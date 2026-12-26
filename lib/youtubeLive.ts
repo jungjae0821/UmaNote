@@ -46,8 +46,13 @@ type VideoDetails = { videoId?: string; title?: string; channelId?: string; isLi
 type ViewCount = { isLive?: boolean };
 type PrimaryInfo = { title?: { runs?: { text?: string }[] } };
 
-/** 시청 페이지의 영상 ID (canonical 주소). 채널 홈이면 null */
-const canonicalVideo = (html: string) => html.match(/<link[^>]+rel="canonical"[^>]+href="https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([\w-]{11})/)?.[1] ?? null;
+/** 시청 페이지의 영상 ID. canonical 주소가 없는 페이지도 있어 og:url·현재 영상 정보까지 본다. 채널 홈이면 null */
+const canonicalVideo = (html: string) =>
+  linkVideo(html) ??
+  html.match(/<meta property="og:url" content="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})/)?.[1] ??
+  jsonAt<{ watchEndpoint?: { videoId?: string } }>(html, '"currentVideoEndpoint":{')?.watchEndpoint?.videoId ??
+  null;
+const linkVideo = (html: string) => html.match(/<link[^>]+rel="canonical"[^>]+href="https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?v=([\w-]{11})/)?.[1] ?? null;
 
 /**
  * /live 페이지 HTML에서 지금 방송 중인 영상. 없으면 null.
@@ -77,8 +82,9 @@ export function parseLivePage(html: string, channelId: string): Omit<LiveStream,
 export function describeLivePage(html: string) {
   return {
     bytes: html.length,
-    watchPage: canonicalVideo(html) !== null,
-    videoDetails: html.includes('"videoDetails":{'),
+    watchPage: linkVideo(html) !== null,
+    videoId: canonicalVideo(html) !== null,
+    videoDetails: Object.keys(jsonAt<object>(html, '"videoDetails":{') ?? {}).join(","),
     playability: html.match(/"playabilityStatus":\{"status":"([A-Z_]+)"/)?.[1] ?? null,
     viewCountLive: jsonAt<ViewCount>(html, '"videoViewCountRenderer":{')?.isLive === true,
     consent: html.includes("consent.youtube.com"),
