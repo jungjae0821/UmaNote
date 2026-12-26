@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-12-24",
-  "announcementCount": 2774,
-  "lastAnnouncementId": 3625,
+  "checkedAt": "2026-12-27",
+  "announcementCount": 2777,
+  "lastAnnouncementId": 3644,
   "reference": "https://umapyoi.net/",
   "rows": [
     {
@@ -1517,6 +1517,19 @@
         "特別★3引換券": 1
       },
       "reference": "https://umamusume.jp/news/detail?id=3617",
+      "condition": "운영팀 별도 지급 선물 수령"
+    },
+    {
+      "id": "operator-news-3644",
+      "source": "operator-gift",
+      "name": "次回ガチャ更新情報や7th EVENTの最新情報など！「ぱかライブTV' #10」発表まとめ！",
+      "startJp": 20814,
+      "endJp": 20814,
+      "free": 300,
+      "trainTickets": 0,
+      "supportTickets": 0,
+      "specialTickets": {},
+      "reference": "https://umamusume.jp/news/detail?id=3644",
       "condition": "운영팀 별도 지급 선물 수령"
     }
   ]
