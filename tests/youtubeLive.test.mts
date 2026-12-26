@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseLivePage } from "../lib/youtubeLive.ts";
+import { mergeLive, parseLivePage } from "../lib/youtubeLive.ts";
 
 const CH = "UCAWxPGGuIfWME2KTLUmSCHw";
 const page = (details: object, extra = "") =>
@@ -43,4 +43,37 @@ test("LOGIN_REQUIRED 페이지: 플레이어 정보에 방송 중 표시가 없�
   assert.deepEqual(parseLivePage(html, CH), { id: "HMX1wzOPUlI", title: "ぱかライブTV' #10" });
   assert.equal(parseLivePage(html, "UCother"), null);
   assert.equal(parseLivePage(page({ videoId: "HMX1wzOPUlI", title: "t", channelId: CH }), CH), null);
+});
+
+const S = (channel: "jp" | "kr", id: string) => ({ channel, id, title: `${channel}-${id}` });
+const none = new Set<string>();
+
+test("mergeLive: 한 번 빠진 방송은 남기고, 두 번 연속 빠지면 치운다", () => {
+  const a = S("jp", "aaaaaaaaaaa");
+  const first = mergeLive([a], [], {}, none);
+  assert.deepEqual(first.list, [a]);
+  assert.deepEqual(first.misses, { [a.id]: 1 });
+  assert.deepEqual(mergeLive(first.list, [], first.misses, none).list, []);
+  // 사이에 다시 잡히면 처음부터 센다
+  const back = mergeLive(first.list, [a], first.misses, none);
+  assert.deepEqual(back, { list: [a], misses: {} });
+});
+
+test("mergeLive: 순서를 지키고 새 방송은 뒤에 붙인다", () => {
+  const a = S("jp", "aaaaaaaaaaa");
+  const b = S("kr", "bbbbbbbbbbb");
+  assert.deepEqual(mergeLive([a], [b, a], {}, none).list, [a, b]);
+});
+
+test("mergeLive: 같은 채널이 방송을 다시 켜면 예전 자리를 바로 새 방송으로 바꾼다", () => {
+  const a = S("jp", "aaaaaaaaaaa");
+  const b = S("kr", "bbbbbbbbbbb");
+  const a2 = S("jp", "ccccccccccc");
+  assert.deepEqual(mergeLive([a, b], [b, a2], {}, none).list, [a2, b]);
+});
+
+test("mergeLive: 플레이어가 끝났다고 한 방송은 서버 결과에 남아 있어도 붙이지 않는다", () => {
+  const a = S("jp", "aaaaaaaaaaa");
+  assert.deepEqual(mergeLive([a], [a], {}, new Set([a.id])).list, []);
+  assert.deepEqual(mergeLive([], [a], {}, new Set([a.id])).list, []);
 });
