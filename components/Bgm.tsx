@@ -46,7 +46,9 @@ function readResume(t: BgmTrack) {
     const gap = Date.now() - r.savedAt;
     if (gap < 0 || gap > RESUME_WITHIN_MS) return 0;
     const pos = r.at + gap / 1000;
-    return pos < t.loopEnd ? pos : t.loopStart + ((pos - t.loopStart) % (t.loopEnd - t.loopStart));
+    const span = t.loopEnd - t.loopStart;
+    if (pos < t.loopEnd || span <= 0) return Math.min(pos, t.loopEnd);
+    return t.loopStart + ((pos - t.loopStart) % span);
   } catch {
     return 0;
   }
@@ -95,7 +97,9 @@ export function Bgm({ track: { src, loopStart, loopEnd }, volume = 0.35 }: { tra
     const position = (p: Playing) => {
       const t = p.offset + ctx.currentTime - p.startedAt;
       const { loopStart, loopEnd } = p.track;
-      return t < loopEnd ? t : loopStart + ((t - loopStart) % (loopEnd - loopStart));
+      const span = loopEnd - loopStart;
+      if (t < loopEnd || span <= 0) return Math.min(t, loopEnd);
+      return loopStart + ((t - loopStart) % span);
     };
 
     function stop() {

@@ -6,8 +6,14 @@ export const dynamic = "force-dynamic";
 /** 보내기: 이 기기 저장값 묶음을 받아 6자리 코드를 돌려준다 */
 export async function POST(request: Request) {
   if (!transferConfigured()) return Response.json({ ok: false, error: "데이터 옮기기가 아직 설정되지 않았습니다." }, { status: 503 });
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > TRANSFER_MAX_CHARS) {
+    return Response.json({ ok: false, error: "옮길 데이터가 너무 큽니다." }, { status: 413 });
+  }
   const text = await request.text().catch(() => "");
-  if (text.length > TRANSFER_MAX_CHARS) return Response.json({ ok: false, error: "옮길 데이터가 너무 큽니다." }, { status: 413 });
+  if (Buffer.byteLength(text, "utf8") > TRANSFER_MAX_CHARS) {
+    return Response.json({ ok: false, error: "옮길 데이터가 너무 큽니다." }, { status: 413 });
+  }
   let raw: unknown = null;
   try {
     raw = JSON.parse(text);
