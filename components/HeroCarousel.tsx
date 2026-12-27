@@ -6,6 +6,7 @@ import { Live } from "./Live";
 import { useNow, useToday } from "@/lib/useToday";
 import { fit } from "@/lib/img";
 import { afterLoad } from "@/lib/afterLoad";
+import { useVideoPlaying } from "@/lib/videoPlaying";
 
 export type HeroSlide = {
   id: string;
@@ -78,6 +79,8 @@ export function HeroCarousel({
   useEffect(() => afterLoad(() => setRestReady(true)), []);
   const indexRef = useRef(0);
   indexRef.current = index;
+  // 영상(라이브)이 재생되는 동안에는 자동으로 넘기지 않는다. 넘길 때마다 그림을 다시 그려 영상이 끊긴다
+  const video = useVideoPlaying();
   const many = slides.length > 1;
   const slideKey = slides.map((s) => s.id).join(",");
 
@@ -87,12 +90,12 @@ export function HeroCarousel({
   };
 
   useEffect(() => {
-    if (!many || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!many || paused || video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) go((indexRef.current + 1) % slides.length);
     }, INTERVAL);
     return () => window.clearInterval(timer);
-  }, [many, paused, slides.length]);
+  }, [many, paused, video, slides.length]);
 
   // 이벤트가 끝나 장이 바뀌면 첫 장으로 돌아간다
   useEffect(() => {
