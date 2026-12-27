@@ -19,6 +19,16 @@ test("예약만 된 방송은 뺀다", () => {
   assert.equal(parseLivePage(page({ ...live, isUpcoming: true }), CH), null);
 });
 
+test("최초 공개(premiere)는 뺀다", () => {
+  assert.equal(parseLivePage(page({ ...live, lengthSeconds: "1234" }), CH), null);
+  assert.equal(parseLivePage(page({ ...live, isLiveContent: false }), CH), null);
+  const premiereDate = (text: string) =>
+    page({ videoId: "HMX1wzOPUlI", title: "t", channelId: CH }, `"videoPrimaryInfoRenderer":{"title":{"runs":[{"text":"t"}]},"dateText":{"simpleText":"${text}"}},"videoViewCountRenderer":{"isLive":true}`);
+  assert.equal(parseLivePage(premiereDate("최초 공개 시작: 3분 전"), CH), null);
+  assert.equal(parseLivePage(premiereDate("Premiere in progress"), CH), null);
+  assert.deepEqual(parseLivePage(premiereDate("실시간 스트리밍 시작: 3분 전"), CH), { id: "HMX1wzOPUlI", title: "t" });
+});
+
 test("끝난 방송·다른 채널·퍼가기 막힘·채널 홈은 null", () => {
   assert.equal(parseLivePage(page({ ...live, isLive: undefined }), CH), null);
   assert.equal(parseLivePage(page({ ...live, channelId: "UCother" }), CH), null);
