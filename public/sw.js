@@ -20,9 +20,19 @@ self.addEventListener("push", (event) => {
   );
 });
 
+function safeUrl(raw) {
+  if (typeof raw !== "string" || !raw) return "/notices";
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "https:") return parsed.href;
+  } catch {}
+  return "/notices";
+}
+
 // 알림을 누르면 그 공지 글을 연다
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || "/notices";
+  const url = safeUrl(event.notification.data?.url);
   event.waitUntil(self.clients.openWindow(url));
 });
