@@ -3,9 +3,8 @@ import { redis, redisConfigured, withinRateLimit } from "./redis.server";
 
 /** 문의 한 건의 글자 수 상한 */
 export const FEEDBACK_MAX_CHARS = 2000;
-/** Redis에 남겨 두는 최근 문의 수 */
-const KEEP = 1000;
-const LIST_KEY = "feedback";
+/** 문의는 디스코드 알림이 본래 받는 곳이라, Redis에는 알림이 실패했을 때를 대비해 하루만 둔다 */
+const TTL_SEC = 86400;
 
 const WEBHOOK = process.env.DISCORD_FEEDBACK_WEBHOOK_URL;
 
@@ -16,10 +15,9 @@ export const feedbackWithinLimit = (request: Request) => withinRateLimit(request
 
 export type Feedback = { text: string; page: string; at: string };
 
-/** 문의를 Redis 목록 맨 앞에 넣고 오래된 것은 잘라 낸다 */
+/** 문의 한 건을 따로 된 키로 두어 하루 뒤 저마다 저절로 지워지게 한다 */
 export async function storeFeedback(f: Feedback): Promise<void> {
-  await redis("LPUSH", LIST_KEY, JSON.stringify(f));
-  await redis("LTRIM", LIST_KEY, 0, KEEP - 1);
+  await redis("SET", `feedback:${f.at}:${crypto.randomUUID().slice(0, 8)}`, JSON.stringify(f), "EX", TTL_SEC);
 }
 
 /** 디스코드 채널로 알린다. 웹훅이 없거나 실패해도 문의 접수는 막지 않는다 */
