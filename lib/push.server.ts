@@ -61,7 +61,7 @@ export async function getLastNoticeId(): Promise<number | null> {
 export const setLastNoticeId = (id: number) => redis("SET", LAST_KEY, id);
 
 export type PushPayload = { title: string; body: string; url: string; tag: string };
-export type PendingPush = { dataid: number; title: string; payload: PushPayload; nextIndex: number };
+export type PendingPush = { dataid: number; title: string; payload: PushPayload; cursor: string };
 
 const PENDING_KEY = "push:pending";
 const PENDING_TTL_SEC = 24 * 3600;
@@ -73,7 +73,8 @@ export async function getPendingPush(): Promise<PendingPush | null> {
     const parsed = JSON.parse(raw) as Partial<PendingPush>;
     if (
       typeof parsed.dataid === "number" &&
-      typeof parsed.nextIndex === "number" &&
+      typeof parsed.cursor === "string" &&
+      /^\d+$/.test(parsed.cursor) &&
       parsed.payload &&
       typeof parsed.payload.title === "string"
     ) {
@@ -86,30 +87,35 @@ export async function getPendingPush(): Promise<PendingPush | null> {
 export const setPendingPush = (pending: PendingPush | null) =>
   pending ? redis("SET", PENDING_KEY, JSON.stringify(pending), "EX", PENDING_TTL_SEC) : redis("DEL", PENDING_KEY);
 
-/** 구독자 모두에게 보낸다. 브라우저가 구독을 끊었다고 답하면(404·410) 저장소에서도 지운다.
- * deadlineMs를 넘기면 다음 배치 전에 멈추고 nextIndex를 돌려준다. */
-export async function sendToAll(payload: PushPayload, opts: { startIndex?: number; deadlineMs?: number } = {}) {
+/** 구독자 모두에게 보낸다. 브라우저가 구독을 끊었거나(404·410) 저장값이 깨졌으면 저장소에서도 지운다.
+ * HSCAN 커서로 나눠 보내므로 중간에 지워도 누락·중복이 생기지 않고, deadlineMs를 넘기면 nextCursor를 돌려준다. */
+export async function sendToAll(payload: PushPayload, opts: { cursor?: string; deadlineMs?: number } = {}) {
   webpush.setVapidDetails(SITE_URL.startsWith("https://") ? SITE_URL : "mailto:noreply@example.com", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
-  const all = await redis<string[]>("HVALS", SUBS_KEY);
+  const total = await redis<number>("HLEN", SUBS_KEY);
   const message = JSON.stringify(payload);
-  const start = Math.max(0, opts.startIndex ?? 0);
+  let cursor = opts.cursor && /^\d+$/.test(opts.cursor) ? opts.cursor : "0";
   let sent = 0;
   let removed = 0;
   let failed = 0;
-  let nextIndex = start;
-  // 한꺼번에 너무 많이 열지 않게 50개씩 나눠 보낸다
-  for (let i = start; i < all.length; i += 50) {
+  let done = false;
+  // 한꺼번에 너무 많이 열지 않게 HSCAN으로 약 50개씩 나눠 보낸다
+  do {
     if (opts.deadlineMs !== undefined && Date.now() >= opts.deadlineMs) break;
-    const chunk = all.slice(i, i + 50);
+    const [nextCursor, flat] = await redis<[string, string[]]>("HSCAN", SUBS_KEY, cursor, "COUNT", 50);
+    const entries: [string, string][] = [];
+    for (let i = 0; i + 1 < flat.length; i += 2) entries.push([flat[i], flat[i + 1]]);
     await Promise.all(
-      chunk.map(async (raw) => {
-        let sub: StoredSubscription;
+      entries.map(async ([field, raw]) => {
+        let sub: StoredSubscription | null = null;
         try {
           // 저장된 값 하나가 깨졌다고 나머지 구독자에게 못 보내면 안 된다
-          sub = JSON.parse(raw) as StoredSubscription;
+          sub = cleanSubscription(JSON.parse(raw));
         } catch (err) {
-          failed++;
           logFailure("저장된 푸시 구독 읽기", err);
+        }
+        if (!sub) {
+          await removeSubscription(field);
+          removed++;
           return;
         }
         try {
@@ -118,7 +124,7 @@ export async function sendToAll(payload: PushPayload, opts: { startIndex?: numbe
         } catch (err) {
           const status = (err as { statusCode?: number }).statusCode;
           if (status === 404 || status === 410) {
-            await removeSubscription(sub.endpoint);
+            await removeSubscription(field);
             removed++;
           } else {
             failed++;
@@ -127,7 +133,8 @@ export async function sendToAll(payload: PushPayload, opts: { startIndex?: numbe
         }
       }),
     );
-    nextIndex = i + chunk.length;
-  }
-  return { total: all.length, sent, removed, failed, nextIndex };
+    cursor = nextCursor;
+    done = cursor === "0";
+  } while (!done);
+  return { total, sent, removed, failed, nextCursor: cursor, done };
 }

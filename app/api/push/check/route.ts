@@ -27,10 +27,10 @@ export async function GET(request: Request) {
   const results = [];
   const pending = await getPendingPush();
   if (pending) {
-    const sent = await sendToAll(pending.payload, { startIndex: pending.nextIndex, deadlineMs });
+    const sent = await sendToAll(pending.payload, { cursor: pending.cursor, deadlineMs });
     results.push({ dataid: pending.dataid, title: pending.title, body: pending.payload.body, resumed: true, ...sent });
-    if (sent.nextIndex < sent.total) {
-      await setPendingPush({ ...pending, nextIndex: sent.nextIndex });
+    if (!sent.done) {
+      await setPendingPush({ ...pending, cursor: sent.nextCursor });
       return Response.json({ ok: true, pending: true, notified: results });
     }
     await setPendingPush(null);
@@ -63,8 +63,8 @@ export async function GET(request: Request) {
       await setLastNoticeId(post.dataid);
       const sent = await sendToAll(payload, { deadlineMs });
       results.push({ dataid: post.dataid, title: post.title, body, ...sent });
-      if (sent.nextIndex < sent.total) {
-        await setPendingPush({ dataid: post.dataid, title: post.title, payload, nextIndex: sent.nextIndex });
+      if (!sent.done) {
+        await setPendingPush({ dataid: post.dataid, title: post.title, payload, cursor: sent.nextCursor });
         return Response.json({ ok: true, last: post.dataid, pending: true, notified: results });
       }
     }

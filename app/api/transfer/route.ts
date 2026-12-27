@@ -3,9 +3,12 @@ import { storeBundle, transferConfigured, withinLimit } from "@/lib/transfer.ser
 
 export const dynamic = "force-dynamic";
 
+const isJson = (req: Request) => /^application\/json\b/i.test(req.headers.get("content-type") ?? "");
+
 /** 보내기: 이 기기 저장값 묶음을 받아 6자리 코드를 돌려준다 */
 export async function POST(request: Request) {
   if (!transferConfigured()) return Response.json({ ok: false, error: "데이터 옮기기가 아직 설정되지 않았습니다." }, { status: 503 });
+  if (!isJson(request)) return Response.json({ ok: false, error: "요청 형식이 올바르지 않습니다." }, { status: 415 });
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > TRANSFER_MAX_CHARS) {
     return Response.json({ ok: false, error: "옮길 데이터가 너무 큽니다." }, { status: 413 });
