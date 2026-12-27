@@ -30,7 +30,9 @@ export function mergeNotices(fresh: ScheduleNotice[], saved: ScheduleNotice[]): 
 
 /** 글 HTML → 공지 하나. 뽑기 일정이 하나도 없으면 던진다 */
 export function readNotice(post: SchedulePost, html: string, today: number): ScheduleNotice {
-  const refDay = post.date ? Math.floor(Date.parse(post.date) / 1000 / DAY_SEC) : today;
+  const posted = post.date ? Math.floor(Date.parse(post.date) / 1000 / DAY_SEC) : NaN;
+  // 날짜 글자가 깨져 읽지 못하면 오늘을 기준으로 연도를 정한다
+  const refDay = Number.isFinite(posted) ? posted : today;
   const gachas = parseSchedule(articleText(html), refDay);
   if (gachas.length === 0) throw new Error("뽑기 일정을 찾지 못함(본문 형식 변경?)");
   return { ...post, gachas };
@@ -102,8 +104,8 @@ export function parsePeriod(line: string, refDay: number): Pick<ScheduleGacha, "
   let endYear = ey ? Number(ey) : startYear;
   let endTs = krTs(endYear, Number(em), Number(ed), Number(eh), Number(emin));
   if (!ey && endTs < startTs) endTs = krTs(++endYear, Number(em), Number(ed), Number(eh), Number(emin));
-  // 공지의 "11:59"는 그 분이 끝날 때까지다
-  return { startTs, startLoose, endTs: endTs + 59 };
+  // 공지의 "11:59"는 그 분이 끝날 때까지다 (정각으로 적힌 끝은 그 시각 그대로)
+  return { startTs, startLoose, endTs: endTs + (Number(emin) === 59 ? 59 : 0) };
 }
 
 const RARITY: Record<string, number> = { "★★★": 3, "★★": 2, "★": 1, SSR: 3, SR: 2, R: 1 };

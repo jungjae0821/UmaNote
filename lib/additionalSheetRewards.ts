@@ -42,10 +42,10 @@ function covers(i: Income, r: typeof rows[number]): boolean {
   if (r.role === "raid") {
     if (category === "raid-community") return false;
     if (rf === "summer" && category === "event-story" && /#1007/.test(i.name)) return true;
-    return category === "raid" && rf === f && delta <= 4;
+    return category === "raid" && rf !== undefined && rf === f && delta <= 4;
   }
   if (r.role === "walk") return category === "walk" && delta <= 1;
-  if (r.role === "scenario-score") return category === "sheet-scenario-score" && rf === f && delta <= 1;
+  if (r.role === "scenario-score") return category === "sheet-scenario-score" && rf !== undefined && rf === f && delta <= 1;
   if (r.role === "mission" && !a) return /limited/.test(category) && delta <= 2 && (/新育成シナリオ/.test(i.name) || (rf !== undefined && rf === f));
   if ((rf === "yearend" || rf === "newyear") && r.role === "login") return i.source === "login" && rf === f && year(day(i)) === year(r.startJp);
   if (r.role === "login") return (i.source === "login" || i.source === "gift") && rf !== undefined && rf === f && delta <= 14;
@@ -57,7 +57,7 @@ function covers(i: Income, r: typeof rows[number]): boolean {
 export function removeAdditionalSheetDuplicates(incomes: Income[]): Income[] {
   return incomes.flatMap(original => {
     let i = original;
-    if (i.category === "raid-community" && rows.some(r => r.role === "raid" && family(r.name) === family(i.name) && Math.abs(day(i) - r.startJp) <= 4 && Object.keys(r.specialTickets).some(k => /SSR/.test(k)))) {
+    if (i.category === "raid-community" && rows.some(r => r.role === "raid" && family(r.name) !== undefined && family(r.name) === family(i.name) && Math.abs(day(i) - r.startJp) <= 4 && Object.keys(r.specialTickets).some(k => /SSR/.test(k)))) {
       i = { ...i, specialTickets: Object.fromEntries(Object.entries(i.specialTickets ?? {}).filter(([k]) => !/SSR/.test(k))) };
       if (!hasRewards(i)) return [];
     }

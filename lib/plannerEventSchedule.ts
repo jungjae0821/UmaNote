@@ -1,6 +1,9 @@
 import type { Income } from "./jewelPlan.ts";
 import { dayFromIso, dayFromTimestamp, DAY_SEC, SERVER_GAP_DAYS } from "./dates.ts";
 import { latestSheetRow } from "./sheetRewards.ts";
+import { gameDay } from "./dailyReset.ts";
+
+const loginDay = (ts: number) => gameDay(ts * 1000);
 import { itemRewards, hasRewards, addRewards } from "./rewards.ts";
 import { isEventReward } from "./rewardScope.ts";
 import { storyNameKo } from "./storyNameKo.ts";
@@ -118,7 +121,8 @@ export function plannerRewardIncomes(app: string, source: string): Income[] {
     num: Number(r[`item_num${suffix}`] ?? 0), name: String(r[`item_name_jp${suffix}`] ?? r[`item_name${suffix}`] ?? ""),
   })).filter(i => Number.isInteger(i.num) && i.num >= 0);
   const push = (id: string, source: Income["source"], name: string, start: number, end: number, rewards: ReturnType<typeof itemRewards>, group?: number, loginDay?: number) => {
-    if (!Number.isFinite(start) || !Number.isFinite(end) || end >= 1_900_000_000 || !hasRewards(rewards) || !isEventReward({source,name}) || /シンデレラグレイ|Cinderella Gray/.test(name)) return;
+    // 값이 비어 있으면 Number(null)이 0(1970-01-01)이 되므로 0 이하도 버린다
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start <= 0 || end <= 0 || end >= 1_900_000_000 || !hasRewards(rewards) || !isEventReward({source,name}) || /シンデレラグレイ|Cinderella Gray/.test(name)) return;
     const startJp = dayFromTimestamp(start), endJp = dayFromTimestamp(end);
     rows.push({ id, source, category: source === "gift" ? "anniversary-gift" : source, name, startJp, endJp,
       startKr: startJp + SERVER_GAP_DAYS, endKr: endJp + SERVER_GAP_DAYS, ...rewards, eventGroupId: group, loginDay, reference: "https://uma.guide/pull-planner/" });
@@ -129,7 +133,8 @@ export function plannerRewardIncomes(app: string, source: string): Income[] {
     const byDay = new Map<number, ReturnType<typeof itemRewards>[]>();
     for (const r of l.rewards) {
       const count = Number(r.count ?? 1), at = Number(l.start_date) + (count - 1) * DAY_SEC;
-      if (!Number.isInteger(count) || count < 1 || at > Number(l.end_date)) continue;
+      // 로그인 보너스는 게임 날짜(05:00에 바뀜)로 받는다. 끝나는 시각이 마지막 날 낮이어도 그날 05:00부터 받을 수 있다
+      if (!Number.isInteger(count) || count < 1 || loginDay(at) > loginDay(Number(l.end_date))) continue;
       byDay.set(count, [...(byDay.get(count) ?? []), itemRewards(slots(r))]);
     }
     for (const [count, rewards] of byDay) {

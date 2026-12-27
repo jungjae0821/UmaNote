@@ -1,10 +1,11 @@
 // 공개 사이트의 코드 실행 없이 JSON 리터럴만 읽는다. 일본 날짜를 그대로 보존한다.
 import fs from 'node:fs/promises';
+import { fetchOk, writeAtomic } from "./io.mjs";
 import ts from 'typescript';
 import { itemRewards, hasRewards, ZERO_REWARDS } from '../lib/rewards.ts';
 import { isEventReward } from '../lib/rewardScope.ts';
 
-const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
+const get = url => fetchOk(url);
 const html = await (await get('https://uma.guide/pull-planner/')).text();
 const appPath = html.match(/<script[^>]*src="([^" ]*\/app\.[^" ]+\.js)"/)?.[1];
 if (!appPath) throw new Error('uma.guide app module not found');
@@ -114,15 +115,16 @@ for (const [kind,key] of [['team','missions/teamscout-limited'],['carnival','mis
 }
 for (const m of missions.values()) if(m.end_date<1_900_000_000) push(`mission-${m.id}`, 'limited', m.title, m.start_date, m.end_date, m.rewards, { reference: m.reference ?? 'https://uma.guide/pull-planner/' });
 // Story chapters are in uma.guide totals; bingo and gold shards are also checked against GameTora.
-for(const key of ['events/story-events-bingo','events/story-events-rewards']) {
+// 스토리 보상(events/story-events-rewards)은 uma.guide 합계에 이미 들어 있어 더하지 않는다. 빙고만 읽는다
+for(const key of ['events/story-events-bingo']) {
  const data=await(await get(`https://gametora.com/data/umamusume/${key}.${manifest[key]}.json`)).json();
  for(const e of data){const row=rows.find(r=>r.id===`story-${e.id}`);if(!row)continue;
   // 빙고 항목의 시트 번호는 그 보상표가 시작되는 시트다. 다음 항목 앞까지 같은 보상표를 쓴다
   // (2026-03 이후 스토리 이벤트는 시트 1 항목 하나가 1~3장을 맡는다). 마지막 무한 반복 시트는 1장으로 센다
   const sheets=[...(e.bingo??[])].sort((a,b)=>(a.sheet??a.sheet_num)-(b.sheet??b.sheet_num));
   const items=sheets.flatMap((b,i)=>{const count=i+1<sheets.length?(sheets[i+1].sheet??sheets[i+1].sheet_num)-(b.sheet??b.sheet_num):1;return Array.from({length:count},()=>b.line_rewards).flat();}).concat(e.rewards??[]);
-  if(key.endsWith('bingo')){const b=itemRewards(items.map(i=>({id:i.item_id,num:i.item_num})));row.free+=b.free;row.trainTickets+=b.trainTickets;row.supportTickets+=b.supportTickets;}
-  if(key.endsWith('bingo')) row.goldShards=items.filter(i=>i.item_id===150).reduce((s,i)=>s+i.item_num,0);
+  const b=itemRewards(items.map(i=>({id:i.item_id,num:i.item_num})));row.free+=b.free;row.trainTickets+=b.trainTickets;row.supportTickets+=b.supportTickets;
+  row.goldShards=items.filter(i=>i.item_id===150).reduce((s,i)=>s+i.item_num,0);
  }
 }
 for (const l of tables['Login Bonuses']) {
@@ -151,5 +153,5 @@ for(const [edition,firstId] of [[11,63],[12,70],[13,77],[14,84]]){
 function addExamRewards(exams){return itemRewards(exams.flatMap(r=>Object.keys(r).filter(k=>/^item_id_\d+$/.test(k)).map(k=>({id:r[k],num:r[k.replace('item_id','item_num')],name:itemNames.get(r[k])}))));}
 for(const r of unique.values()) if(r.source==='story' && r.rainbowShards===3 && !('goldShards' in r)) r.goldShards=3;
 const output = { checkedAt: new Date().toISOString().slice(0,10), scope:'time-limited-event-rewards-only', sources: ['https://gametora.com/umamusume/missions','https://uma.guide/pull-planner/',master.reference], rows: [...unique.values()].filter(isEventReward).sort((a,b)=>a.startJp-b.startJp||a.id.localeCompare(b.id)) };
-await fs.writeFile('lib/data/rewards.json', JSON.stringify({...output,rows:undefined},null,2).replace(/\n\}$/,`,\n  "rows": [\n${output.rows.map(r=>'    '+JSON.stringify(r)).join(',\n')}\n  ]\n}`)+'\n');
+await writeAtomic('lib/data/rewards.json', JSON.stringify({...output,rows:undefined},null,2).replace(/\n\}$/,`,\n  "rows": [\n${output.rows.map(r=>'    '+JSON.stringify(r)).join(',\n')}\n  ]\n}`)+'\n');
 console.log(JSON.stringify({ checkedAt: output.checkedAt, count: output.rows.length, categories: Object.fromEntries([...new Set(output.rows.map(r=>r.source))].map(k=>[k,output.rows.filter(r=>r.source===k).length])) },null,2));

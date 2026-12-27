@@ -11,9 +11,13 @@ export class HttpError extends Error {
 
 export const isNotFound = (err: unknown) => err instanceof HttpError && err.status === 404;
 
+/** 외부 요청을 기다리는 최대 시간(ms). 상대 서버가 응답을 끝내지 않아도 페이지 그리기가 멈추지 않게 한다 */
+export const FETCH_TIMEOUT_MS = 30_000;
+export const timeout = (ms = FETCH_TIMEOUT_MS) => AbortSignal.timeout(ms);
+
 /** 외부 API JSON을 Next.js 데이터 캐시에 revalidate초 동안 두고 가져온다 */
 export async function fetchJson<T>(url: string, revalidate: number): Promise<T> {
-  const res = await fetch(url, { next: { revalidate } });
+  const res = await fetch(url, { next: { revalidate }, signal: timeout() });
   if (!res.ok) throw new HttpError(url, res.status);
   return res.json() as Promise<T>;
 }
@@ -29,14 +33,14 @@ export function logFailure(what: string, err: unknown) {
  * 원본이 너무 커서 데이터 캐시에 두지 않고 줄인 결과만 캐시할 때 쓴다
  */
 export async function fetchJsonNoStore<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: timeout() });
   if (!res.ok) throw new HttpError(url, res.status);
   return res.json() as Promise<T>;
 }
 
 /** 캐시 없이 받은 본문(HTML·XML·JS) */
 export async function fetchTextNoStore(url: string): Promise<string> {
-  const res = await fetch(url, { cache: "no-store" });
+  const res = await fetch(url, { cache: "no-store", signal: timeout() });
   if (!res.ok) throw new HttpError(url, res.status);
   return res.text();
 }

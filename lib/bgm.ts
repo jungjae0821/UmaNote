@@ -76,6 +76,10 @@ export function fetchBgm(src: string) {
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .catch(() => null);
     bytes.set(src, p);
+    // 잠깐 못 받았으면 기억하지 않고 다음에 다시 받는다
+    void p.then((b) => {
+      if (!b && bytes.get(src) === p) bytes.delete(src);
+    });
   }
   return p;
 }
@@ -101,6 +105,9 @@ export function decodeBgm(src: string) {
       .then((b) => (b ? decoderContext().decodeAudioData(b.slice(0)) : null))
       .catch(() => null);
     decoded.set(src, p);
+    void p.then((a) => {
+      if (!a && decoded.get(src) === p) decoded.delete(src);
+    });
   }
   return p;
 }

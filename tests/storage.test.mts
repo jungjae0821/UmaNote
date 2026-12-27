@@ -49,3 +49,19 @@ test("저장소를 못 쓰면 읽기는 대체 값, 쓰기는 조용히 넘어�
     delete (globalThis as { localStorage?: unknown }).localStorage;
   }
 });
+
+test("저장소에 못 쓴 값은 이번 방문 동안 다시 읽힌다", () => {
+  const m = new Map<string, string>([["w", '["old"]']]);
+  const full = () => { throw new Error("QuotaExceededError"); };
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => m.get(k) ?? null, setItem: full, removeItem: full };
+  try {
+    assert.deepEqual(readStoredJson("w", (v) => v, null), ["old"]);
+    assert.equal(writeStoredJson("w", ["new"]), false);
+    // 쓰기에 실패해도 예전 값으로 되돌아가지 않는다
+    assert.deepEqual(readStoredJson("w", (v) => v, null), ["new"]);
+    assert.equal(writeStored("w", null), false);
+    assert.equal(readStored("w"), null);
+  } finally {
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
+});

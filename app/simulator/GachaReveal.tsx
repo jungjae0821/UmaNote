@@ -60,12 +60,12 @@ export function useRevealFx() {
     if (readStored(FX_KEY) === "0") setOn(false);
   }, []);
   const toggle = useCallback(() => {
-    setOn((v) => {
-      // 저장소를 못 쓰면 이번 방문 동안만 유지된다
-      writeStored(FX_KEY, v ? "0" : "1");
-      return !v;
-    });
-  }, []);
+    // 저장은 상태 업데이트 함수 바깥에서 한 번만 한다(엄격 모드에서 업데이트 함수는 두 번 불릴 수 있다).
+    // 저장소를 못 쓰면 이번 방문 동안만 유지된다
+    const next = !on;
+    writeStored(FX_KEY, next ? "1" : "0");
+    setOn(next);
+  }, [on]);
   const shouldPlay = useCallback(() => on && !window.matchMedia("(prefers-reduced-motion: reduce)").matches, [on]);
   return { on, toggle, shouldPlay };
 }
@@ -101,7 +101,7 @@ export function GachaReveal({
   const n = run.cards.length;
   // 시작 등급은 무작위라 결과 화면이 떠 있는 동안 한 번만 정한다
   const [times] = useState(() => timeline(run.cards, run.lastFloor));
-  const lastFlip = times[n - 1].t + FLIP_DUR;
+  const lastFlip = n > 0 ? times[n - 1].t + FLIP_DUR : 0;
 
   useEffect(() => {
     if (done) return;
@@ -114,16 +114,20 @@ export function GachaReveal({
   }, [all, done, lastFlip]);
 
   useEffect(() => {
+    // 닫히면 뽑기 버튼 등 열기 전에 있던 곳으로 포커스를 돌려준다
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     rootRef.current?.focus();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      else if (e.key === "Tab") trapFocus(e, rootRef.current);
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      if (opener?.isConnected) opener.focus();
     };
   }, [onClose]);
 
@@ -179,7 +183,8 @@ export function GachaReveal({
           );
         })}
       </ol>
-      <div className={`gr-actions${done ? " on" : ""}`} onClick={(e) => e.stopPropagation()}>
+      {/* 공개가 끝나기 전에는 보이지 않으므로 키보드로도 누를 수 없게 한다 */}
+      <div className={`gr-actions${done ? " on" : ""}`} inert={!done} onClick={(e) => e.stopPropagation()}>
         <button type="button" className={`btn${retry ? "" : " primary"}`} onClick={onClose}>
           확인
         </button>
@@ -192,6 +197,27 @@ export function GachaReveal({
     </div>,
     document.body,
   );
+}
+
+/** Tab이 결과 화면 밖(뒤의 페이지)으로 나가지 않게 안쪽 버튼끼리 돈다 */
+function trapFocus(e: KeyboardEvent, root: HTMLElement | null) {
+  if (!root) return;
+  const items = [...root.querySelectorAll<HTMLElement>("button, [href], [tabindex]:not([tabindex='-1'])")].filter((el) => !el.closest("[inert]"));
+  if (items.length === 0) {
+    e.preventDefault();
+    root.focus();
+    return;
+  }
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (e.shiftKey && (active === first || active === root || !root.contains(active))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 
 /** 게임 게이트 문 한 쌍. 은색 문 위에 금색·무지개 문을 겹쳐 두고, 등급에 따라 CSS가 위층을 드러낸다 */

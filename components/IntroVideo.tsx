@@ -32,20 +32,32 @@ const saveData = () => (navigator as Navigator & { connection?: { saveData?: boo
 
 let apiLoading: Promise<YTNamespace> | null = null;
 
+/** API 스크립트가 이 시간 안에 준비되지 않으면 실패로 보고 iframe을 바로 띄운다 */
+const API_TIMEOUT_MS = 10_000;
+
 /** YouTube 플레이어 API를 한 번만 불러온다 */
 function loadYouTubeApi(): Promise<YTNamespace> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   apiLoading ??= new Promise((resolve, reject) => {
+    const script = document.createElement("script");
     const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
+    const onReady = () => {
       prev?.();
+      window.clearTimeout(timer);
       if (window.YT) resolve(window.YT);
     };
-    const script = document.createElement("script");
-    script.src = "https://www.youtube.com/iframe_api";
-    script.onerror = () => {
+    const fail = () => {
+      script.remove();
+      if (window.onYouTubeIframeAPIReady === onReady) window.onYouTubeIframeAPIReady = prev;
       apiLoading = null;
       reject(new Error("YouTube API"));
+    };
+    const timer = window.setTimeout(fail, API_TIMEOUT_MS);
+    window.onYouTubeIframeAPIReady = onReady;
+    script.src = "https://www.youtube.com/iframe_api";
+    script.onerror = () => {
+      window.clearTimeout(timer);
+      fail();
     };
     document.head.append(script);
   });
@@ -75,6 +87,13 @@ export function IntroVideo({
 }) {
   const [clicked, setClicked] = useState(false);
   const [failed, setFailed] = useState(false);
+  // 같은 자리에서 다른 영상으로 바뀌면 누른 상태·실패 상태를 처음으로 돌린다
+  const [shownId, setShownId] = useState(id);
+  if (shownId !== id) {
+    setShownId(id);
+    setClicked(false);
+    setFailed(false);
+  }
   const mount = useRef<HTMLDivElement>(null);
   const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
   // 서버가 그린 화면에서는 썸네일로 두고, 브라우저에 붙은 뒤에 자동재생한다
@@ -123,7 +142,11 @@ export function IntroVideo({
     return () => {
       cancelled = true;
       setVideoPlaying(key, false);
-      player?.destroy();
+      try {
+        player?.destroy();
+      } catch {
+        // 플레이어가 반쯤 만들어진 채 실패했으면 destroy가 던질 수 있다
+      }
       target.remove();
     };
   }, [playing, muted, failed, id]);

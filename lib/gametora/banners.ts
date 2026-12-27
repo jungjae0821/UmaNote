@@ -2,7 +2,6 @@
 import "server-only";
 import { isEndUndecided } from "../gachaEnd";
 import { getExtendedGachaEnds } from "../scheduleNotices.server";
-import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { bannerArt, jpBannerArt } from "../art";
 import { dayFromTimestamp, DAY_SEC, noonTimestamp, SERVER_GAP_DAYS } from "../dates";
@@ -14,6 +13,7 @@ import { getJpGacha, getOfficialBannerArt, JP_GACHA_TAG } from "../jpGacha.serve
 import { latestFixes } from "../krSchedule";
 import { getNoticeSchedule } from "../krSchedule.server";
 import { existingImages, FAR_FUTURE, load, loadFresh, REVALIDATE } from "./core";
+import { part, strictCache } from "../strictCache.server";
 import { cardIndex, getCards, type Card, type Lane } from "./cards";
 
 // ── 가챠 배너 ─────────────────────────────────────────
@@ -114,7 +114,20 @@ export async function getBanners(cards?: Card[], opts: { jpProjection?: boolean 
 }
 
 /** 한 요청 안에서 레이아웃과 페이지가 같은 목록을 두 번 읽지 않게 한다 */
-const bannerList = cache((jpProjection: boolean) => safe("gametora 가챠 배너", () => bannerCore(jpProjection), [] as CachedBanner[]));
+const bannerList = cache(async (jpProjection: boolean) => withFoundArt(await bannerCore(jpProjection)));
+
+/**
+ * gametora 이미지만 아직 안 올라왔을 수 있다 (공식 공지 이미지는 이미 공개된 것).
+ * 이미지 확인이 잠깐 실패해도 6시간 캐시에 남지 않게 캐시한 목록을 꺼낸 뒤에 고른다
+ */
+async function withFoundArt(all: CachedBanner[]): Promise<CachedBanner[]> {
+  const now = Date.now() / 1000;
+  const upcoming = all.filter((b) => b.startTs > now && b.art && !b.art.startsWith(OFFICIAL_IMG));
+  if (upcoming.length === 0) return all;
+  const found = await existingImages(upcoming.map((b) => b.art as string));
+  const missing = new Set(upcoming.filter((b) => !found.has(b.art as string)));
+  return missing.size === 0 ? all : all.map((b) => (missing.has(b) ? { ...b, art: null } : b));
+}
 
 /**
  * 레이아웃 배경 후보: 끝나지 않은 일반 육성 픽업의 배너 이미지와 기간 (시작 순).
@@ -142,18 +155,19 @@ export async function getBannerLineup(b: Pick<Banner, "id" | "lane" | "paidOnly"
   return {};
 }
 
-const bannerCore = unstable_cache(
-  async (jpProjection: boolean): Promise<CachedBanner[]> => {
+const bannerCore = strictCache(
+  "gametora 가챠 배너",
+  async (strict: boolean, jpProjection: boolean): Promise<CachedBanner[]> => {
       const [charStd, supStd, special, timeline, cards, official] = await Promise.all([
         loadFresh<RawBanner[]>("ko/gacha/char-standard"),
         loadFresh<RawBanner[]>("ko/gacha/support-standard"),
-        safe("gametora 특수 가챠", () => loadFresh<RawBanner[]>("ko/gacha/special"), []),
-        safe("gametora 미래 일정", () => loadFresh<RawTimeline>("ko/foresight/timeline"), {
+        part(strict, "gametora 특수 가챠", () => loadFresh<RawBanner[]>("ko/gacha/special"), []),
+        part(strict, "gametora 미래 일정", () => loadFresh<RawTimeline>("ko/foresight/timeline"), {
           future_char_banners: [],
           future_support_banners: [],
         }),
         getCards(),
-        safe("일본 공식 배너 이미지", getOfficialBannerArt, {} as Record<number, string>),
+        part(strict, "일본 공식 배너 이미지", getOfficialBannerArt, {} as Record<number, string>),
       ]);
       // 카드 목록 없이 만든 배너는 픽업·공지 일정이 빠진다. 던져서 캐시에 남지 않게 한다
       if (cards.length === 0) throw new Error("카드 목록이 비어 있음");
@@ -205,20 +219,15 @@ const bannerCore = unstable_cache(
       const kr = [...std, ...paid].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
-      const projected = jpProjection ? await jpProjectedBanners(kr, toBanner, cards) : [];
+      const projected = jpProjection ? await jpProjectedBanners(strict, kr, toBanner, cards) : [];
       // gametora 한국 일정에 아직 없어 일본 날짜로 옮긴 배너도 공지가 나오면 공지 날짜를 따른다
-      await applyNoticeSchedule([...kr, ...projected], idx);
-      const all = [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
-      const now = Date.now() / 1000;
-      // gametora 이미지만 아직 안 올라왔을 수 있다 (공식 공지 이미지는 이미 공개된 것)
-      const upcoming = all.filter((b) => b.startTs > now && b.art && !b.art.startsWith(OFFICIAL_IMG));
-      const found = await existingImages(upcoming.map((b) => b.art as string));
-      for (const b of upcoming) if (!found.has(b.art as string)) b.art = null;
-      return all;
+      await applyNoticeSchedule(strict, [...kr, ...projected], idx);
+      return [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
   },
-  ["banners-v13"],
+  ["banners-v14"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
+  [] as CachedBanner[],
 );
 
 /**
@@ -244,8 +253,8 @@ function markDebuts(banners: CachedBanner[], raw: RawBanner[]): void {
  * 한국 카페 월간 스케줄 공지와 시작일·종료일이 다른 배너를 공지 날짜로 고친다(공지가 공식 일정이다).
  * 공지를 못 읽거나 같은 픽업을 못 찾으면 그대로 둔다.
  */
-async function applyNoticeSchedule(banners: CachedBanner[], idx: ReturnType<typeof cardIndex>): Promise<void> {
-  const notices = await safe("카페 스케줄 공지", getNoticeSchedule, []);
+async function applyNoticeSchedule(strict: boolean, banners: CachedBanner[], idx: ReturnType<typeof cardIndex>): Promise<void> {
+  const notices = await part(strict, "카페 스케줄 공지", getNoticeSchedule, []);
   const byId = new Map(banners.map((b) => [b.id, b]));
   for (const fix of latestFixes(notices, banners, (lane, id) => idx.get(lane, id))) {
     const b = byId.get(fix.id);
@@ -263,13 +272,14 @@ async function applyNoticeSchedule(banners: CachedBanner[], idx: ReturnType<type
  * 일본서버 일정은 gametora·umapyoi를 합친 목록(한국시간 0시·6시·12시·18시 갱신)을 쓰고, 그게 실패하면 gametora 자료만 쓴다.
  */
 async function jpProjectedBanners(
+  strict: boolean,
   kr: CachedBanner[],
   toBanner: (b: RawBanner, lane: Lane, paidOnly: boolean) => CachedBanner,
   cards: Card[],
 ): Promise<CachedBanner[]> {
   const gap = SERVER_GAP_DAYS * DAY_SEC;
   const known = new Set(kr.map((b) => b.id));
-  const merged = await safe("일본서버 가챠 통합 일정", getJpGacha, null);
+  const merged = await part(strict, "일본서버 가챠 통합 일정", getJpGacha, null);
   const jp: JpBanner[] =
     merged ??
     (
@@ -282,7 +292,7 @@ async function jpProjectedBanners(
       )
     ).flat();
   // 공식 공지로 종료일이 늦춰졌으면 그 날짜를 쓴다
-  const ends = await safe("일본 공지 일정 변경(가챠)", getExtendedGachaEnds, {} as Record<number, number>);
+  const ends = await part(strict, "일본 공지 일정 변경(가챠)", getExtendedGachaEnds, {} as Record<number, number>);
   const lastKr = (lane: Lane) => Math.max(0, ...kr.filter((b) => b.lane === lane && !b.paidOnly).map((b) => b.startTs));
   const last = { train: lastKr("train"), support: lastKr("support") };
   return jp

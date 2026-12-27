@@ -7,13 +7,17 @@ export const KR_INTRO_FEED = "https://www.youtube.com/feeds/videos.xml?playlist_
 /** DheeAida 채널의 쇼츠만 모은 RSS (최신 15개) */
 export const DHEE_SHORTS_FEED = "https://www.youtube.com/feeds/videos.xml?playlist_id=UUSHLxt6SeLCEizlmBk4rS5aEA";
 
+/** 숫자 문자 참조. 유니코드 범위를 벗어나면 fromCodePoint가 던지므로 원문 그대로 둔다 */
+const codePoint = (raw: string, n: number) => (Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : raw);
+
 const unescape = (s: string) =>
   s
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (m, n) => codePoint(m, Number(n)))
+    .replace(/&#x([\da-f]+);/gi, (m, n) => codePoint(m, parseInt(n, 16)))
     .replace(/&amp;/g, "&");
 
 const tag = (xml: string, name: string) => xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1];
@@ -31,7 +35,7 @@ export function parseYoutubeFeed(xml: string): Video[] {
       id,
       title: unescape(title),
       url: link ? unescape(link) : `https://www.youtube.com/watch?v=${id}`,
-      thumbnail: entry.match(/<media:thumbnail url="([^"]+)"/)?.[1] ?? `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      thumbnail: unescape(entry.match(/<media:thumbnail url="([^"]+)"/)?.[1] ?? "") || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
       published: Math.floor(published / 1000),
     });
   }

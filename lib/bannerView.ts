@@ -149,7 +149,8 @@ export function packBanners(list: ViewBanner[]): PackedBanners {
 }
 
 export function unpackBanners({ cards, banners }: PackedBanners): ViewBanner[] {
-  return banners.map((b) => ({ ...BANNER_DEFAULTS, ...b, pickups:b.pickups.map(([i, rate, isNew]) => ({ ...cards[i], rate, isNew: isNew === 1 })) }));
+  // 기본값의 빈 배열을 배너끼리 같이 쓰지 않게 배너마다 새로 만든다
+  return banners.map((b) => ({ ...BANNER_DEFAULTS, pickupNames: [], ...b, pickups:b.pickups.map(([i, rate, isNew]) => ({ ...cards[i], rate, isNew: isNew === 1 })) }));
 }
 
 /** 픽업 이름을 한 번씩만 이어 붙인다. 많으면 "외 n명" */

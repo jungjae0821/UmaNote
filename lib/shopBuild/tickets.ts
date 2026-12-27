@@ -38,8 +38,12 @@ export function freeTickets(rows: RewardRow[], defs: Record<string, SelectScopeD
       if (!tk) continue;
       const anniv = tk.kind === "select" ? tk.name.match(/^(\d(?:\.\d)?주년)/)?.[1] : null;
       const sc = anniv ? selectScope(defs, t, anniv, tk.lane) : null;
+      // 한 행에 같은 종류의 교환권이 둘 있으면 뒤의 것에 번호를 붙여 ID가 겹치지 않게 한다(하나뿐이면 예전 ID 그대로)
+      const baseId = `free-${r.id}-${tk.lane}-${tk.kind}`;
+      let id = baseId;
+      for (let k = 2; items.some((it) => it.id === id); k++) id = `${baseId}-${k}`;
       items.push({
-        id: `free-${r.id}-${tk.lane}-${tk.kind}`,
+        id,
         ...tk,
         paid: false,
         how: eventKo(r.name),

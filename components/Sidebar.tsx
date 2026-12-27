@@ -116,7 +116,8 @@ export function Sidebar() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      // 검색 창이 떠 있으면 Escape는 검색 창만 닫는다
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) setOpen(false);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setSearchOpen(true);
@@ -124,6 +125,16 @@ export function Sidebar() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // 휴대폰에서는 닫힌 서랍이 화면 밖에 숨어 있으므로, 그 안의 링크로 Tab이 들어가지 않게 한다
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -137,6 +148,8 @@ export function Sidebar() {
           onClick={() => setOpen(true)}
           {...sfxPress(BUTTON_SFX)}
           aria-label={unseen ? "메뉴 열기, 새 공지 있음" : "메뉴 열기"}
+          aria-expanded={open}
+          aria-controls="side-nav"
         >
           <Icon name="menu" />
           {unseen && <span className="menu-dot" aria-hidden />}
@@ -150,7 +163,7 @@ export function Sidebar() {
 
       {open && <div className="nav-scrim" onClick={() => setOpen(false)} aria-hidden />}
 
-      <nav className={`side-nav${open ? " open" : ""}`} aria-label="주 메뉴">
+      <nav id="side-nav" className={`side-nav${open ? " open" : ""}`} aria-label="주 메뉴" inert={mobile && !open}>
         <div className="nav-head">
           <HoverLink href="/" className="logo">
             <Image src={horseshoe} alt="" width={36} height={36} className="logo-mark" />

@@ -55,7 +55,14 @@ export function plannerFreePulls(source: string): FreePullTable {
     const gametoraId = !jpOnly && map.has(id) ? map.get(id)! : id;
     const known = campaigns.get(gametoraId) ?? [];
     const seen = new Set(known.map((c) => JSON.stringify(c)));
-    campaigns.set(gametoraId, [...known, ...parsed.filter(isCampaign).filter((c) => !seen.has(JSON.stringify(c)))]);
+    // 같은 배너 안에 똑같은 캠페인이 두 번 적혀 있어도 한 번만 센다
+    const fresh = parsed.filter(isCampaign).filter((c) => {
+      const key = JSON.stringify(c);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    campaigns.set(gametoraId, [...known, ...fresh]);
   }
   if (banners === 0) throw Error("Planner free pull banners missing");
   return Object.fromEntries(freePullTotals(campaigns));

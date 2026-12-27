@@ -1,7 +1,7 @@
 // 일본서버 공식 공지(umapyoi.net 미러)에서 챔피언스 미팅·리그 오브 히어로즈·레전드 레이스의
 // "개최" 배너를 찾아 회차 ID에 붙인다. 한국서버는 일본보다 1년 넘게 늦어서 스냅숏으로 충분하다.
 // 실행: node scripts/sync-event-banners.mjs
-import fs from "node:fs/promises";
+import { fetchOk, writeAtomic } from "./io.mjs";
 
 const NEWS = "https://umapyoi.net/api/v1/news";
 const GAMETORA = "https://gametora.com/data";
@@ -9,18 +9,15 @@ const DAY = 86_400;
 // 공지 시각은 일본 시간 기준 날짜로 비교한다
 const jpDay = (ts) => Math.floor((ts + 9 * 3600) / DAY);
 
-const json = async (url) => {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  return r.json();
-};
+const json = async (url) => (await fetchOk(url)).json();
 
 async function allNews() {
   const ids = await json(NEWS);
   const news = [];
   // 한 번에 32건까지만 준다
   for (let off = 0; off < ids.length; off += 128) {
-    const pages = await Promise.all([0, 32, 64, 96].map((d) => json(`${NEWS}/latest/32/${off + d}`).catch(() => [])));
+    // 목록 길이 안쪽 페이지를 못 받으면 멈춘다(받은 만큼만으로 파일을 덮어써 배너가 빠지지 않게). 끝을 넘는 페이지는 비어 있어도 된다
+    const pages = await Promise.all([0, 32, 64, 96].map((d) => (off + d < ids.length ? json(`${NEWS}/latest/32/${off + d}`) : [])));
     news.push(...pages.flat().filter((n) => n?.announce_id && n.image));
   }
   return news;
@@ -65,5 +62,5 @@ for (const e of loh) attach("loh", e.id, e.start);
 for (const e of legend) if (e.races?.[0]) attach("legend", e.races[0].id, e.start);
 
 const out = { checkedAt: new Date().toISOString().slice(0, 10), reference: "https://umapyoi.net/api/v1/news", banners };
-await fs.writeFile(new URL("../lib/data/eventBanners.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
+await writeAtomic("lib/data/eventBanners.json", JSON.stringify(out, null, 1) + "\n");
 console.log(`배너 ${Object.keys(banners).length}개, 못 찾은 지난 회차 ${misses.length}개`, misses.join(" "));

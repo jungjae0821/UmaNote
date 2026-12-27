@@ -12,6 +12,7 @@ import { useToday } from "@/lib/useToday";
 import { endText } from "@/lib/gachaEnd";
 import { fit } from "@/lib/img";
 import { readStored, writeStored } from "@/lib/storage";
+import { onTabListKeyDown } from "@/components/tabKeys";
 
 const KEY = "umanote:shop:v1";
 const LANES: { value: Lane; label: string }[] = [
@@ -286,9 +287,9 @@ export function ShopView({ items, cards, today: serverToday }: { items: ShopItem
   const ofLane = items.filter((i) => i.lane === lane);
   return (
     <div className="shop">
-      <div className="seg shop-tabs" role="tablist" aria-label="상품 종류">
+      <div className="seg shop-tabs" role="tablist" aria-label="상품 종류" onKeyDown={onTabListKeyDown}>
         {LANES.map((l) => (
-          <button key={l.value} type="button" role="tab" aria-selected={l.value === lane} onClick={() => pick(l.value)}>
+          <button key={l.value} type="button" role="tab" aria-selected={l.value === lane} tabIndex={l.value === lane ? 0 : -1} onClick={() => pick(l.value)}>
             {l.label}
           </button>
         ))}

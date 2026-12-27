@@ -4,11 +4,12 @@
 // RSS는 최신 15개만 주므로, 런타임 RSS 보충에서 밀려나기 전에 매일 스냅샷으로 옮겨 둔다 (scripts/oracle/uma-note-sync).
 // 실행: node scripts/sync-videos.mjs
 import fs from 'node:fs/promises';
+import { fetchOk } from "./io.mjs";
 import { matchVictoryShorts } from '../lib/victoryShorts.ts';
 import { DHEE_SHORTS_FEED, KR_INTRO_FEED, introName, normName, parseYoutubeFeed } from '../lib/youtubeFeed.ts';
 
 const GAMETORA = 'https://gametora.com/data';
-const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
+const get = (url) => fetchOk(url);
 const manifest = await (await get(`${GAMETORA}/manifests/umamusume.json`)).json();
 const gametora = async (key) => (await get(`${GAMETORA}/umamusume/${key}.${manifest[key]}.json`)).json();
 const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10);

@@ -1,6 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { DAILY_REFRESH_TAG } from "@/lib/cacheTags";
+import { cronAuthorized } from "@/lib/cronAuth.server";
 import { logFailure } from "@/lib/fetchJson";
 import { getBanners } from "@/lib/gametora";
 import { JP_GACHA_TAG } from "@/lib/jpGacha.server";
@@ -35,8 +36,7 @@ export const dynamic = "force-dynamic";
 
 export function GET(request: Request) {
   // path로 부르는 Schedules는 CRON_SECRET을 Authorization 헤더로 붙여 보낸다. 다른 곳에서 마구 부르지 못하게 막는다
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  if (!cronAuthorized(request)) {
     return Response.json({ revalidated: false }, { status: 401 });
   }
   revalidateTag(JP_GACHA_TAG);

@@ -17,7 +17,7 @@ function sync(): Promise<void> {
       const received = performance.now();
       if (!res.ok) return;
       const { now } = (await res.json()) as { now: number };
-      if (typeof now !== "number") return;
+      if (typeof now !== "number" || !Number.isFinite(now)) return;
       // 응답이 오가는 시간의 절반만큼 서버 시각이 앞서 있다
       anchor = { server: now + (received - sent) / 2, perf: received };
       listeners.forEach((l) => l());

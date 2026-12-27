@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+
   applyBundle,
   buildBundle,
   CODE_LENGTH,
@@ -12,6 +13,10 @@ import {
 } from "@/lib/transfer";
 
 type Sent = { code: string; expiresAt: number };
+
+/** 화면에 보일 오류 문구. 연결이 끊겼을 때 브라우저가 주는 영어 문구("Failed to fetch") 대신 우리말로 */
+const errorText = (err: unknown, fallback: string) =>
+  err instanceof TypeError ? "인터넷 연결을 확인한 뒤 다시 시도해 주세요." : (err as Error)?.message || fallback;
 
 const errorOf = async (res: Response, fallback: string) => ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? fallback;
 
@@ -46,7 +51,7 @@ function SendPanel() {
       setNow(at);
       setSent({ code, expiresAt: at + expiresInSec * 1000 });
     } catch (err) {
-      setError((err as Error).message || "코드를 만들지 못했습니다.");
+      setError(errorText(err, "코드를 만들지 못했습니다."));
     } finally {
       setBusy(false);
     }
@@ -121,7 +126,7 @@ function ReceivePanel() {
       const { bundle } = (await res.json()) as { bundle: TransferBundle };
       setReceived(bundle);
     } catch (err) {
-      setError((err as Error).message || "데이터를 받지 못했습니다.");
+      setError(errorText(err, "데이터를 받지 못했습니다."));
     } finally {
       setBusy(false);
     }

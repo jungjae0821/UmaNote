@@ -60,7 +60,8 @@ const linkVideo = (html: string) => html.match(/<link[^>]+rel="canonical"[^>]+hr
  * 플레이어 정보와 화면 정보(조회수 칸의 방송 중 표시·채널·제목) 중 있는 것을 합쳐 판정한다
  */
 export function parseLivePage(html: string, channelId: string): Omit<LiveStream, "channel"> | null {
-  if (html.includes('"playableInEmbed":false')) return null;
+  // 페이지 전체가 아니라 이 영상의 재생 정보만 본다(추천 영상 쪽의 같은 글자에 걸리지 않게)
+  if (jsonAt<{ playableInEmbed?: boolean }>(html, '"playabilityStatus":{')?.playableInEmbed === false) return null;
   const d = jsonAt<VideoDetails>(html, '"videoDetails":{') ?? {};
   if (d.isUpcoming) return null;
   const id = d.videoId ?? canonicalVideo(html);

@@ -26,12 +26,20 @@ with zipfile.ZipFile(path) as z:
             value = v.text if v is not None else None
             if c.attrib.get('t') == 's' and value is not None:
                 value = strings[int(value)]
+            elif c.attrib.get('t') == 'inlineStr':
+                # 공유 문자열 표 대신 칸 안에 바로 적힌 글자
+                is_ = c.find('s:is', ns)
+                value = ''.join(is_.itertext()) if is_ is not None else None
             if value is not None:
                 cells[c.attrib['r']] = {'value': value, 'formula': f.text if f is not None else None}
         sheets[s.attrib['name']] = cells
 
 def value(sheet, cell, default=0):
     return sheets[sheet].get(cell, {}).get('value', default)
+
+def max_row(sheet):
+    """그 시트에서 값이 있는 마지막 행 번호"""
+    return max((int(re.sub('[A-Z]', '', c)) for c in sheets[sheet]), default=0)
 
 def number(sheet, cell):
     n = float(value(sheet, cell))
@@ -72,7 +80,7 @@ for key, start in [('before', 2), ('after', 8)]:
     loh[key] = [{'label': value(pvp, f'F{r}'), **rewards(pvp, r, 'GHIJ')} for r in range(start, start + 4)]
 pass_sheet = '트레이닝 패스'
 passes = {key: rewards(pass_sheet, r, 'CDEF') for key, r in [('premium', 2), ('standard', 3)]}
-passes['datesKr'] = [number(pass_sheet, f'A{r}') - 25569 for r in range(5, 1000) if str(value(pass_sheet, f'A{r}', '')).replace('.', '', 1).isdigit()]
+passes['datesKr'] = [number(pass_sheet, f'A{r}') - 25569 for r in range(5, max_row(pass_sheet) + 1) if str(value(pass_sheet, f'A{r}', '')).replace('.', '', 1).isdigit()]
 additional = []
 seen = {}
 for sheet, prefix in [('기타 잡 사료', 'misc'), ('시나리오, 로그인 사료', 'campaign')]:

@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { dayFromTimestamp, noonTimestamp, SERVER_GAP_DAYS } from "./dates";
 import { fetchJsonNoStore, fetchTextNoStore, logFailure, safe } from "./fetchJson";
+import { strictCache } from "./strictCache.server";
 import { dataUrl, load, type SupportType } from "./gametora";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import {
@@ -110,8 +111,9 @@ async function pageTrainingValues(urlName: string, id: number): Promise<Record<s
  * gametora에 새로 올라온 시나리오는 시나리오 페이지에서 훈련 수치를 받아 덧붙인다.
  * 일본서버 카드·배너와 같은 태그로 0시·6시·12시·18시에 새로 받는다
  */
-const compareScenariosCore = unstable_cache(
-  async (): Promise<CompareScenario[]> => {
+const compareScenariosCore = strictCache(
+  "gametora 시나리오",
+  async (strict: boolean): Promise<CompareScenario[]> => {
     const known = TRAINING_SCENARIOS.map((t) => ({ key: t.key, name: t.name, scenarioId: t.scenarioId, values: t.values }));
     const raw = await fetchJsonNoStore<RawScenario[]>(await dataUrl("scenarios"));
     const byId = new Map(raw.map((s) => [s.id, s]));
@@ -129,6 +131,8 @@ const compareScenariosCore = unstable_cache(
             values,
           });
       } catch (err) {
+        // 한 시나리오라도 못 읽은 목록은 캐시하지 않는다
+        if (strict) throw err;
         logFailure(`gametora 시나리오 ${s.url_name} 훈련 수치`, err);
       }
     }
@@ -138,14 +142,10 @@ const compareScenariosCore = unstable_cache(
       return { ...t, startTs };
     });
   },
-  ["support-compare-scenarios-v1"],
+  ["support-compare-scenarios-v2"],
   { revalidate: 21_600, tags: [JP_GACHA_TAG] },
+  // 시나리오 자료를 못 받으면 확인해 둔 표만 쓴다 (시작 시각은 모름)
+  TRAINING_SCENARIOS.map((t): CompareScenario => ({ key: t.key, name: t.name, values: t.values, startTs: null })),
 );
 
-/** 시나리오 자료를 못 받으면 확인해 둔 표만 쓴다 (시작 시각은 모름) */
-export const getCompareScenarios = () =>
-  safe(
-    "gametora 시나리오",
-    compareScenariosCore,
-    TRAINING_SCENARIOS.map((t): CompareScenario => ({ key: t.key, name: t.name, values: t.values, startTs: null })),
-  );
+export const getCompareScenarios = () => compareScenariosCore();

@@ -6,7 +6,8 @@ export type SearchItem = { group: SearchGroup; title: string; sub: string; href:
 
 export const SEARCH_GROUPS: SearchGroup[] = ["육성 우마무스메", "서포트 카드", "픽업", "이벤트"];
 
-const norm = (s: string) => s.toLowerCase().replace(/[\s·・\-\[\]【】()]/g, "");
+// NFKC로 전각 영숫자(ＳＳＲ)와 반각 가타카나를 보통 글자로 맞춘 뒤 비교한다
+const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[\s·・\-\[\]【】()]/g, "");
 
 /** 이름 일부로 찾는다. 앞에서 맞는 것을 먼저, 묶음마다 최대 limit개 */
 export function searchItems(items: SearchItem[], query: string, limit = 6): SearchItem[] {
