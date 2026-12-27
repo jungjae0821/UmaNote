@@ -54,8 +54,8 @@ export function SkillSearch({ query, setQuery, picked, onPick, enterPicksFirst }
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
-    // 한글을 조합하는 중에 누른 Enter·화살표는 글자를 확정하는 데 쓰인다
-    if (e.nativeEvent.isComposing) return;
+    // 한글을 조합하는 중에 누른 Enter·화살표는 글자를 확정하는 데 쓰인다 (사파리는 keyCode 229로만 알려 준다)
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "Escape" && show) {
       e.preventDefault();
       setOpen(false);
