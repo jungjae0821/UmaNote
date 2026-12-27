@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { InstallButton } from "./InstallButton";
 import { PushToggle } from "./PushToggle";
+import { FeedbackButton } from "./FeedbackButton";
 import { SearchModal } from "./SearchModal";
 import { hasUnseen, type LatestIds } from "@/lib/cafeNotices";
 import { readSeen, SEEN_EVENT } from "@/lib/noticeSeen";
@@ -227,6 +228,7 @@ export function Sidebar() {
                     {it.newBadge && unseen && <span className="nav-new">NEW!</span>}
                   </HoverLink>
                 ))}
+              {!hidden && g.title === "설정" && <FeedbackButton />}
             </div>
           );
         })}

@@ -265,3 +265,45 @@
     background: var(--new);
   }
 }
+
+/* 문의하기는 링크가 아니라 버튼이라 링크 줄과 폭·정렬을 맞춘다 */
+button.nav-link {
+  width: 100%;
+  text-align: left;
+}
+.feedback-dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 20px;
+  border-radius: 18px;
+  color: var(--text);
+  white-space: normal;
+}
+.feedback-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+.feedback-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.feedback-text {
+  display: block;
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.5;
+}
+.feedback-done {
+  margin: 0;
+  line-height: 1.5;
+}
+.feedback-error {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--sub);
+}
+.feedback-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
