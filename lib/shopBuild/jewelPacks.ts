@@ -28,7 +28,7 @@ export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
   for (const n of notices) {
     if (!n.postAt) continue;
     const t = z2h(n.text);
-    for (const m of t.matchAll(/([^・\n]*?)\s*(\d+)回限定\s*ジュエル\s*(\d+)個(?!\s*\((?:有償|WebStore))/g)) {
+    for (const m of t.matchAll(/([^・\n]*?)\s*(\d+)回限定\s*ジュエル\s*(\d[\d,]*)個(?!\s*\((?:有償|WebStore))/g)) {
       const rest = t.slice(m.index! + m[0].length, m.index! + m[0].length + 400);
       const p = rest.match(/販売期間\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*12:00\s*~\s*(?:(\d{4})\/)?(\d+)\/(\d+)\s*4:59/);
       if (!p) continue;
@@ -36,7 +36,7 @@ export function parseJewelPackPeriods(notices: Notice[]): PackPeriod[] {
       const y1 = sy ?? saleYear(n.postAt, sm!);
       const y2 = ey ?? (em! < sm! ? y1 + 1 : y1);
       const label = m[1].replace(/^.*販売内容/, "").replace(/^[\s▼]+|\s+$/g, "");
-      out.push({ jewels: Number(m[3]), count: Number(m[2]), label, startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });
+      out.push({ jewels: Number(m[3].replace(/,/g, "")), count: Number(m[2]), label, startJp: dayOfYmd(y1, sm!, sd!), endJp: dayOfYmd(y2, em!, ed!) - 1, notice: n.id });
     }
   }
   return out;
@@ -110,7 +110,7 @@ export function jewelPacksFromCsv(text: string): Omit<JewelPackSale, "endKr">[] 
   const urlOf = new Map<string, string>();
   for (const r of csvRows(text)) {
     const [, , , , , a, b, name, jewels, note] = r;
-    const m = name?.trim().match(/^(.+?)\s+(\d+)\s*쥬얼$/);
+    const m = name?.trim().match(/^(.+?)\s+(\d[\d,]*)\s*쥬얼$/);
     if (!m) continue;
     const startJp = sheetDay(a ?? "");
     const startKr = sheetDay(b ?? "");
@@ -118,7 +118,7 @@ export function jewelPacksFromCsv(text: string): Omit<JewelPackSale, "endKr">[] 
     const label = m[1];
     const url = note?.match(/https?:\/\/\S+/)?.[0];
     if (url && !/webstore/i.test(note ?? "")) urlOf.set(label, url);
-    if (startJp === null || startKr === null || !n || n !== Number(m[2])) continue;
+    if (startJp === null || startKr === null || !n || n !== Number(m[2].replace(/,/g, ""))) continue;
     const id = `jewel-pack-${startJp}-${n}`;
     const prev = sales.get(id);
     if (prev) prev.count++;

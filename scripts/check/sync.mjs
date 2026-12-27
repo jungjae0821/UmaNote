@@ -97,7 +97,8 @@ export async function run(report, { root }) {
       report.fail("갱신", "새 자료로 단위 테스트", failed || t.out.slice(-1200), "format");
     }
   } finally {
-    await fs.rm(path.join(tmp, "node_modules"), { force: true }).catch(() => {});
+    // 윈도의 디렉터리 연결(junction)은 rm으로 못 지우는 경우가 있어 unlink를 먼저 쓴다
+    await fs.unlink(path.join(tmp, "node_modules")).catch(() => fs.rm(path.join(tmp, "node_modules"), { force: true })).catch(() => {});
     // 연결을 먼저 끊지 못했으면 진짜 node_modules까지 지울 수 있으니 임시 폴더를 남겨 둔다
     if (!(await fs.lstat(path.join(tmp, "node_modules")).catch(() => null))) await fs.rm(tmp, { recursive: true, force: true });
   }

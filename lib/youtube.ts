@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import krIntroVideos from "./data/krIntroVideos.json";
 import victoryShorts from "./data/victoryShorts.json";
-import { fetchJsonNoStore, fetchTextNoStore, logFailure } from "./fetchJson";
+import { fetchJsonNoStore, fetchTextNoStore, logFailure, timeout } from "./fetchJson";
 import { dataUrl } from "./gametora";
 import { matchVictoryShorts, type OutfitCard } from "./victoryShorts";
 import { DHEE_SHORTS_FEED, introName, KR_INTRO_FEED, normName, parseYoutubeFeed, type Video } from "./youtubeFeed";
@@ -25,6 +25,7 @@ export async function getKrIntroVideo(charId: number, name: string): Promise<str
   try {
     const res = await fetch(KR_INTRO_FEED, {
       next: { revalidate: 21600 },
+      signal: timeout(),
     });
     if (!res.ok) throw new Error(`youtube feed ${res.status}`);
     const target = normName(name);
@@ -69,6 +70,7 @@ export async function getVictoryShort(cardId: number): Promise<string | null> {
   try {
     const res = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/shorts/${id}&format=json`, {
       next: { revalidate: 86400 },
+      signal: timeout(),
     });
     // 404(지워짐)·401(퍼가기 막힘)만 숨기고, 그 밖의 일시적인 실패는 그대로 보여 준다
     if (res.status === 404 || res.status === 401 || res.status === 403) return null;
@@ -83,6 +85,7 @@ export async function getUmaVideos(limit = 4): Promise<Video[]> {
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${UMA_CHANNEL_ID}`, {
       next: { revalidate: 3600 },
+      signal: timeout(),
     });
     if (!res.ok) throw new Error(`youtube feed ${res.status}`);
     return parseYoutubeFeed(await res.text()).slice(0, limit);

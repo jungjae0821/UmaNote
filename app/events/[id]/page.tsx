@@ -24,7 +24,11 @@ import { LegendRivals } from "./LegendRivals";
 import { MastersRaces, mastersEdition } from "./MastersRaces";
 import "../events.css";
 import "./detail.css";
+import { cache } from "react";
 import { fit } from "@/lib/img";
+
+/** 한 요청 안에서 이벤트 목록을 여러 번 쓰므로 한 번만 만든다 */
+const eventsOnce = cache(() => getEvents());
 
 // 날짜·픽업이 바뀌는 한국시간 0시·6시·12시·18시에는 /api/revalidate가 비운다. 그 사이에는 다시 그리지 않아 캐시 읽기를 아낀다
 export const revalidate = 21600;
@@ -34,7 +38,7 @@ export function generateStaticParams() {
 }
 
 async function findEvent(id: string): Promise<GameEvent | undefined> {
-  return (await getEvents()).find((e) => e.id === id && hasEventDetail(e.kind));
+  return (await eventsOnce()).find((e) => e.id === id && hasEventDetail(e.kind));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -53,7 +57,7 @@ const numId = (e: GameEvent) => Number(e.id.split("-")[1]);
 async function RaceEventBody({ e, course }: { e: GameEvent; course?: Course }) {
   const race = e.race;
   const sameCourse = race?.courseSet
-    ? (await getEvents()).filter((x) => x.id !== e.id && x.race?.courseSet === race.courseSet && (x.kind === "cm" || x.kind === "loh"))
+    ? (await eventsOnce()).filter((x) => x.id !== e.id && x.race?.courseSet === race.courseSet && (x.kind === "cm" || x.kind === "loh"))
     : [];
   const picks = e.kind === "cm" ? cmPicksOf(numId(e)) : undefined;
   return (
@@ -133,7 +137,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
         {isRace && <RaceEventBody e={e} course={course} />}
         {rivals && <LegendRivals rivals={rivals} today={today} />}
         {edition && <MastersBody edition={edition} />}
-        <EventAbout e={e} all={await getEvents()} today={today} course={course} rivals={rivals} edition={edition} />
+        <EventAbout e={e} all={await eventsOnce()} today={today} course={course} rivals={rivals} edition={edition} />
       </div>
     </>
   );

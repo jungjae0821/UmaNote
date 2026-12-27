@@ -16,6 +16,22 @@ export function kstDate(ts: number): Date {
   return new Date((ts + UTC9) * 1000);
 }
 
+/**
+ * 연도 없이 "월/일"만 적힌 글의 연도. 글 쓴 때(한국·일본 시각)의 연도를 쓰되,
+ * 12월 글이 1월을 말하면 다음 해, 1월 글이 12월을 말하면 지난해로 본다
+ */
+export function yearNear(postYear: number, postMonth: number, month: number): number {
+  if (month < postMonth - 6) return postYear + 1;
+  if (month > postMonth + 6) return postYear - 1;
+  return postYear;
+}
+
+/** yearNear를 글 쓴 시각(유닉스 초)으로 */
+export function yearNearTs(postTs: number, month: number): number {
+  const d = kstDate(postTs);
+  return yearNear(d.getUTCFullYear(), d.getUTCMonth() + 1, month);
+}
+
 /** "2026-11-23" 같은 날짜 문자열(UTC 자정 기준) → 일 번호 */
 export function dayFromIso(iso: string): number {
   return Math.floor(Date.parse(`${iso}T00:00:00Z`) / DAY_MS);
@@ -51,6 +67,9 @@ export function todayKr(now = Date.now()): number {
  * 한국서버 예상일로 옮길 때만 쓴다
  */
 export const SERVER_GAP_DAYS = 476;
+
+/** 날짜가 정해지지 않은 자리표시 일정(2099년 등)을 거르는 기준 (유닉스 초) */
+export const FAR_FUTURE = Date.UTC(2035, 0, 1) / 1000;
 
 function parts(day: number) {
   const d = new Date(day * DAY * 1000);

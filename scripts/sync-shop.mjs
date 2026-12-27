@@ -8,6 +8,7 @@
 // - umapyoi.net 공지 목록(시트의 첫 흑우팩 판매까지 거슬러): 흑우팩 판매 기간, 시트에 아직 없는 흑우팩
 // - gametora: 한국서버 특수 가챠 일정(확정 가챠의 실제 한국 날짜), 카드 이름표
 import fs from 'node:fs/promises';
+import { fetchOk, writeAtomic } from './io.mjs';
 import {
   BASE_SELECT_SCOPE, PACKAGE_GID, SHEET, buildGachaItems, cardTables, freeTickets, gachaGroups, jewelPacksFromCsv, mergeJewelPacks, unionPacks, paidSelectFromCsv, parseJewelPackPeriods, parseSelectNotices, plain,
 } from '../lib/shopBuild.ts';
@@ -15,8 +16,7 @@ import {
 const UMAPYOI = 'https://umapyoi.net/api/v1';
 const GAMETORA = 'https://gametora.com/data';
 const get = async (url, type = 'json') => {
-  const r = await fetch(url);
-  if (!r.ok) throw Error(`${r.status}: ${url}`);
+  const r = await fetchOk(url);
   return type === 'json' ? r.json() : r.text();
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -73,7 +73,7 @@ const output = {
   stepUps,
   jewelPacks,
 };
-await fs.writeFile('lib/data/shop.json', `${JSON.stringify(output, null, 1)}\n`);
+await writeAtomic('lib/data/shop.json', `${JSON.stringify(output, null, 1)}\n`);
 const tally = {};
 for (const i of items) tally[`${i.lane}/${i.kind}/${i.paid ? 'paid' : 'free'}`] = (tally[`${i.lane}/${i.kind}/${i.paid ? 'paid' : 'free'}`] ?? 0) + 1;
 console.log(JSON.stringify({ items: items.length, tally, stepUps: stepUps.length, jewelPacks: output.jewelPacks.length }, null, 1));

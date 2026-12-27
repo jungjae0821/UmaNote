@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import { formatFull, noonTimestamp, relative, SERVER_GAP_DAYS, showEstimate } from "@/lib/dates";
@@ -52,7 +52,7 @@ const n0 = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** 저장값이 깨졌어도 화면이 죽지 않게 칸마다 다시 맞춘다 */
-function toRecord(v: unknown, laps: number, ids: Set<number>): Record_ {
+function toRecord(v: unknown, laps: number, ids: Set<number>, steps: number): Record_ {
   if (!isObj(v)) return empty();
   const chosen = Array.isArray(v.chosen) ? [...new Set(v.chosen.filter((x): x is number => typeof x === "number" && ids.has(x)))].slice(0, STEP_UP_PICKS) : [];
   const c = Array.isArray(v.counts) ? v.counts : [];
@@ -60,7 +60,8 @@ function toRecord(v: unknown, laps: number, ids: Set<number>): Record_ {
     chosen,
     target: typeof v.target === "number" && chosen.includes(v.target) ? v.target : null,
     lap: Math.min(n0(v.lap), laps),
-    step: Math.min(n0(v.step), 4),
+    // 단계 수는 배너마다 다르다(보통 5단계: 0~4)
+    step: Math.min(n0(v.step), Math.max(0, steps - 1)),
     spent: n0(v.spent),
     pulls: n0(v.pulls),
     counts: [n0(c[0]), n0(c[1]), n0(c[2])],
@@ -104,6 +105,8 @@ export function StepUpSimulator({
   const ids = useMemo(() => new Set(candidates.map((c) => c.id)), [candidates]);
   const byId = useMemo(() => new Map(candidates.map((c) => [c.id, c])), [candidates]);
   const [rec, setRec] = useState<Record_>(empty);
+  // 기록의 최신값. 화면이 다시 그려지기 전에 연달아 눌러도 예전 기록 위에 덮어쓰지 않게 상태와 따로 들고 있는다
+  const recRef = useRef<Record_>(rec);
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
   useRevealBgmWarm(banner.lane);
@@ -111,14 +114,19 @@ export function StepUpSimulator({
   const [query, setQuery] = useState("");
   const names = RARITY_NAME[banner.lane];
 
-  useEffect(() => setRec(toRecord(loadAll()[banner.id], banner.laps, ids)), [banner.id, banner.laps, ids]);
+  useEffect(() => {
+    const loaded = toRecord(loadAll()[banner.id], banner.laps, ids, banner.steps.length);
+    recRef.current = loaded;
+    setRec(loaded);
+  }, [banner.id, banner.laps, banner.steps.length, ids]);
 
-  const update = (fn: (r: Record_) => Record_) =>
-    setRec((prev) => {
-      const next = fn(prev);
-      saveOne(banner.id, next);
-      return next;
-    });
+  const update = (fn: (r: Record_) => Record_) => {
+    const next = fn(recRef.current);
+    recRef.current = next;
+    // 저장은 상태 업데이트 함수 밖에서 한 번만 한다
+    saveOne(banner.id, next);
+    setRec(next);
+  };
 
   const chosenCards = useMemo(() => rec.chosen.flatMap((id) => byId.get(id) ?? []), [rec.chosen, byId]);
   const odds = useMemo(() => buildStepOdds(chosenCards, mid, low), [chosenCards, mid, low]);
@@ -139,11 +147,13 @@ export function StepUpSimulator({
 
   function pull() {
     if (!ready || finished || mid.length === 0 || low.length === 0) return;
-    const target = byId.get(rec.target as number);
+    const latest = recRef.current;
+    const target = byId.get(latest.target as number);
     if (!target) return;
-    const cards = pullStep(odds, current.bonus, target);
-    const stepNo = rec.step;
-    const lapNo = rec.lap;
+    const stepNo = latest.step;
+    const lapNo = latest.lap;
+    const step = banner.steps[stepNo];
+    const cards = pullStep(odds, step.bonus, target);
     update((r) => {
       const counts: Record_["counts"] = [...r.counts];
       const got = { ...r.got };
@@ -156,19 +166,20 @@ export function StepUpSimulator({
         ...r,
         step: lastStep ? 0 : r.step + 1,
         lap: lastStep ? r.lap + 1 : r.lap,
-        spent: r.spent + current.cost,
+        spent: r.spent + step.cost,
         pulls: r.pulls + cards.length,
         counts,
         got,
         log: [{ lap: lapNo + 1, step: stepNo + 1, top: cards.filter((c) => c.rarity === 3).map((c) => c.name) }, ...r.log].slice(0, 30),
       };
     });
-    setReveal({ key: `${lapNo}-${stepNo}`, cards, instant: !fx.shouldPlay(), total: rec.pulls + cards.length, lastFloor: current.bonus === "mid" ? 2 : 3 });
+    setReveal({ key: `${lapNo}-${stepNo}`, cards, instant: !fx.shouldPlay(), total: latest.pulls + cards.length, lastFloor: step.bonus === "mid" ? 2 : 3 });
   }
 
   function reset() {
     saveOne(banner.id, null);
-    setRec(empty());
+    recRef.current = empty();
+    setRec(recRef.current);
   }
 
   const q = query.trim().toLowerCase();

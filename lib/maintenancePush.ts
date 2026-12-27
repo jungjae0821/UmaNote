@@ -30,10 +30,13 @@ export type Schedule = { start: At; end: At | "untilDone" | null };
 /** 글 본문 HTML을 줄 단위 글자로 바꾼다 */
 export function articleText(html: string): string {
   const from = html.indexOf('id="article"');
-  const body = from >= 0 ? html.slice(from) : html;
+  let body = from >= 0 ? html.slice(from) : html;
+  // 본문 뒤의 댓글 영역은 버린다. 댓글에 적힌 날짜를 점검 일정으로 읽지 않게
+  const comments = body.search(/id="commentListBtn"|id="comment"|class="[^"]*\bcmt_list\b/);
+  if (comments > 0) body = body.slice(0, comments);
   return body
-    .replace(/<script[\s\S]*?<\/script>/g, "")
-    .replace(/<style[\s\S]*?<\/style>/g, "")
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
     // 조기 종료·연장 때 예전 시각은 취소선으로 남기고 새 시각을 옆에 쓴다: "12:00 ~ <s>15:00</s> 13:40"
     .replace(/<(s|strike|del)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")

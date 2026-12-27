@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SupportTypeIcon } from "@/components/SupportTypeIcon";
 import type { ViewBanner } from "@/lib/bannerView";
 import { formatMdTime, relative } from "@/lib/dates";
@@ -94,13 +94,24 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
   const today = useToday(serverToday);
   const now = useNow();
   const [store, setStore] = useState<Store>({});
+  // 기록의 최신값. 화면이 다시 그려지기 전에 연달아 눌러도 예전 기록 위에 덮어쓰지 않게 상태와 따로 들고 있는다
+  const storeRef = useRef<Store>({});
+  const roundRef = useRef(0);
+  const commit = (next: Store) => {
+    storeRef.current = next;
+    // 저장은 상태 업데이트 함수 밖에서 한 번만 한다
+    persist(next);
+    setStore(next);
+  };
   const [reveal, setReveal] = useState<RevealRun | null>(null);
   const fx = useRevealFx();
   useRevealBgmWarm(lane);
   const closeReveal = useCallback(() => setReveal(null), []);
-  const [round, setRound] = useState(0);
-
-  useEffect(() => setStore(load()), []);
+  useEffect(() => {
+    const loaded = load();
+    storeRef.current = loaded;
+    setStore(loaded);
+  }, []);
 
   const rec = store[banner.id] ?? emptyRecord(lane);
   const names = RARITY_NAME[lane];
@@ -108,17 +119,15 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
   const { normal, last } = useMemo(() => buildOdds(pool), [pool]);
 
   function update(fn: (r: BannerRecord) => BannerRecord) {
-    setStore((prev) => {
-      const next = { ...prev, [banner.id]: fn(prev[banner.id] ?? emptyRecord(lane)) };
-      persist(next);
-      return next;
-    });
+    const prev = storeRef.current;
+    commit({ ...prev, [banner.id]: fn(prev[banner.id] ?? emptyRecord(lane)) });
   }
 
   function pull(times: 1 | 10) {
     if (pool.length === 0) return;
     const cards = Array.from({ length: times }, (_, i) => draw(times === 10 && i === 9 ? last : normal));
-    const nextRound = round + 1;
+    const nextRound = ++roundRef.current;
+    const before = (storeRef.current[banner.id] ?? emptyRecord(lane)).pulls;
     update((r) => {
       const counts: BannerRecord["counts"] = [...r.counts];
       const got = { ...r.got };
@@ -130,8 +139,7 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
       const log = [{ round: r.log.length ? r.log[0].round + 1 : 1, times, top }, ...r.log].slice(0, 30);
       return { ...r, pulls: r.pulls + times, points: r.points + times, counts, got, log };
     });
-    setRound(nextRound);
-    setReveal({ key: nextRound, cards, instant: !fx.shouldPlay(), total: rec.pulls + times });
+    setReveal({ key: nextRound, cards, instant: !fx.shouldPlay(), total: before + times });
   }
 
   function exchange(card: PoolCard) {
@@ -139,12 +147,9 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
   }
 
   function reset() {
-    setStore((prev) => {
-      const next = { ...prev };
-      delete next[banner.id];
-      persist(next);
-      return next;
-    });
+    const next = { ...storeRef.current };
+    delete next[banner.id];
+    commit(next);
   }
 
   const pickupGot = pickups.reduce((n, c) => n + (rec.got[c.id] ?? 0), 0);

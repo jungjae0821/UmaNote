@@ -2,6 +2,7 @@ import "server-only";
 import webpush from "web-push";
 import { SITE_URL } from "./site";
 import { redis, redisConfigured } from "./redis.server";
+import { logFailure } from "./fetchJson";
 
 /** 푸시 구독 저장소(Upstash Redis) */
 const SUBS_KEY = "push:subs";
@@ -13,13 +14,24 @@ export function pushConfigured() {
 
 export type StoredSubscription = { endpoint: string; keys: { p256dh: string; auth: string } };
 
-/** 브라우저가 보낸 구독을 그대로 믿지 않고 필요한 칸만 꺼낸다. 엔드포인트는 https 주소여야 한다 */
+/** 저장해 두는 구독 수 상한. 누가 마구 등록해도 발송이 끝없이 길어지지 않게 한다 */
+export const MAX_SUBSCRIPTIONS = 20_000;
+
+/**
+ * 브라우저 회사의 웹 푸시 서버만 받는다(크롬·엣지·삼성=FCM, 파이어폭스=Mozilla, 사파리=Apple, 윈도 앱=WNS).
+ * 아무 https 주소나 받으면 알림을 보낼 때마다 그 주소로 요청을 대신 보내 주는 셈이 된다
+ */
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/];
+export const isPushHost = (host: string) => PUSH_HOSTS.some((re) => re.test(host));
+
+/** 브라우저가 보낸 구독을 그대로 믿지 않고 필요한 칸만 꺼낸다. 엔드포인트는 브라우저 푸시 서버의 https 주소여야 한다 */
 export function cleanSubscription(input: unknown): StoredSubscription | null {
   if (!input || typeof input !== "object") return null;
   const { endpoint, keys } = input as { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } };
   if (typeof endpoint !== "string" || endpoint.length > 1000) return null;
   try {
-    if (new URL(endpoint).protocol !== "https:") return null;
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:" || url.port !== "" || !isPushHost(url.hostname)) return null;
   } catch {
     return null;
   }
@@ -31,30 +43,75 @@ export function cleanSubscription(input: unknown): StoredSubscription | null {
   return { endpoint, keys: { p256dh, auth } };
 }
 
-export const saveSubscription = (sub: StoredSubscription) => redis("HSET", SUBS_KEY, sub.endpoint, JSON.stringify(sub));
+/** 저장한다. 이미 있는 구독은 덮어쓰고, 새 구독은 상한을 넘으면 저장하지 않고 false */
+export async function saveSubscription(sub: StoredSubscription): Promise<boolean> {
+  const exists = await redis<number>("HEXISTS", SUBS_KEY, sub.endpoint);
+  if (!exists && (await redis<number>("HLEN", SUBS_KEY)) >= MAX_SUBSCRIPTIONS) return false;
+  await redis("HSET", SUBS_KEY, sub.endpoint, JSON.stringify(sub));
+  return true;
+}
 export const removeSubscription = (endpoint: string) => redis("HDEL", SUBS_KEY, endpoint);
 
 export async function getLastNoticeId(): Promise<number | null> {
   const v = await redis<string | null>("GET", LAST_KEY);
-  return v === null ? null : Number(v);
+  const n = v === null ? NaN : Number(v);
+  // 값이 깨졌으면 처음처럼 지금 최신 글 번호부터 다시 센다
+  return Number.isFinite(n) ? n : null;
 }
 export const setLastNoticeId = (id: number) => redis("SET", LAST_KEY, id);
 
 export type PushPayload = { title: string; body: string; url: string; tag: string };
+export type PendingPush = { dataid: number; title: string; payload: PushPayload; nextIndex: number };
 
-/** 구독자 모두에게 보낸다. 브라우저가 구독을 끊었다고 답하면(404·410) 저장소에서도 지운다 */
-export async function sendToAll(payload: PushPayload) {
+const PENDING_KEY = "push:pending";
+const PENDING_TTL_SEC = 24 * 3600;
+
+export async function getPendingPush(): Promise<PendingPush | null> {
+  const raw = await redis<string | null>("GET", PENDING_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as Partial<PendingPush>;
+    if (
+      typeof parsed.dataid === "number" &&
+      typeof parsed.nextIndex === "number" &&
+      parsed.payload &&
+      typeof parsed.payload.title === "string"
+    ) {
+      return parsed as PendingPush;
+    }
+  } catch {}
+  return null;
+}
+
+export const setPendingPush = (pending: PendingPush | null) =>
+  pending ? redis("SET", PENDING_KEY, JSON.stringify(pending), "EX", PENDING_TTL_SEC) : redis("DEL", PENDING_KEY);
+
+/** 구독자 모두에게 보낸다. 브라우저가 구독을 끊었다고 답하면(404·410) 저장소에서도 지운다.
+ * deadlineMs를 넘기면 다음 배치 전에 멈추고 nextIndex를 돌려준다. */
+export async function sendToAll(payload: PushPayload, opts: { startIndex?: number; deadlineMs?: number } = {}) {
   webpush.setVapidDetails(SITE_URL.startsWith("https://") ? SITE_URL : "mailto:noreply@example.com", process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
   const all = await redis<string[]>("HVALS", SUBS_KEY);
   const message = JSON.stringify(payload);
+  const start = Math.max(0, opts.startIndex ?? 0);
   let sent = 0;
   let removed = 0;
   let failed = 0;
+  let nextIndex = start;
   // 한꺼번에 너무 많이 열지 않게 50개씩 나눠 보낸다
-  for (let i = 0; i < all.length; i += 50) {
+  for (let i = start; i < all.length; i += 50) {
+    if (opts.deadlineMs !== undefined && Date.now() >= opts.deadlineMs) break;
+    const chunk = all.slice(i, i + 50);
     await Promise.all(
-      all.slice(i, i + 50).map(async (raw) => {
-        const sub = JSON.parse(raw) as StoredSubscription;
+      chunk.map(async (raw) => {
+        let sub: StoredSubscription;
+        try {
+          // 저장된 값 하나가 깨졌다고 나머지 구독자에게 못 보내면 안 된다
+          sub = JSON.parse(raw) as StoredSubscription;
+        } catch (err) {
+          failed++;
+          logFailure("저장된 푸시 구독 읽기", err);
+          return;
+        }
         try {
           await webpush.sendNotification(sub, message, { TTL: 12 * 3600, urgency: "high" });
           sent++;
@@ -70,6 +127,7 @@ export async function sendToAll(payload: PushPayload) {
         }
       }),
     );
+    nextIndex = i + chunk.length;
   }
-  return { total: all.length, sent, removed, failed };
+  return { total: all.length, sent, removed, failed, nextIndex };
 }

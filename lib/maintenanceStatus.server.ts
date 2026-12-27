@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { BOARDS, postUrl } from "./cafeNotices";
 import { getBoard } from "./cafeNotices.server";
-import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, safe, timeout } from "./fetchJson";
 import type { OfficialNotice } from "./jpGacha";
 import { jpMaintenanceWindows } from "./jpMaintenance";
 import { articleText, findSchedule } from "./maintenancePush";
@@ -19,7 +19,7 @@ async function krNotice(): Promise<ServerNotice> {
       .slice(0, 3)
       .map(async (p) => {
         try {
-          const res = await fetch(postUrl(BOARDS.notice.fldid, p.dataid), { next: { revalidate: REVALIDATE } });
+          const res = await fetch(postUrl(BOARDS.notice.fldid, p.dataid), { next: { revalidate: REVALIDATE }, signal: timeout() });
           if (!res.ok) throw new Error(`${res.status}`);
           const w = maintenanceWindow(findSchedule(articleText(await res.text())), p.date, p.url);
           if (!w) throw new Error("점검 일정을 찾지 못함");

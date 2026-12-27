@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { pickupLabel, type ViewBanner } from "@/lib/bannerView";
 import { formatFull, formatPickupDday, formatMd, formatMdTime, showEstimate } from "@/lib/dates";
 import { useNow, useToday } from "@/lib/useToday";
@@ -29,6 +29,9 @@ import { formatCount as num } from "@/lib/format";
 import { LANE_NAME, wonOf } from "./labels";
 import { NumberField, SelectField, SignedField } from "./fields";
 import { Result, Timeline } from "./CalcResult";
+import { serverNowMs } from "@/lib/serverClock";
+
+const preciseNow = () => serverNowMs() ?? Date.now();
 
 const { standard: PASS_STD, premium: PASS_PRE } = TRAINING_PASS;
 const PASS_OPTIONS: { value: PassPlan; label: string }[] = [
@@ -56,6 +59,8 @@ type Props = { today: number; targets: ViewBanner[]; incomes: Income[]; schedule
 
 export function Calculator({ today: serverToday, targets: allTargets, incomes, schedule, packs: allPacks }: Props) {
   const [form, setForm] = useState<CalcInput>(EMPTY_CALC);
+  // 입력의 최신값. 저장은 상태 업데이트 함수 밖에서 한 번만 하려고 따로 들고 있는다
+  const formRef = useRef<CalcInput>(EMPTY_CALC);
   // 보유 쥬얼은 입력한 값과 입력 시각으로 저장하고, 화면에는 그 뒤 일일 초기화만큼 데일리를 더한 값을 보여준다
   const [saved, setSaved] = useState<SavedJewels | null>(null);
   const [now, setNow] = useState(0);
@@ -83,6 +88,7 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
       const qs = params.toString();
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
     }
+    formRef.current = calc;
     setForm(calc);
     setSaved(readJewels());
     setNow(Date.now());
@@ -92,9 +98,12 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     return () => window.clearInterval(timer);
   }, [initial]);
 
-  const owned = saved ? currentJewels(saved, form, now) : { paid: 0, free: 0, accrual: { days: 0, jewels: 0 }, circle: { months: 0, jewels: 0 } };
+  // 쥬얼 누적·데일리 판정도 날짜 계산(planToday)과 같은 시계를 쓴다. 서버 시각을 받기 전에만 기기 시계.
+  // 화면 표시는 1분마다 바뀌는 값으로 충분하지만, 저장하는 입력 시각은 05:00 경계에서 어긋나지 않게 초 단위 서버 시각을 쓴다
+  const clock = serverNow !== null ? serverNow * 1000 : now;
+  const owned = saved ? currentJewels(saved, form, clock) : { paid: 0, free: 0, accrual: { days: 0, jewels: 0 }, circle: { months: 0, jewels: 0 } };
   // 입력한 게임 날짜 안이면 오늘 데일리는 입력값에 들어 있으므로 앞으로 받을 몫에서 뺀다
-  const todayDailyDone = saved !== null && now > 0 && dailyDoneToday(saved.savedAt, now);
+  const todayDailyDone = saved !== null && clock > 0 && dailyDoneToday(saved.savedAt, clock);
   // 계산은 게임 날짜(05:00에 바뀜)로 한다. 자정~05:00에는 아직 전날이라 그날 05:00에 받을 데일리·선물을 앞으로 받을 몫으로 센다
   const planToday = serverNow !== null ? gameDay(serverNow * 1000) : now > 0 ? gameDay(now) : today;
 
@@ -114,22 +123,21 @@ export function Calculator({ today: serverToday, targets: allTargets, incomes, s
     // 월정액이나 서클 랭크를 바꾸면 더하는 양이 달라지므로, 지금까지 더한 값을 먼저 확정해 둔다
     const rateChanged = ("monthly" in patch && patch.monthly !== form.monthly) || ("circleRank" in patch && patch.circleRank !== form.circleRank);
     if (rateChanged && saved) settle(saved);
-    setForm((prev) => {
-      const next = { ...prev, ...patch };
-      writeCalc(next);
-      return next;
-    });
+    const next = { ...formRef.current, ...patch };
+    formRef.current = next;
+    writeCalc(next);
+    setForm(next);
   }
 
   function settle(from: SavedJewels, patch: Partial<Jewels> = {}) {
-    const s = settleJewels(from, form, now);
+    const s = settleJewels(from, form, preciseNow());
     setSaved(writeJewels({ ...s, ...patch }, s.savedAt));
   }
 
   function updateJewels(patch: Partial<Jewels>) {
     // 유료 쥬얼만 고치면 무료 쥬얼의 입력 시각은 그대로라, 오늘 데일리를 받은 것으로 보지 않는다
     if (saved && patch.free === undefined) return settle(saved, patch);
-    setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }));
+    setSaved(writeJewels({ paid: owned.paid, free: owned.free, ...patch }, preciseNow()));
   }
 
   // 고른 픽업을 시작일 순으로 (진행 중인 픽업이 맨 위). 이미 끝나서 목록에서 빠진 픽업은 계산하지 않는다

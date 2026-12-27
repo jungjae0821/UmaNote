@@ -55,7 +55,7 @@ function pickRest(candidates: HeroSlide[], now: number, max: number): HeroSlide[
 }
 
 /**
- * 홈 이벤트 박스. 여러 개면 가로로 넘기고, 5초마다 다음 장으로 간다.
+ * 홈 이벤트 박스. 여러 개면 가로로 넘기고, 4초마다 다음 장으로 간다.
  * 캐시된 페이지에서도 끝난 이벤트가 남지 않게, 서버 시각으로 1분마다 다시 고른다
  */
 export function HeroCarousel({
@@ -120,13 +120,15 @@ export function HeroCarousel({
           setRestReady(true);
         }}
         onTouchEnd={() => setPaused(false)}
+        onTouchCancel={() => setPaused(false)}
       >
         <div
           ref={track}
           className="hero-track"
           onScroll={(e) => {
             const el = e.currentTarget;
-            setIndex(Math.round(el.scrollLeft / el.clientWidth));
+            // 숨겨진 칸(폭 0)에서는 나눌 수 없으니 그대로 둔다
+            if (el.clientWidth > 0) setIndex(Math.min(slides.length - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))));
           }}
         >
           {slides.map((s, i) => (

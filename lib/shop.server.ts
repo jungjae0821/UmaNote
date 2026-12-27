@@ -1,10 +1,10 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { part, strictCache } from "./strictCache.server";
 import { cache } from "react";
 import { noonTimestamp } from "./dates";
 import { isEndUndecided } from "./gachaEnd";
 import { getExtendedGachaEnds } from "./scheduleNotices.server";
-import { fetchJsonNoStore, logFailure, safe } from "./fetchJson";
+import { fetchJsonNoStore, logFailure, safe, timeout } from "./fetchJson";
 import { fetchManifest, gametoraFileUrl } from "./gametoraFiles";
 import { JP_GACHA_TAG } from "./jpGacha.server";
 import type { JewelPackSale } from "./calcOptions";
@@ -64,15 +64,20 @@ const markEnd = (i: ShopItem): ShopItem => (isShopEndUndecided(i) ? { ...i, endU
 
 const knownAnnounces = new Set([...SHOP_ITEMS.map((i) => announceOfUrl(i.url)), ...STEP_UPS.map((s) => announceOfUrl(s.url))].filter((id): id is number => id !== null));
 
-const overlayCore = unstable_cache(
-  async (): Promise<ShopOverlay> => {
+const overlayCore = strictCache(
+  "상품정보 자동 갱신 (저장된 자료 사용)",
+  async (strict: boolean): Promise<ShopOverlay | null> => {
     const manifest = await fetchManifest();
     const gt = <T,>(key: string) => json<T>(gametoraFileUrl(manifest, key));
     const [list, krSpecial, latest, csv] = await Promise.all([
       json<UmapyoiGacha[]>(`${UMAPYOI}/gacha`),
       gt<KrSpecial[]>("ko/gacha/special"),
       Promise.all([json<RawNews[]>(`${UMAPYOI}/news/latest/32/0`), json<RawNews[]>(`${UMAPYOI}/news/latest/32/32`)]).then((p) => p.flat().map(toNotice)),
-      fetch(`${SHEET}/gviz/tq?tqx=out:csv&gid=${PACKAGE_GID}`, { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null),
+      part<string | null>(strict, "패키지 시트", () =>
+        fetch(`${SHEET}/gviz/tq?tqx=out:csv&gid=${PACKAGE_GID}`, { cache: "no-store", signal: timeout() }).then((r) => {
+          if (!r.ok) throw new Error(`패키지 시트 ${r.status}`);
+          return r.text();
+        }), null),
     ]);
     const kr = new Map(krSpecial.map((b) => [b.id, b]));
 
@@ -91,12 +96,15 @@ const overlayCore = unstable_cache(
     for (const id of [...new Set(groups.map((g) => g.announce))].slice(0, MAX_NEW_NOTICES)) {
       const cached = fromLatest.get(id);
       if (cached) notices.set(id, cached);
-      else await json<RawNews>(`${UMAPYOI}/news/${id}`).then((n) => notices.set(id, toNotice(n))).catch((err) => logFailure(`일본 공지 ${id}`, err));
+      else {
+        const n = await part<RawNews | null>(strict, `일본 공지 ${id}`, () => json<RawNews>(`${UMAPYOI}/news/${id}`), null);
+        if (n) notices.set(id, toNotice(n));
+      }
     }
     const fresh = tables ? buildGachaItems(groups, notices, kr, tables, (msg) => logFailure("상품정보 스텝업", msg)) : { confirmed: [], stepUps: [] };
 
     // 스냅샷 때는 한국 일정에 없던 확정 가챠가 이제 한국 일정에 올라왔으면 한국 날짜로 바꾼다
-    const noticeEnds = await getExtendedGachaEnds().catch((err) => (logFailure("일본 공지 일정 변경(상품)", err), {} as Record<number, number>));
+    const noticeEnds = await part(strict, "일본 공지 일정 변경(상품)", getExtendedGachaEnds, {} as Record<number, number>);
     const krPatches: ShopOverlay["krPatches"] = {};
     for (const i of SHOP_ITEMS) {
       if (i.kind !== "random" || !i.paid || i.krConfirmed) continue;
@@ -119,12 +127,13 @@ const overlayCore = unstable_cache(
     const packs = unionPacks(base, JEWEL_PACKS);
     return { items: fresh.confirmed, stepUps: fresh.stepUps, krPatches, paidSelect, jewelPacks: packs.length > 0 ? packs : null };
   },
-  ["shop-overlay-v6"],
+  ["shop-overlay-v7"],
   // 일본서버 가챠 자료와 함께 한국시간 0시·6시·12시·18시에 갱신한다. 스케줄이 빠져도 하루 안에는 새로 받는다
   { revalidate: 86_400, tags: [JP_GACHA_TAG] },
+  null,
 );
 /** 한 요청 안에서는 한 번만 읽는다. 실패하면 null이고, 실패는 캐시하지 않는다 */
-const liveOverlay = cache(() => safe<ShopOverlay | null>("상품정보 자동 갱신 (저장된 자료 사용)", overlayCore, null));
+const liveOverlay = cache(() => overlayCore());
 
 /**
  * 상품정보·셀렉트 스텝업. 스냅샷(npm run sync:shop)에 0시·6시·12시·18시 자동 갱신으로 받은 새 공지·한국 일정·선택권 시트를 덧씌운다.

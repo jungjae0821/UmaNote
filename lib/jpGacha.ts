@@ -6,7 +6,7 @@
 // 같은 배너는 세 곳의 ID가 같다. 날짜는 umapyoi → 공식 공지 순, 픽업은 gametora를 먼저 쓴다.
 
 import { pickEnd } from "./gachaEnd.ts";
-import { KST_OFFSET_SEC, kstDate } from "./dates.ts";
+import { FAR_FUTURE, KST_OFFSET_SEC, kstDate, yearNear } from "./dates.ts";
 
 export type JpLane = "train" | "support";
 
@@ -76,7 +76,7 @@ export type OfficialGacha = {
 const REGULAR = 3;
 const SELECT = new Set([11, 12]);
 const PICKUP_ID = (id: number) => id >= 30_000 && id < 40_000;
-const FAR_FUTURE = Date.UTC(2035, 0, 1) / 1000;
+
 
 /** umapyoi 목록에서 일정에 넣을 픽업 가챠 */
 export function umapyoiPickups(list: UmapyoiGacha[]): UmapyoiGacha[] {
@@ -110,8 +110,7 @@ export function parseGachaNotices(news: OfficialNotice[]): OfficialGacha[] {
     const posted = kstDate(n.post_at);
     const periods = [...text.matchAll(PERIOD)].map((m) => {
       const [sm, sd, sh, smin, em, ed, eh, emin] = m.slice(1).map(Number);
-      let year = posted.getUTCFullYear();
-      if (sm < posted.getUTCMonth() + 1 - 6) year += 1;
+      const year = yearNear(posted.getUTCFullYear(), posted.getUTCMonth() + 1, sm);
       const start = Date.UTC(year, sm - 1, sd, sh, smin) / 1000 - KST_OFFSET_SEC;
       let end = Date.UTC(year, em - 1, ed, eh, emin, emin === 59 ? 59 : 0) / 1000 - KST_OFFSET_SEC;
       if (end < start) end = Date.UTC(year + 1, em - 1, ed, eh, emin, emin === 59 ? 59 : 0) / 1000 - KST_OFFSET_SEC;

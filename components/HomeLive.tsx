@@ -29,13 +29,18 @@ export function HomeLive({ initial }: { initial: LiveStream[] }) {
 
   useEffect(() => {
     let alive = true;
+    let inflight: AbortController | null = null;
     const refresh = async () => {
       if (document.hidden) return;
+      // 탭을 오가며 겹쳐 부르면 앞선 요청을 끊는다. 늦게 온 예전 응답이 새 상태를 덮어쓰지 않게
+      inflight?.abort();
+      const ctrl = new AbortController();
+      inflight = ctrl;
       try {
-        const res = await fetch("/api/live");
+        const res = await fetch("/api/live", { signal: ctrl.signal });
         if (!res.ok) return;
         const next: unknown = await res.json();
-        if (!alive || !Array.isArray(next)) return;
+        if (!alive || ctrl.signal.aborted || !Array.isArray(next)) return;
         const merged = mergeLive(current.current, next as LiveStream[], misses.current, ended.current);
         misses.current = merged.misses;
         commit(merged.list);
@@ -48,6 +53,7 @@ export function HomeLive({ initial }: { initial: LiveStream[] }) {
     document.addEventListener("visibilitychange", refresh);
     return () => {
       alive = false;
+      inflight?.abort();
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };

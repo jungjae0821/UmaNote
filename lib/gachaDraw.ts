@@ -12,9 +12,13 @@ export function toTable(cards: PoolCard[], weightOf: (c: PoolCard) => number): T
   return { cards, cum, total };
 }
 
-/** r은 [0, 1) 난수. 테스트에서 고정값을 넣을 수 있게 받는다 */
+/**
+ * r은 [0, 1) 난수. 테스트에서 고정값을 넣을 수 있게 받는다.
+ * 누적 확률이 x보다 큰 첫 칸을 고르므로 확률 0인 카드는 어디에 있든 나오지 않는다
+ */
 export function draw(t: Table, r = Math.random()): PoolCard {
-  const x = r * t.total;
+  if (!(t.total > 0) || t.cards.length === 0) throw new Error("뽑을 카드가 없는 확률표");
+  const x = Math.min(r, 1 - Number.EPSILON) * t.total;
   let lo = 0;
   let hi = t.cum.length - 1;
   while (lo < hi) {

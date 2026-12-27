@@ -202,8 +202,14 @@ export function SupportCompare({
         if (!scenarios.some((x) => x.key === v.scenario))
           v.scenario = defaultScenario;
         if (!STAT_TYPES.includes(v.facility)) v.facility = "speed";
-        v.picks = (Array.isArray(v.picks) ? v.picks : [])
-          .filter((p) => byId.has(p.id))
+        // 손으로 고쳤거나 예전 모양의 저장값도 화면을 깨지 않게 하나씩 검사한다
+        if (!(Number.isInteger(v.level) && v.level >= 1 && v.level <= 5)) v.level = initial.level;
+        v.picks = (Array.isArray(v.picks) ? (v.picks as unknown[]) : [])
+          .filter((p): p is Pick => {
+            if (!p || typeof p !== "object") return false;
+            const { id, lb } = p as Partial<Pick>;
+            return typeof id === "number" && byId.has(id) && Number.isInteger(lb) && lb! >= 0 && lb! <= 4;
+          })
           .slice(0, MAX_PICKS);
         return {
           scenario: v.scenario,
@@ -460,6 +466,7 @@ export function SupportCompare({
               </thead>
               <tbody>
                 {compared.map(({ r, lb, gain, fx }, idx) => (
+                  // 한도돌파를 바꾸면 lb가 바뀌므로 key에 넣지 않는다(넣으면 줄이 새로 그려져 고르던 칸의 포커스를 잃는다)
                   <tr key={idx}>
                     <td className="sc-card">
                       <HoverLink

@@ -6,6 +6,7 @@ import { useToday } from "@/lib/useToday";
 import { dayOfMonth, formatDday, monthOf, monthStart, weekdayIndex } from "@/lib/dates";
 import "./birthdays.css";
 import { fit } from "@/lib/img";
+import { onTabListKeyDown } from "@/components/tabKeys";
 
 export type BdChar = { charId: number; name: string; month: number; day: number; icon: string; art: string };
 
@@ -71,9 +72,9 @@ export function BirthdaysView({ list, today: serverToday }: { list: BdChar[]; to
 
       <section>
         <h2 className="section-title">달별 생일</h2>
-        <div className="bd-tabs seg" role="tablist" aria-label="달">
+        <div className="bd-tabs seg" role="tablist" aria-label="달" onKeyDown={onTabListKeyDown}>
           {MONTHS.map((m) => (
-            <button key={m} type="button" role="tab" aria-selected={month === m} onClick={() => setMonth(m)}>
+            <button key={m} type="button" role="tab" aria-selected={month === m} tabIndex={month === m ? 0 : -1} onClick={() => setMonth(m)}>
               {m}월
             </button>
           ))}

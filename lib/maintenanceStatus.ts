@@ -2,7 +2,7 @@
  * 게임 서버에 실제로 접속해 보는 것은 아니다. "온라인"은 열려 있는 점검 공지가 없다는 뜻이다 */
 
 import { noticeKind, type At, type Schedule } from "./maintenancePush.ts";
-import { dayFromTimestamp, DAY_SEC, kstDate } from "./dates.ts";
+import { dayFromTimestamp, DAY_SEC, kstDate, yearNear } from "./dates.ts";
 
 export type MaintenanceWindow = {
   /** 유닉스 초 */
@@ -53,7 +53,7 @@ export function openMaintenancePosts<T extends { title: string; dataid: number }
 export function maintenanceWindow(schedule: Schedule | null, postDate: string | null, url: string): MaintenanceWindow | null {
   if (!schedule || !postDate) return null;
   const [y, m] = postDate.split("-").map(Number);
-  const year = schedule.start.month < m - 6 ? y + 1 : y;
+  const year = yearNear(y, m, schedule.start.month);
   const startTs = kst(year, schedule.start);
   let endTs: number | null = null;
   if (schedule.end && schedule.end !== "untilDone") {
@@ -83,7 +83,8 @@ export function serverStatus(notice: ServerNotice, now: number): ServerStatus {
   // 겹친 공지(원래 점검과 연장 안내)는 가장 늦게 끝나는 것을 보여 준다. 끝이 없으면 가장 늦다
   const live = started
     .filter((w) => now < (w.endTs ?? w.liveUntil ?? w.resume?.ts ?? Infinity))
-    .sort((a, b) => (b.endTs ?? Infinity) - (a.endTs ?? Infinity))[0];
+    // 둘 다 끝이 없으면 Infinity - Infinity가 NaN이 되어 정렬이 어긋나므로 따로 비교한다
+    .sort((a, b) => (a.endTs === b.endTs ? 0 : a.endTs === null ? -1 : b.endTs === null ? 1 : b.endTs - a.endTs))[0];
   if (live) {
     const { endTs, resume } = live;
     const until = endTs !== null ? when(endTs, now) : resume ? (resume.dayOnly ? md(resume.ts - 1) : when(resume.ts, now)) : null;

@@ -12,6 +12,7 @@ import "./characters.css";
 import { shineDelay } from "@/lib/shine";
 import { useNow } from "@/lib/useToday";
 import { fit } from "@/lib/img";
+import { onTabListKeyDown } from "@/components/tabKeys";
 
 /** 휴대폰 첫 화면에 보이는 카드 수(2장씩 두 줄). 화면이 뜨자마자 보이니 먼저 받는다 */
 const EAGER_CARDS = 4;
@@ -86,12 +87,14 @@ type Saved = { lane: Lane; f: Filters; query: string; skills: SkillEntry[]; sort
 // 상세로 갔다가 뒤로가기 하면 목록이 새로 마운트되므로, 마지막 상태를 모듈에 들고 있다가
 // 뒤로/앞으로 이동(popstate)으로 돌아왔을 때만 되살린다. 새로고침하면 모듈이 초기화된다.
 let saved: Saved | null = null;
-let poppedBack = false;
+// 뒤로/앞으로 이동으로 도착한 주소. 다른 화면에서 뒤로가기 한 뒤 링크로 도감에 들어와도 예전 필터를 되살리지 않게 주소까지 본다
+let poppedTo: string | null = null;
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
-    poppedBack = true;
+    poppedTo = window.location.pathname;
   });
 }
+const poppedBackHere = () => poppedTo !== null && poppedTo === window.location.pathname;
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 const cardKey = (c: ListCard): CardKey => `${c.lane === "train" ? "t" : "s"}${c.id}`;
@@ -115,7 +118,7 @@ function Group({ title, children, defaultOpen = false }: { title: string; childr
 export function CharactersView({ cards, serverNow }: { cards: ListCard[]; serverNow: number }) {
   // 첫 화면은 서버가 그린 시각으로 맞추고, 마운트 뒤 브라우저 시계로 바꿔 정오에 픽업이 열리고 닫힐 때 바로 딱지를 바꾼다
   const now = useNow() ?? serverNow;
-  const [restore] = useState(() => (poppedBack ? saved : null));
+  const [restore] = useState(() => (typeof window !== "undefined" && poppedBackHere() ? saved : null));
   // 육성 우마무스메와 서포트 카드는 탭으로 나눠 따로 본다. 처음엔 육성
   const [lane, setLane] = useState<Lane>(restore?.lane ?? "train");
   const [f, setF] = useState<Filters>(restore?.f ?? EMPTY);
@@ -125,7 +128,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
   const [sort, setSort] = useState<"release" | "name">(restore?.sort ?? "release");
 
   useLayoutEffect(() => {
-    poppedBack = false;
+    poppedTo = null;
     if (restore) window.scrollTo(0, restore.scrollY);
   }, [restore]);
 
@@ -183,9 +186,9 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
 
   return (
     <>
-      <div className="chars-tabs seg" role="tablist" aria-label="카드 종류">
+      <div className="chars-tabs seg" role="tablist" aria-label="카드 종류" onKeyDown={onTabListKeyDown}>
         {(["train", "support"] as const).map((l) => (
-          <button key={l} type="button" role="tab" aria-selected={lane === l} onClick={() => switchLane(l)}>
+          <button key={l} type="button" role="tab" aria-selected={lane === l} tabIndex={lane === l ? 0 : -1} onClick={() => switchLane(l)}>
             {l === "train" ? "육성 우마무스메" : "서포트 카드"}
             <span className="chars-tab-n">{matched.filter((c) => c.lane === l).length.toLocaleString("ko-KR")}</span>
           </button>

@@ -1,5 +1,5 @@
 import "server-only";
-import { redis, redisConfigured } from "./redis.server";
+import { redis, redisConfigured, withinRateLimit } from "./redis.server";
 import { randomCode, TRANSFER_TTL_SEC } from "./transfer";
 
 export const transferConfigured = redisConfigured;
@@ -20,10 +20,5 @@ export async function storeBundle(json: string): Promise<string> {
 export const takeBundle = (code: string) => redis<string | null>("GETDEL", dataKey(code));
 
 /** 같은 주소에서 짧은 시간에 너무 많이 부르지 못하게 한다(코드 맞히기 방지). 한도를 넘으면 false */
-export async function withinLimit(request: Request, action: "create" | "claim", max: number): Promise<boolean> {
-  const ip = (request.headers.get("x-forwarded-for")?.split(",")[0] ?? request.headers.get("x-real-ip") ?? "unknown").trim().slice(0, 64);
-  const key = `transfer:rl:${action}:${ip}`;
-  const n = await redis<number>("INCR", key);
-  if (n === 1) await redis("EXPIRE", key, TRANSFER_TTL_SEC);
-  return n <= max;
-}
+export const withinLimit = (request: Request, action: "create" | "claim", max: number): Promise<boolean> =>
+  withinRateLimit(request, `transfer:${action}`, max, TRANSFER_TTL_SEC);

@@ -1,7 +1,7 @@
 import type { Income } from "./jewelPlan.ts";
 import type { RewardRecord } from "./rewardCatalog.ts";
 import { ZERO_REWARDS, hasRewards } from "./rewards.ts";
-import { dayFromTimestamp, dayFromYmd, SERVER_GAP_DAYS } from "./dates.ts";
+import { dayFromTimestamp, dayFromYmd, SERVER_GAP_DAYS, yearNearTs } from "./dates.ts";
 import { incomeIdentity } from "./incomeIdentity.ts";
 import { resumeDay } from "./jpMaintenance.ts";
 
@@ -53,12 +53,12 @@ export function operatorNewsRewards(news: OperatorNews[], known: Income[] = []):
     if (compensation) {
       const first = body.search(/(?:お詫び|補てん|補填|補償)(?:の)?内容/);
       const update = [...(first >= 0 ? body.slice(0, first) : body).matchAll(/【(\d+)\/(\d+)[^】]*(?:追記|更新)】/g)].at(-1);
-      if (update) at = dayFromYmd(new Date(r.post_at * 1000).getUTCFullYear(), +update[1], +update[2]);
+      if (update) at = dayFromYmd(yearNearTs(r.post_at, +update[1]), +update[1], +update[2]);
       // 재개 전에 미리 올린 보상 안내는 게시일이 아니라 재개일에 지급된다
       if (/サービス再開後[^。]*(?:お送り|お贈り)/.test(body)) at = Math.max(at, resumeDay(body, r.post_at) ?? at);
     }
     const explicit = /開発者レター/.test(r.title) ? body.match(/(\d+)月(\d+)日\d+時にジュエル/) : compensation ? body.match(/(?:■)?受取期間\s*\n?(\d+)\/(\d+)/) : null;
-    if (explicit) at = dayFromYmd(new Date(r.post_at * 1000).getUTCFullYear(), +explicit[1], +explicit[2]);
+    if (explicit) at = dayFromYmd(yearNearTs(r.post_at, +explicit[1]), +explicit[1], +explicit[2]);
     // Compare identity and all currencies; a changed grant must replace the old alias.
     const candidate: Income = { id: `operator-news-${r.announce_id}`, name: r.title, source: "gift", category: "operator-gift", startKr: at + SERVER_GAP_DAYS, endKr: at + SERVER_GAP_DAYS, ...reward, reference: `https://umamusume.jp/news/detail?id=${r.announce_id}` };
     if (known.some(g => incomeIdentity(g) === incomeIdentity(candidate) && g.startKr === candidate.startKr &&

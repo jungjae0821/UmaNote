@@ -54,6 +54,8 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {
+    // 한글을 조합하는 중의 Enter·화살표는 글자를 끝내는 키라서 목록을 움직이지 않는다 (사파리는 keyCode 229로만 알려 준다)
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActive((a) => Math.min(a + 1, results.length - 1));

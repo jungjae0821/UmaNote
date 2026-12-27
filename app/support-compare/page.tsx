@@ -81,7 +81,7 @@ export default async function SupportComparePage() {
       <div className="page-head">
         <h1>서포트 비교</h1>
       </div>
-      {rows.length === 0 ? (
+      {rows.length === 0 || scenarios.length === 0 ? (
         <p className="panel glass empty">
           gametora.com에서 서포트 카드 자료를 불러오지 못했습니다. 잠시 뒤
           새로고침해 주세요.

@@ -124,9 +124,11 @@ def main() -> None:
         src = Path(sys.argv[arg])
         cmap = set(TTFont(src).getBestCmap())
         out_dir = ROOT / "public" / "fonts" / slug
-        if out_dir.exists():
-            shutil.rmtree(out_dir)
-        (out_dir / VERSION).mkdir(parents=True)
+        # 새 조각은 임시 폴더에 다 만든 뒤에 바꿔 넣는다. 만들다 실패해도 지금 쓰는 글꼴이 지워지지 않게
+        build_dir = out_dir.with_name(slug + ".tmp")
+        if build_dir.exists():
+            shutil.rmtree(build_dir)
+        (build_dir / VERSION).mkdir(parents=True)
         common = set(ks_hangul())
         for part, ranges in slices(cmap):
             codes = [c for c in expand(ranges) if c in cmap]
@@ -135,7 +137,7 @@ def main() -> None:
                 codes = [c for c in codes if c not in common]
             if not codes:
                 continue
-            file = out_dir / VERSION / f"{part}.woff2"
+            file = build_dir / VERSION / f"{part}.woff2"
             write_slice(src, codes, file)
             url = f"/fonts/{slug}/{VERSION}/{part}.woff2"
             if part in ("base", "ko-site"):
@@ -149,6 +151,9 @@ def main() -> None:
                 "}"
             )
             print(f"{url} {file.stat().st_size // 1024}KB")
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        build_dir.rename(out_dir)
     (ROOT / "app" / "fonts.css").write_text("\n".join(css) + "\n", encoding="utf-8")
     print("preload:", preload)
 

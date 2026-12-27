@@ -173,7 +173,8 @@ const getMovedEvents = unstable_cache(
       loadFresh<RawLegend[]>("events/legend-race"),
       loadFresh<RawStory[]>("events/story-events"),
       loadFresh<{ char_id: number; name_ja?: string }[]>("characters"),
-      getPlannerEditions(),
+      // 실패를 삼킨 빈 목록이 이 캐시에 남지 않게 감싸지 않은 쪽을 부른다
+      plannerEditionsCore(),
       scheduleNews(),
     ]);
     const names = new Map(chars.map((c) => [c.char_id, c.name_ja]));

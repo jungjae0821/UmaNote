@@ -1,5 +1,6 @@
 // Read the public Japanese master DB; do not execute downloaded site code.
 import fs from 'node:fs/promises';
+import { writeAtomic } from "./io.mjs";
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import { itemRewards, addRewards, hasRewards } from '../lib/rewards.ts';
@@ -31,7 +32,7 @@ function slots(row,prefix='item'){
 function push(id,source,label,start,end,rewards,tables,extra={}){
  if(!hasRewards(rewards))return;
  const r={id,source,name:label,startJp:day(start),endJp:day(end??start),...rewards,reference,evidence:tables,...extra};
- if(!Number.isInteger(r.startJp)||r.endJp<r.startJp)throw Error(`Invalid dates: ${id}`);
+ if(!Number.isInteger(r.startJp)||!Number.isInteger(r.endJp)||r.endJp<r.startJp)throw Error(`Invalid dates: ${id}`);
  rows.push(r);
 }
 function mark(table,mode,count,details){evidence.push({table,mode,count,details});}
@@ -98,7 +99,8 @@ for(const e of all('collect_raid_master')){
 mark('collect_raid_individual_reward','personal-goal',raidIndividual.length);
 mark('collect_raid_all_reward','community-goal-and-participation',raidAll.length,'집계 완료 후 지급; 개인 보상과 분리');
 const mapPoints=all('map_event_map_point');
-for(const e of all('map_event_data'))push('raid-victory','map-event','꽃피는 빅토리 클럽',e.start_date,e.end_date,addRewards(mapPoints.filter(r=>r.event_id===e.event_id).map(r=>slots(r))),['map_event_data','map_event_map_point']);
+// 회차가 하나면 예전 ID 그대로, 둘 이상이면 뒤 회차에 event_id를 붙여 겹치지 않게 한다
+for(const [k,e] of all('map_event_data').entries())push(k===0?'raid-victory':`raid-victory-${e.event_id}`,'map-event','꽃피는 빅토리 클럽',e.start_date,e.end_date,addRewards(mapPoints.filter(r=>r.event_id===e.event_id).map(r=>slots(r))),['map_event_data','map_event_map_point']);
 mark('map_event_map_point','all-reachable-points',mapPoints.length);
 
 // Every finite event shop line is included, including guaranteed/special scout tickets.
@@ -145,7 +147,7 @@ for(const e of all('rating_race_data')){
    if(phase.phase===3){
     const finals=all('rating_race_finale_reward').filter(r=>r.rating_race_data_id===e.id);
     const best=finals.sort((a,b)=>b.rating_rank-a.rating_rank||a.finish_order-b.finish_order)[0];
-    push(`monthly-match-${e.id}-final`,'monthly-match','먼슬리 매치 β 피날레 (클래스 10 1착)',phase.start_date,phase.end_date,groupReward(best.reward_group_id),['rating_race_finale_reward','rating_race_reward_group'],{condition:'클래스 10 피날레 1착; 다른 착순과 중복 수령하지 않음'});
+    if(best)push(`monthly-match-${e.id}-final`,'monthly-match','먼슬리 매치 β 피날레 (클래스 10 1착)',phase.start_date,phase.end_date,groupReward(best.reward_group_id),['rating_race_finale_reward','rating_race_reward_group'],{condition:'클래스 10 피날레 1착; 다른 착순과 중복 수령하지 않음'});
    }
   }
  }
@@ -153,5 +155,6 @@ for(const e of all('rating_race_data')){
 mark('rating_race_reward_group','weekly-class-weekend-and-finale',ratingGroups.length);
 
 const report={checkedAt:new Date().toISOString().slice(0,10),masterSha256:createHash('sha256').update(bytes).digest('hex'),masterDataThrough:'2025-10-10',reference,scope:'time-limited-event-rewards-only',rows:rows.sort((a,b)=>a.startJp-b.startJp||a.id.localeCompare(b.id)),evidence};
-await fs.writeFile('lib/data/eventMaster.json',JSON.stringify({...report,rows:undefined},null,2).replace(/\n\}$/,`,\n  "rows": [\n${report.rows.map(r=>'    '+JSON.stringify(r)).join(',\n')}\n  ]\n}`)+'\n');
+await writeAtomic('lib/data/eventMaster.json',JSON.stringify({...report,rows:undefined},null,2).replace(/\n\}$/,`,\n  "rows": [\n${report.rows.map(r=>'    '+JSON.stringify(r)).join(',\n')}\n  ]\n}`)+'\n');
+db.close();
 console.log(JSON.stringify({records:rows.length,sourceTables:evidence.length,categories:Object.fromEntries([...new Set(rows.map(r=>r.source))].map(k=>[k,rows.filter(r=>r.source===k).length]))},null,2));
