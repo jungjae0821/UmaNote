@@ -68,7 +68,7 @@ export function FeedbackButton() {
         <h2 id="feedback-title">문의하기</h2>
         {state === "sent" ? (
           <>
-            <p className="feedback-done">보냈습니다. 고맙습니다!</p>
+            <p className="feedback-done">보내 주셔서 고맙습니다! 최대한 빨리 확인하고 반영할게요.</p>
             <div className="feedback-actions">
               <button type="button" className="btn primary" onClick={() => setOpen(false)} autoFocus>
                 닫기
