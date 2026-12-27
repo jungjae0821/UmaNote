@@ -1,6 +1,6 @@
 // 공식 채널의 진행 중인 생방송 찾기. API 키 없이 채널의 /live 페이지를 읽는다.
 // 방송 중이거나 예약된 방송이 있으면 /live가 그 영상의 시청 페이지를 돌려주고, 없으면 채널 홈을 돌려준다.
-// 예약만 된 방송(isUpcoming)·다른 채널 영상·퍼가기가 막힌 방송은 빼고, 지금 방송 중인 것만 고른다
+// 예약만 된 방송(isUpcoming)·최초 공개(premiere)·다른 채널 영상·퍼가기가 막힌 방송은 빼고, 지금 생방송 중인 것만 고른다
 
 export type LiveChannel = "jp" | "kr";
 
@@ -42,9 +42,28 @@ function jsonAt<T>(html: string, key: string): T | null {
   }
 }
 
-type VideoDetails = { videoId?: string; title?: string; channelId?: string; isLive?: boolean; isUpcoming?: boolean };
+type VideoDetails = {
+  videoId?: string;
+  title?: string;
+  channelId?: string;
+  lengthSeconds?: string;
+  isLive?: boolean;
+  isUpcoming?: boolean;
+  isLiveContent?: boolean;
+};
 type ViewCount = { isLive?: boolean };
-type PrimaryInfo = { title?: { runs?: { text?: string }[] } };
+type PrimaryInfo = { title?: { runs?: { text?: string }[] }; dateText?: { simpleText?: string; runs?: { text?: string }[] } };
+
+/**
+ * 최초 공개(premiere)인지. 최초 공개는 미리 올린 영상을 틀어 주는 것이라 길이가 정해져 있고(생방송은 "0") 생방송 콘텐츠가 아니다.
+ * 플레이어 정보가 빠진 페이지에서는 날짜 칸의 "최초 공개" 글자로 본다
+ */
+function isPremiere(d: VideoDetails, info: PrimaryInfo | null): boolean {
+  if (d.isLiveContent === false) return true;
+  if (Number(d.lengthSeconds) > 0) return true;
+  const date = info?.dateText?.simpleText ?? info?.dateText?.runs?.map((r) => r.text ?? "").join("") ?? "";
+  return /최초\s*공개|premiere|プレミア/i.test(date);
+}
 
 /** 시청 페이지의 영상 ID. canonical 주소가 없는 페이지도 있어 og:url·현재 영상 정보까지 본다. 채널 홈이면 null */
 const canonicalVideo = (html: string) =>
@@ -70,11 +89,9 @@ export function parseLivePage(html: string, channelId: string): Omit<LiveStream,
   if (!live) return null;
   const owner = d.channelId ? d.channelId === channelId : JSON.stringify(jsonAt<object>(html, '"videoOwnerRenderer":{') ?? {}).includes(`"browseId":"${channelId}"`);
   if (!owner) return null;
-  const title =
-    d.title ||
-    jsonAt<PrimaryInfo>(html, '"videoPrimaryInfoRenderer":{')
-      ?.title?.runs?.map((r) => r.text ?? "")
-      .join("");
+  const info = jsonAt<PrimaryInfo>(html, '"videoPrimaryInfoRenderer":{');
+  if (isPremiere(d, info)) return null;
+  const title = d.title || info?.title?.runs?.map((r) => r.text ?? "").join("");
   if (!title) return null;
   return { id, title };
 }
