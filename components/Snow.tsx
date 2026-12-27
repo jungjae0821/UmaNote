@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { monthOf } from "@/lib/dates";
 import { useToday } from "@/lib/useToday";
+import { useVideoPlaying } from "@/lib/videoPlaying";
 
 /** 눈송이 하나가 떨어지는 동안 좌우로 흔들린다. 값은 개수만큼 고정해 두고 시각만 바꿔 그린다 */
 type Flake = { left: number; size: number; opacity: number; fall: number; phase: number; sway: number; drift: number };
@@ -54,14 +55,16 @@ function makeSprite(): HTMLCanvasElement {
 
 /**
  * 12월 한 달만(한국 날짜) 배경 위·패널 뒤로 눈이 내린다. body에서 .wash보다 뒤에 붙어 같은 z-index -1이라도 그 위에 그려진다.
- * 눈송이마다 요소를 두면 애니메이션 레이어가 100개 넘게 생겨 홈 전체가 버벅이므로 캔버스 한 장에 그린다
+ * 눈송이마다 요소를 두면 애니메이션 레이어가 100개 넘게 생겨 홈 전체가 버벅이므로 캔버스 한 장에 그린다.
+ * 홈에서 유튜브 영상(라이브)이 재생되는 동안에는 화면 전체를 다시 그리는 일이 영상을 끊기게 해서 눈을 치운다
  */
 export function Snow({ today: serverToday }: { today: number }) {
   const today = useToday(serverToday);
   // 페이지 전환 애니메이션(transform)이 fixed 위치를 흔들지 않도록 body 바로 아래에 그린다. 그래서 마운트 뒤에만 나온다
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  if (!mounted || monthOf(today).m !== 12) return null;
+  const video = useVideoPlaying();
+  if (!mounted || video || monthOf(today).m !== 12) return null;
   return createPortal(<SnowCanvas />, document.body);
 }
 

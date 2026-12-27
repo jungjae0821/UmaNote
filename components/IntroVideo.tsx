@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fit } from "@/lib/img";
+import { setVideoPlaying } from "@/lib/videoPlaying";
 import "./IntroVideo.css";
 
 type YTPlayer = { playVideo(): void; unMute(): void; destroy(): void };
@@ -93,6 +94,7 @@ export function IntroVideo({
     if (!playing || failed || !mount.current) return;
     let player: YTPlayer | null = null;
     let cancelled = false;
+    const key = Symbol(id);
     const target = document.createElement("div");
     mount.current.append(target);
     loadYouTubeApi()
@@ -109,8 +111,9 @@ export function IntroVideo({
               if (!muted) p.unMute();
               p.playVideo();
             },
-            // 0: 끝남 (생방송이 끝났을 때도 온다)
+            // 0: 끝남 (생방송이 끝났을 때도 온다), 1: 재생, 3: 버퍼링
             onStateChange: ({ data }) => {
+              setVideoPlaying(key, data === 1 || data === 3);
               if (data === 0) onEndedRef.current?.();
             },
           },
@@ -119,6 +122,7 @@ export function IntroVideo({
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
+      setVideoPlaying(key, false);
       player?.destroy();
       target.remove();
     };
