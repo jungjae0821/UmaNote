@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
     ],
     // 원본 그림은 주소가 같으면 거의 바뀌지 않는다. 한 번 줄인 그림은 30일 동안 다시 만들지 않는다
     minimumCacheTTL: 2_592_000,
+    // 75는 next/image 기본값, 90은 일러스트용(lib/img.ts의 QUALITY)
+    qualities: [75, 90],
   },
   // public 파일은 기본으로 매번 다시 확인한다. 폰트 조각은 주소에 버전(v1)이 붙어 내용이 바뀌지 않으니 1년 동안 그대로 쓰게 한다
   async headers() {

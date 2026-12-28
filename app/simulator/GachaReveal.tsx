@@ -156,7 +156,7 @@ export function GachaReveal({
             <li key={i} className={`gr-card r${card.rarity}`} style={{ "--t": `${times[i].t}s`, "--u1": `${times[i].u1}s`, "--u2": `${times[i].u2}s` } as CSSProperties}>
               <span className="gr-flip">
                 <span className="gr-face">
-                  <img {...fit(card.art, 128)} alt="" />
+                  <img {...fit(card.art, 300)} sizes={n === 1 ? "300px" : "180px"} alt="" />
                   <i className="gr-border" aria-hidden />
                   <span className="gr-rarity">{names[card.rarity]}</span>
                   {tag && <span className="gr-tag">{tag}</span>}

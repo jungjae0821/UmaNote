@@ -325,7 +325,7 @@ export function CharactersView({ cards, serverNow }: { cards: ListCard[]; server
                   <HoverLink href={c.href ?? `/characters/${c.lane === "train" ? "t" : "s"}${c.id}`} className={`ccard${c.pending ? " pending" : ""}`}>
                     <span className="art">
                       {c.art ? (
-                        <img {...fit(c.art, 140)} alt="" loading={i < EAGER_CARDS ? undefined : "lazy"} fetchPriority={i < EAGER_CARDS ? "high" : undefined} />
+                        <img {...fit(c.art, 190)} alt="" loading={i < EAGER_CARDS ? undefined : "lazy"} fetchPriority={i < EAGER_CARDS ? "high" : undefined} />
                       ) : (
                         <span className="art-blank" aria-hidden="true">
                           {c.lane === "train" ? "★".repeat(c.rarity) : ["", "R", "SR", "SSR"][c.rarity]}

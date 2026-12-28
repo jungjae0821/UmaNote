@@ -43,7 +43,7 @@ export function BirthdaysView({ list, today: serverToday }: { list: BdChar[]; to
           <h2 className="section-title">다음 생일</h2>
           <div className="bd-next">
           <article className="bd-hero glass">
-            <img className="bd-hero-art" {...fit(firstNext.art, 220)} alt="" />
+            <img className="bd-hero-art" {...fit(firstNext.art, 260)} alt="" />
             <div className="bd-hero-body">
               <h3>{firstNext.name}</h3>
               <p className="bd-hero-date">
