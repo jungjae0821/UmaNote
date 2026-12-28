@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-24",
+ "checkedAt": "2026-12-28",
  "sources": {
   "sheet": "https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112",
   "umapyoi": "https://umapyoi.net/api/v1/gacha",
@@ -5076,6 +5076,26 @@
    "jewels": 1500,
    "count": 4,
    "url": "https://umamusume.jp/news/detail?id=3509"
+  },
+  {
+   "id": "jewel-pack-20815-7500",
+   "sale": "신년 기념",
+   "startJp": 20815,
+   "startKr": 21291,
+   "endKr": 21352,
+   "jewels": 7500,
+   "count": 3,
+   "url": "https://umamusume.jp/news/detail?id=3615"
+  },
+  {
+   "id": "jewel-pack-20815-1500",
+   "sale": "신년 기념",
+   "startJp": 20815,
+   "startKr": 21291,
+   "endKr": 21352,
+   "jewels": 1500,
+   "count": 4,
+   "url": "https://umamusume.jp/news/detail?id=3615"
   }
  ]
 }
