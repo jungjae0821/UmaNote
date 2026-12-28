@@ -10,7 +10,7 @@ import type { Lane } from "@/lib/gametora";
 import { useNow, useToday } from "@/lib/useToday";
 import { GachaReveal, useRevealBgmWarm, useRevealFx, type RevealRun } from "./GachaReveal";
 import { endText } from "@/lib/gachaEnd";
-import { fit } from "@/lib/img";
+import { fit, SIM_BANNER_SIZES } from "@/lib/img";
 import { ConfirmReset } from "./ConfirmReset";
 import { readStoredJson, writeStoredJson } from "@/lib/storage";
 import { formatCount as num } from "@/lib/format";
@@ -161,7 +161,7 @@ export function Simulator({ lane, banner, pool, today: serverToday, switcher }: 
   return (
     <div className="sim">
       <section className="sim-banner panel glass">
-        {banner.art ? <img {...fit(banner.art, 360)} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} {...fit(c.art, 96)} alt="" />)}</span>}
+        {banner.art ? <img {...fit(banner.art, 480)} sizes={SIM_BANNER_SIZES} alt="" /> : <span className="art-fallback sim-fallback" aria-hidden>{pickups.slice(0, 4).map((c) => <img key={c.id} {...fit(c.art, 96)} alt="" />)}</span>}
         <div>
           <div className="sim-b-top">
             <span className="sim-b-when">

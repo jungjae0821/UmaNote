@@ -143,7 +143,7 @@ export function HeroCarousel({
                 <>
                   {/* 좁은 칸에서만 보인다. 일러스트를 자르지 않고 가운데 두면 남는 양옆을 같은 그림을 흐리게 깔아 채운다. 흐려지니 작은 것이면 된다 */}
                   <img className="hero-bg" {...fit(s.art, 128)} alt="" aria-hidden loading="lazy" />
-                  <img className="hero-art" {...fit(s.art, s.whole ? 280 : 480)} {...(s.whole ? null : { sizes: ART_SIZES })} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
+                  <img className="hero-art" {...fit(s.art, s.whole ? 370 : 480)} {...(s.whole ? null : { sizes: ART_SIZES })} alt={s.name} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? undefined : "lazy"} />
                 </>
               )}
               {s.banner && (i === 0 || restReady) && (
