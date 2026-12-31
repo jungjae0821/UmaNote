@@ -2,6 +2,92 @@
  "source": "https://m.cafe.daum.net/umamusume-kor/Z4os",
  "notices": [
   {
+   "dataid": 827,
+   "title": "우마무스메 프리티 더비 1월 스케줄",
+   "date": null,
+   "url": "https://m.cafe.daum.net/umamusume-kor/Z4os/827",
+   "gachas": [
+    {
+     "startTs": 1799377200,
+     "startLoose": false,
+     "endTs": 1800241199,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "정수",
+       "name": "빌리브"
+      }
+     ],
+     "heading": "1월 8일(금) 개최 예정, 픽업 프리티 더비 뽑기 & 4.5th Anniv. 셀렉트 픽업 서포트 카드 뽑기"
+    },
+    {
+     "startTs": 1800241200,
+     "startLoose": true,
+     "endTs": 1801191599,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "매직 나이트 갈런드",
+       "name": "히시 아케보노"
+      },
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "트릭☆리보네타",
+       "name": "마블러스 선데이"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "무대 위에서 마법을 담아",
+       "name": "후지 키세키"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "Zirkus der Träume",
+       "name": "에이신 플래시"
+      }
+     ],
+     "heading": "1월 18일(월) 개최 예정, 픽업 프리티 더비 뽑기 & 픽업 서포트 카드 뽑기"
+    },
+    {
+     "startTs": 1801191600,
+     "startLoose": false,
+     "endTs": 1802055599,
+     "pickups": [
+      {
+       "lane": "train",
+       "rarity": 3,
+       "title": "Highkey☆Hallowed",
+       "name": "토센 조던"
+      },
+      {
+       "lane": "support",
+       "rarity": 3,
+       "title": "결의의 플로라",
+       "name": "카렌 부케도르"
+      },
+      {
+       "lane": "support",
+       "rarity": 2,
+       "title": "정적을 달여서",
+       "name": "사쿠라 치토세 오"
+      },
+      {
+       "lane": "support",
+       "rarity": 1,
+       "title": "트레센 학원",
+       "name": "사쿠라 치토세 오"
+      }
+     ],
+     "heading": "1월 29일(금) 개최 예정, 픽업 프리티 더비 뽑기 & 픽업 서포트 카드 뽑기"
+    }
+   ]
+  },
+  {
    "dataid": 809,
    "title": "(수정) 우마무스메 프리티 더비 12월 스케줄",
    "date": "2026-11-26",
