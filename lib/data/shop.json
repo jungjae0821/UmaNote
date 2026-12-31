@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-28",
+ "checkedAt": "2027-01-01",
  "sources": {
   "sheet": "https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit#gid=1644730112",
   "umapyoi": "https://umapyoi.net/api/v1/gacha",
@@ -4435,6 +4435,34 @@
     }
    ],
    "url": "https://umamusume.jp/news/detail?id=3569",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50256",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 【予告】トゥインクルコレクション プリティーダービー 가챠とSSR確定스피드 가챠開催決定!",
+   "nameJp": "【予告】トゥインクルコレクション プリティーダービーガチャとSSR確定スピードガチャ開催決定！",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20822,
+   "endJp": 20850,
+   "startKr": 21298,
+   "endKr": 21326,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2026/6/15~2028/3/20 출시 · 스피드 타입",
+   "rules": [
+    {
+     "label": null,
+     "from": 20143,
+     "to": 20787,
+     "types": [
+      "speed"
+     ]
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3632",
    "sourceLabel": "일본 공식 공지"
   }
  ],
