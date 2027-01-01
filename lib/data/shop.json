@@ -4438,6 +4438,122 @@
    "sourceLabel": "일본 공식 공지"
   },
   {
+   "id": "confirmed-support-50258",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 출시 시기별 2027년 신춘 가챠",
+   "nameJp": "リリース時期別「★3確定」「SSR確定」2027年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20819,
+   "endJp": 20877,
+   "startKr": 21295,
+   "endKr": 21353,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2027/4/22~2027/10/19 출시 / 2027/10/20~2028/4/20 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20454,
+     "to": 20634,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 20635,
+     "to": 20818,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3640",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-support-50262",
+   "lane": "support",
+   "kind": "random",
+   "paid": true,
+   "name": "SSR 확정 양의 해 가챠",
+   "nameJp": "「★3確定」「SSR確定」未年ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20819,
+   "endJp": 20847,
+   "startKr": 21295,
+   "endKr": 21323,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/4/21~2028/4/20 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20818,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3631",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50257",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 출시 시기별 2027년 신춘 가챠",
+   "nameJp": "リリース時期別「★3確定」「SSR確定」2027年新春ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회 · 2종",
+   "startJp": 20819,
+   "endJp": 20877,
+   "startKr": 21295,
+   "endKr": 21353,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2027/4/22~2027/10/19 출시 / 2027/10/20~2028/4/20 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 20454,
+     "to": 20634,
+     "types": null
+    },
+    {
+     "label": null,
+     "from": 20635,
+     "to": 20818,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3640",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
+   "id": "confirmed-train-50261",
+   "lane": "train",
+   "kind": "random",
+   "paid": true,
+   "name": "★3 확정 양의 해 가챠",
+   "nameJp": "「★3確定」「SSR確定」未年ガチャ",
+   "how": "유료 쥬얼 1,500개 10연 · 1인 1회",
+   "startJp": 20819,
+   "endJp": 20847,
+   "startKr": 21295,
+   "endKr": 21323,
+   "krConfirmed": false,
+   "count": 1,
+   "scope": "2025/4/21~2028/4/20 출시",
+   "rules": [
+    {
+     "label": null,
+     "from": 19723,
+     "to": 20818,
+     "types": null
+    }
+   ],
+   "url": "https://umamusume.jp/news/detail?id=3631",
+   "sourceLabel": "일본 공식 공지"
+  },
+  {
    "id": "confirmed-support-50256",
    "lane": "support",
    "kind": "random",
