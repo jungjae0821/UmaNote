@@ -3,6 +3,7 @@ import { SkillCard } from "@/components/SkillCard";
 import { statArt } from "@/lib/art";
 import { getSkillsByJpName, type Skill } from "@/lib/cardDetail";
 import type { Card } from "@/lib/gametora";
+import { fixKo } from "@/lib/koName";
 import { namuSkill, norm } from "@/lib/namuKo";
 import data from "@/lib/data/mastersChallenge.json";
 import { fit } from "@/lib/img";
@@ -47,7 +48,8 @@ const cardHref = (c: Card) => `/characters/t${c.id}`;
 /** "키타산 블랙 3차" → 그 캐릭터의 세 번째 의상 카드. 의상 카드가 없으면 첫 카드, 육성 미출시면 undefined */
 function rivalCard(label: string, byName: Map<string, Card[]>): { name: string; card?: Card } {
   const m = /^(.+?) (\d)차$/.exec(label);
-  const name = m ? m[1] : label;
+  // 나무위키 표기를 사이트 표기(fixKo)로 맞춰야 카드 이름으로 찾을 수 있다
+  const name = fixKo(m ? m[1] : label);
   const cards = byName.get(name);
   if (!cards?.length) return { name };
   const nth = m ? Number(m[2]) : 1;
@@ -126,7 +128,7 @@ function RaceCard({ race, byName, byJp }: { race: Race; byName: Map<string, Card
 
       <div className="mc-boss">
         <p className="mc-boss-title">
-          <b>{b.name}</b>
+          <b>{fixKo(b.name)}</b>
           {b.rank && <span className="mc-rank">{b.rank}</span>}
           {b.run && <span className="tag">{b.run.split(" ")[0]}</span>}
         </p>

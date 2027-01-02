@@ -15,6 +15,7 @@ import { getNoticeSchedule } from "../krSchedule.server";
 import { existingImages, FAR_FUTURE, load, loadFresh, REVALIDATE } from "./core";
 import { part, strictCache } from "../strictCache.server";
 import { cardIndex, getCards, type Card, type Lane } from "./cards";
+import { KR_MASTER } from "../krMaster";
 
 // ── 가챠 배너 ─────────────────────────────────────────
 
@@ -216,7 +217,12 @@ const bannerCore = strictCache(
         });
       const std = [...charStd.map((b) => toBanner(b, "train", false)), ...supStd.map((b) => toBanner(b, "support", false))];
       markDebuts(std, [...charStd, ...supStd]);
-      const kr = [...std, ...paid].filter(
+      // 셀렉트 픽업 뽑기는 gametora 한국 가챠 목록에 없어서 한국판 master.mdb에서 뽑은 일정으로 넣는다 (lib/krMaster.ts)
+      const known = new Set([...std, ...paid].map((b) => b.id));
+      const selects = KR_MASTER.selectPickups
+        .filter((s) => !known.has(s.id))
+        .map((s): CachedBanner => ({ ...toBanner({ id: s.id, start: s.startTs, end: s.endTs - 1, lineup: {} }, s.lane, false), selectPickup: true }));
+      const kr = [...std, ...paid, ...selects].filter(
         (b) => b.startTs < FAR_FUTURE,
       );
       const projected = jpProjection ? await jpProjectedBanners(strict, kr, toBanner, cards) : [];
@@ -224,7 +230,7 @@ const bannerCore = strictCache(
       await applyNoticeSchedule(strict, [...kr, ...projected], idx);
       return [...kr, ...projected].sort((a, b) => a.startTs - b.startTs || a.id - b.id);
   },
-  ["banners-v14"],
+  ["banners-v15"],
   // 일본서버 일정과 함께 한국시간 0시·6시·12시·18시에 새로 만든다
   { revalidate: REVALIDATE, tags: [JP_GACHA_TAG] },
   [] as CachedBanner[],

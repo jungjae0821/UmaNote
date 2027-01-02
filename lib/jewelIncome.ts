@@ -19,6 +19,7 @@ import { operatorNewsRewards, type OperatorNews } from "./operatorNews";
 import operatorSnapshot from "./data/operatorRewards.json";
 import { futureScenarioRewards } from "./futureCampaignRewards";
 import { g1NoticeIncomes } from "./g1Campaign";
+import { applyKrMaster } from "./krMaster";
 
 // 0시·6시·12시·18시 스케줄이 DAILY_REFRESH_TAG로 비운다
 const REVALIDATE = DAILY_REFRESH_SECONDS;
@@ -48,7 +49,8 @@ const operatorIncomesCore = unstable_cache(async (): Promise<Income[]> => {
 }, ["operator-live-rewards-v3"], { revalidate: REVALIDATE, tags: [DAILY_REFRESH_TAG] });
 const operatorIncomes = () => safe("운영팀 지급 최신 공지 (기존 보상 사용)", operatorIncomesCore, [] as Income[]);
 
-const applyRewards = (incomes: Income[]) => futureScenarioRewards(applySheetRewards(incomes));
+// 한국판 master.mdb가 다루는 날까지는 DB 값이 시트·일본 추정보다 우선한다 (lib/krMaster.ts)
+const applyRewards = (incomes: Income[]) => applyKrMaster(futureScenarioRewards(applySheetRewards(incomes)));
 
 /** 기간 한정 미션 파일. 팀 스카우트·레이싱 카니발은 이벤트 합계 보상이 따로 있으면 미션을 겹쳐 세지 않는다 */
 const MISSION_KEYS = [
