@@ -236,7 +236,7 @@
 
 - 아직 끝나지 않은 픽업 중 지금 일본서버에서 진행 중인 픽업까지, 즉 한국 예상일 기준 476일 안에 시작하는 픽업입니다. 끝났는지는 종료 시각으로 판정합니다.
 - 한국서버 미래 일정에 아직 없는 일본서버 배너는 일본 날짜 + 476일로 옮겨 넣고 "날짜 예상"으로 표시합니다.
-- 셀렉트 픽업(픽업 카드를 직접 고르는 배너)도 포함합니다.
+- 셀렉트 픽업(픽업 카드를 직접 고르는 배너)도 포함합니다. gametora 한국 가챠 목록에는 셀렉트 픽업이 없어서, 한국 일정은 한국판 master.mdb 스냅샷(`lib/data/krMaster.json`)에서 넣습니다.
 
 ### 픽업 무료 뽑기
 
@@ -261,9 +261,10 @@
 
 ### 우선순위
 
-1. 사용자가 지정한 [보상 시트](https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit)에 해당 행이 있으면 시트의 수량과 한국 날짜.
-2. 한국 일정이 확인된 스토리 이벤트는 실제 한국 일정.
-3. 그 밖에는 일본 날짜 + 476일.
+1. 한국판 클라이언트 master.mdb가 다루는 날(`coversUntilKr`, 지금은 2027-06-30)까지는 DB의 수량과 한국 날짜(`lib/krMaster.ts`). DB에 없는 운영 선물·캐릭터 스토리·시나리오 평가점 보상은 아래 순서를 따르고, GⅠ 기념 미션은 DB에 같은 날 행이 있을 때만 DB 값을 씁니다(한국 DB는 다음 해에 쓸 GⅠ 미션의 날짜를 2099년으로 비워 둡니다).
+2. 사용자가 지정한 [보상 시트](https://docs.google.com/spreadsheets/d/19NUeKGgrOprVmuYos0m6I6Bx0Q_JqtHi6aLGqnlLnvA/edit)에 해당 행이 있으면 시트의 수량과 한국 날짜.
+3. 한국 일정이 확인된 스토리 이벤트는 실제 한국 일정.
+4. 그 밖에는 일본 날짜 + 476일.
 
 보상 데이터는 2026-11-23에 GameTora와 [uma.guide Pull Planner](https://uma.guide/pull-planner/)를 대조했습니다.
 
@@ -288,7 +289,8 @@
 - `lib/data/rewards.json`: 1,662개 보상 레코드(출처 3곳). 기간 한정 미션·특별 로그인, 스토리 이벤트 포인트·열람·빙고, 신규 캐릭터 스토리 1~4화, 이벤트 한정 교환소·흥행·먼슬리 매치 β와 운영팀 별도 지급을 포함합니다. 상시 월간 교환소, 일반 성장·업적·캐릭터 스토리 5화 이후 보상은 제외합니다(`lib/rewardScope.ts`를 수집·서버 로딩·최종 계산에 공통 적용).
 - `lib/rewardSupplement.ts`: 인자연구 총 26회, 기능시험 총 14회, 팀 스카우트 8회, 레이싱 카니발 7회, 마스터즈 챌린지 9회, 쇼타임, 우마 산책, 주년 협동 이벤트(Beyond Memories 등), 기념 한정 교환소. 개최별 수량·출처·수령 조건을 보존합니다.
 - `lib/jewelSources.ts`: 로그인 보너스, 팀 경기장, 챔피언스 미팅 등 고정 보상표.
-- `lib/data/eventMaster.json`: 공개 일본 마스터 데이터의 이벤트 보상표. `node scripts/extract-event-rewards.mjs <master.mdb 경로>`로 추출합니다.
+- `lib/data/eventMaster.json`: 공개 일본 마스터 데이터의 이벤트 보상표. `node scripts/extract-event-rewards.mjs <master.mdb 경로>`로 추출합니다. 원본 저장소(SimpleSandman/UmaMusumeMetaMasterMDB)는 2026-09-30에 운영을 마쳐 2025-10-09 데이터에 멈춰 있습니다.
+- `lib/data/krMaster.json`: 한국판 클라이언트 master.mdb(`C:\kakaogames\umamusume\client\Assets\master\master.mdb`)에서 뽑은 한국 날짜 그대로의 보상과 셀렉트 픽업 일정. 기간 한정 미션(데일리 제외)·특별 로그인 보너스(일반·컴백 제외)·스토리 이벤트(포인트·미션·빙고·스토리 보상)·인자연구·기능시험·마스터즈 챌린지·레이싱 카니발·협동 이벤트·기념 스토리·한정 교환소를 담습니다. DB 파일은 이 PC에만 있어서 게임 업데이트 뒤 `node scripts/extract-kr-master.mjs <master.mdb 경로>`로 직접 다시 뽑아 커밋합니다(자동 갱신 대상 아님, DB 자체는 올리지 않음). 계산 부분은 일본 추출과 같은 `scripts/masterRewards.mjs`를 씁니다.
 - `lib/data/operatorRewards.json`: [umapyoi.net 뉴스 API](https://umapyoi.net/docs/news.html)의 공식 공지 보관본에서 대조한 운영팀 지급. 점검·오류·파카라이브의 명시된 지급 블록에서 쥬얼·일반/확정 티켓·특별 교환권·결정/조각을 읽습니다. 서비스 재개 전에 올린 점검 보상 안내는 게시일이 아니라 재개일에 지급한 것으로 봅니다. 실행 중에는 1시간 캐시로 최신 공지 64건과 마지막 수집 공지 ID 이후의 공지를 재확인합니다. 수량이 불명확한 문구는 선물로 만들지 않고, 플랫폼 복제 공지와 차액 보전도 중복하지 않습니다.
 
 ### 계산 세부
@@ -335,7 +337,7 @@
 - 미래 일정 예측의 기본 자료는 일본서버 데이터입니다. 확인된 한국 일정과 보상 시트의 한국 날짜를 우선합니다.
 - **한국서버 예상일 = 일본서버 날짜 + 476일(고정)**. 한국 날짜를 메인으로 표시하고, 상세 화면에서 일본 날짜와 예상 여부를 함께 확인할 수 있습니다.
 - 픽업 전환은 시작일 한국시간 12:00, 게임 일일 초기화는 05:00 기준입니다.
-- 캐릭터·카드·스킬은 GameTora의 한국어 표기를 우선하고, 번역이 없으면 나무위키 스냅샷(`lib/data/namuKo.json`), 그것도 없으면 일본어 원문을 표시합니다.
+- 캐릭터·카드·스킬은 GameTora의 한국어 표기를 우선하고, 번역이 없으면 나무위키 스냅샷(`lib/data/namuKo.json`), 그것도 없으면 일본어 원문을 표시합니다. 사이트 표기로 고치는 이름(`lib/koName.ts`): 베르시나 → 비르시나, 에스푸아르 시티 → 에스포와르 시티. 카페 공지·마스터즈 상세의 예전 표기와도 같은 이름으로 맞춥니다.
 - 공지는 한국 공식 카페, 홈 영상은 일본 공식 유튜브 채널을 씁니다.
 
 ### 화면 시계
@@ -483,13 +485,14 @@ npm run dev
 | `npm run sync:videos` | 한국 학생 소개·승리 포즈 쇼츠 새 영상을 스냅샷에 덧붙이기 |
 | `python scripts/import-sheet-rewards.py <xlsx>` | 보상 시트 가져오기 |
 | `node scripts/extract-event-rewards.mjs <master.mdb>` | 일본 마스터 DB 이벤트 보상 추출 |
+| `node scripts/extract-kr-master.mjs <master.mdb>` | 한국판 master.mdb 보상·셀렉트 픽업 추출 (`krMaster.json`) |
 | `node scripts/make-favicon.mjs` | `app/icon.png`로 `favicon.ico`(96·48·32·16px) 다시 만들기 |
 | `python scripts/subset-fonts.py` | 웹폰트 woff2 조각 다시 만들기 |
 
 ### 검증
 
 - `npm run typecheck`·`npm run lint`·`npm test`로 검증하고, 배포 전 `npm run build`로 빌드를 확인합니다.
-- 테스트 범위: 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 추가 시트 보상, GⅠ 캠페인, 사료 계획·목표 픽업·일일 초기화, 픽업 무료 뽑기, 일본 가챠 일정 병합, 가챠 추첨, 셀렉트 스텝업, 패키지 생성·흑우팩, 출시 상태, 카페 공지 파싱·스케줄 대조, 점검 알림·한국·일본서버 상태, 픽업 확률, 찜 목록, 데이터 옮기기, 서포트 비교, 승리 포즈 쇼츠 짝짓기, 유튜브 라이브 판정.
+- 테스트 범위: 보상 수량·중복 제거·시트 우선순위·미래 보상 적용, 추가 시트 보상, GⅠ 캠페인, 한국판 master.mdb 우선 적용, 사료 계획·목표 픽업·일일 초기화, 픽업 무료 뽑기, 일본 가챠 일정 병합, 가챠 추첨, 셀렉트 스텝업, 패키지 생성·흑우팩, 출시 상태, 카페 공지 파싱·스케줄 대조, 점검 알림·한국·일본서버 상태, 픽업 확률, 찜 목록, 데이터 옮기기, 서포트 비교, 승리 포즈 쇼츠 짝짓기, 유튜브 라이브 판정.
 
 ## 스냅샷 자동 갱신
 
@@ -508,7 +511,7 @@ npm run dev
 - 날짜(`checkedAt`)·엑셀 해시(`workbookSha256`)만 바뀐 파일은 되돌립니다.
 - 바뀐 내용이 있으면 테스트·타입 검사를 통과한 뒤 main에 커밋하고, Vercel이 새로 배포합니다.
 - 단계 하나가 실패해도 나머지는 계속 돌리고, 마지막에 작업을 실패로 표시합니다.
-- 나무위키 표기(`namuKo.json`), 마스터즈 상세(`mastersChallenge.json`), 무료 뽑기 대체본(`freePulls.json`)은 자동으로 갱신하지 않습니다.
+- 나무위키 표기(`namuKo.json`), 마스터즈 상세(`mastersChallenge.json`), 무료 뽑기 대체본(`freePulls.json`), 한국판 master.mdb 스냅샷(`krMaster.json`)은 자동으로 갱신하지 않습니다.
 
 ## 자동 점검과 수정
 
@@ -605,6 +608,7 @@ lib/
   rewards.ts, rewardCatalog.ts, rewardScope.ts, rewardSupplement.ts  보상 레코드·범위·보완 자료
   sheetRewards.ts, additionalSheetRewards.ts, futureCampaignRewards.ts  보상 시트·추가 탭·신규 시나리오
   g1Campaign.ts         봄·가을 GⅠ 캠페인 일정
+  krMaster.ts           한국판 master.mdb 보상·셀렉트 픽업 우선 적용
   operatorNews.ts, incomeIdentity.ts  운영팀 지급 공지 해석·중복 판정
   plannerSource.ts, plannerEventSchedule.ts  uma.guide 모듈 읽기 (데이터 리터럴만)
   freePulls.ts, freePulls.server.ts  픽업 무료 뽑기
@@ -625,16 +629,16 @@ lib/
   birthdays.ts, search.ts, fetchJson.ts, cacheTags.ts  생일·검색·외부 자료 받기(캐시·캐시 없음·실패 시 대체 값)·캐시 태그
   storage.ts, format.ts  브라우저 저장소 읽기·쓰기, 숫자 표시
 lib/data/               출처를 보존한 스냅샷
-  rewards.json, eventMaster.json, operatorRewards.json, sheetRewards.json  보상
+  rewards.json, eventMaster.json, operatorRewards.json, sheetRewards.json, krMaster.json  보상
   shop.json             패키지·셀렉트 스텝업·흑우팩
   eventBanners.json, cmPicks.json, mastersChallenge.json  이벤트
   krIntroVideos.json, victoryShorts.json  영상
   localSkillIcons.json  gametora에 없어 직접 둔 스킬 아이콘 번호
   namuKo.json, freePulls.json  한국어 표기·무료 뽑기 대체본
-scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs), 스모크 검사(smoke.mjs), 파비콘·폰트 조각·공유 이미지 만들기
+scripts/                스냅샷 수집(sync-*.mjs), 시트 가져오기(import-sheet-rewards.py), 마스터 데이터 추출(extract-event-rewards.mjs, extract-kr-master.mjs, 공용 masterRewards.mjs), 스모크 검사(smoke.mjs), 파비콘·폰트 조각·공유 이미지 만들기
 scripts/oracle/         오라클 서버의 스냅샷 자동 갱신 작업
 public/                 아이콘, 공유 이미지, 서비스 워커(sw.js), 사이드바 메뉴 그림(nav/), 가챠 게이트·등급 테두리(gacha/), 배경음악(bgm/), 효과음(sfx/), 웹폰트 조각(fonts/), 이벤트 이미지(images/events/), 직접 둔 스킬 아이콘(images/skills/)
-tests/                  단위 테스트 41개 파일
+tests/                  단위 테스트 42개 파일
 .claude/launch.json     로컬 미리보기 서버 설정
 DESIGN.md               디자인 시스템
 PRODUCT.md              제품 정의

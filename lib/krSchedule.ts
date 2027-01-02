@@ -1,6 +1,7 @@
 // 한국 공식 카페의 월간 스케줄 공지("우마무스메 프리티 더비 12월 스케줄")에서 뽑기 일정을 읽어,
 // gametora 한국 일정과 날짜가 다른 배너만 공지 날짜로 고친다. 공지 형식이 바뀌어 못 읽으면 아무것도 고치지 않는다.
 import { dayFromTimestamp, DAY_SEC, KST_OFFSET_SEC } from "./dates.ts";
+import { fixKo } from "./koName.ts";
 
 /** 월간 스케줄 공지 제목: "(수정) 우마무스메 프리티 더비 12월 스케줄" */
 export const isSchedulePost = (title: string) => /\d{1,2}월\s*스케줄/.test(title);
@@ -139,9 +140,9 @@ export function parseSchedule(text: string, refDay: number): ScheduleGacha[] {
   return out;
 }
 
-/** 공백·가운뎃점·물결표 차이를 무시하고 비교한다 */
+/** 공백·가운뎃점·물결표 차이와 사이트 표기 교정(fixKo: 에스푸아르 → 에스포와르 등)을 무시하고 비교한다 */
 export const normName = (s: string) =>
-  s
+  fixKo(s)
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[\s・·•‧∙.,!?~〜～'"「」『』()\-]/g, "");
